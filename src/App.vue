@@ -4,6 +4,8 @@ import AppHeader from './components/AppHeader.vue';
 import BottomNav from './components/BottomNav.vue';
 import { RefreshCw } from 'lucide-vue-next';
 
+import { triggerSeamlessSync } from './lib/background-sync';
+
 // Deteksi pembaruan Service Worker
 const updateAvailable = ref(false);
 
@@ -14,6 +16,17 @@ const reloadApp = () => {
 onMounted(() => {
   window.addEventListener('swUpdated', () => {
     updateAvailable.value = true;
+  });
+
+  // Seamless background sync otomatis saat app dibuka & ada koneksi internet
+  if (typeof navigator !== 'undefined' && navigator.onLine) {
+    setTimeout(() => {
+      triggerSeamlessSync();
+    }, 1200);
+  }
+
+  window.addEventListener('online', () => {
+    triggerSeamlessSync();
   });
 });
 </script>

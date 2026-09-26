@@ -1,8 +1,9 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { QrCode, Settings, LogOut, Lock, Layers } from 'lucide-vue-next';
+import { QrCode, Settings, LogOut, Lock, Layers, RefreshCw, CheckCircle2 } from 'lucide-vue-next';
 import { isAdmin, currentUser, logoutAdmin } from '../lib/auth';
+import { isSyncing, syncStatus, syncMessage, triggerSeamlessSync } from '../lib/background-sync';
 
 const router = useRouter();
 const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true);
@@ -55,18 +56,38 @@ onUnmounted(() => {
 
         <!-- Sisi Kanan: Status Minimalis, Scan QR, & Auth Controls -->
         <div class="flex items-center gap-2 sm:gap-2.5">
-          <!-- Indikator Status Jaringan Minimalis -->
+          <!-- Indikator Status Jaringan & Sinkronisasi Luring Minimalis -->
           <div 
-            class="flex items-center gap-2 px-2.5 py-1 rounded border border-[#262626] bg-[#111111]"
-            :title="isOnline ? 'Status: Online' : 'Status: Offline (Luring)'"
+            class="flex items-center gap-2 px-2.5 py-1 rounded border border-[#262626] bg-[#111111] transition-all cursor-pointer select-none"
+            :title="isSyncing ? syncMessage : (isOnline ? 'Terhubung. Klik untuk menyinkronkan ulang data luring.' : 'Status: Offline (Mode Luring Aktif)')"
+            @click="isOnline && triggerSeamlessSync({ force: true })"
           >
-            <span 
-              class="w-2 h-2 rounded-full flex-shrink-0"
-              :class="isOnline ? 'bg-emerald-500' : 'bg-neutral-500'"
-            ></span>
-            <span class="text-[11px] text-[#E5E5E5] font-mono hidden xs:inline">
-              {{ isOnline ? 'Online' : 'Offline' }}
-            </span>
+            <!-- Sedang Sinkronisasi Latar Belakang -->
+            <template v-if="isSyncing">
+              <RefreshCw class="w-3 h-3 text-[#E9543B] animate-spin flex-shrink-0" />
+              <span class="text-[10px] text-white font-mono hidden sm:inline truncate max-w-[130px]">
+                {{ syncMessage }}
+              </span>
+            </template>
+
+            <!-- Baru Saja Selesai Sinkronisasi -->
+            <template v-else-if="syncStatus === 'completed'">
+              <CheckCircle2 class="w-3 h-3 text-emerald-400 flex-shrink-0" />
+              <span class="text-[10px] text-emerald-400 font-mono hidden sm:inline">
+                Siap Luring
+              </span>
+            </template>
+
+            <!-- Status Normal Online / Offline -->
+            <template v-else>
+              <span 
+                class="w-2 h-2 rounded-full flex-shrink-0"
+                :class="isOnline ? 'bg-emerald-500' : 'bg-neutral-500'"
+              ></span>
+              <span class="text-[11px] text-[#E5E5E5] font-mono hidden xs:inline">
+                {{ isOnline ? 'Online' : 'Offline' }}
+              </span>
+            </template>
           </div>
 
           <!-- Tombol Aksi Utama: Scan QR (Selalu Tersedia untuk Karyawan & Admin) -->

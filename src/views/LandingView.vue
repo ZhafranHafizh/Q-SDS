@@ -18,11 +18,19 @@ import {
   Flame,
   Activity,
   CloudDownload,
-  HardDrive
+  HardDrive,
+  RefreshCw
 } from 'lucide-vue-next';
 import { isInstallAvailable, isAppInstalled, triggerInstallApp, detectDeviceType, deferredInstallPrompt } from '../lib/pwa-install';
 import { isAdmin } from '../lib/auth';
-import OfflineSyncModal from '../components/OfflineSyncModal.vue';
+import { 
+  isSyncing, 
+  syncStatus, 
+  syncMessage, 
+  lastSyncTime, 
+  triggerSeamlessSync, 
+  initSyncStatus 
+} from '../lib/background-sync';
 
 const router = useRouter();
 
@@ -31,45 +39,12 @@ const isInstallGuideOpen = ref(false);
 const deviceType = ref('desktop');
 const installGuideTab = ref('desktop'); // 'android' | 'ios' | 'desktop'
 
-// State Modal Sinkronisasi Luring
-const isSyncModalOpen = ref(false);
-const autoStartSync = ref(true);
-const lastSyncTime = ref(null);
-
-const checkSyncStatus = () => {
-  if (typeof localStorage !== 'undefined') {
-    const stored = localStorage.getItem('msds_last_full_sync');
-    if (stored) {
-      lastSyncTime.value = new Date(stored);
-    }
-  }
-};
-
 onMounted(() => {
   const detected = detectDeviceType();
   deviceType.value = detected;
   installGuideTab.value = detected;
-  checkSyncStatus();
-
-  // Jika terhubung ke internet dan belum pernah sinkronisasi, buka modal otomatis
-  if (typeof navigator !== 'undefined' && navigator.onLine) {
-    if (!lastSyncTime.value) {
-      setTimeout(() => {
-        autoStartSync.value = true;
-        isSyncModalOpen.value = true;
-      }, 700);
-    }
-  }
+  initSyncStatus();
 });
-
-const openManualSync = () => {
-  autoStartSync.value = true;
-  isSyncModalOpen.value = true;
-};
-
-const handleSyncCompleted = () => {
-  checkSyncStatus();
-};
 
 const handleInstallClick = async () => {
   // Cek apakah prompt instalasi native browser siap dipicu
@@ -142,36 +117,54 @@ const handleInstallClick = async () => {
       </div>
     </div>
 
-    <!-- BANNER PERSIAPAN DEADZONE / STATUS SINKRONISASI OFFLINE -->
+    <!-- BANNER PERSIAPAN DEADZONE / STATUS SINKRONISASI OFFLINE SEAMLESS -->
     <div class="border border-[#262626] bg-[#111111] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded bg-[#1A1A1A] border border-[#262626] flex items-center justify-center text-[#E9543B] flex-shrink-0">
-          <HardDrive class="w-5 h-5" />
+          <RefreshCw v-if="isSyncing" class="w-5 h-5 animate-spin" />
+          <HardDrive v-else class="w-5 h-5" />
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-sm font-bold text-white">Status Dokumen Luring Pabrik</h3>
-            <span v-if="lastSyncTime" class="text-[10px] font-mono text-emerald-400 bg-[#1A1A1A] px-2 py-0.5 rounded border border-[#262626] flex items-center gap-1">
+            <!-- Jika sedang berlangsung -->
+            <span v-if="isSyncing" class="text-[10px] font-mono text-[#E9543B] bg-[#1A1A1A] px-2 py-0.5 rounded border border-[#E9543B] flex items-center gap-1.5 animate-pulse">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#E9543B] animate-ping"></span>
+              <span>Menyinkronkan Latar Belakang</span>
+            </span>
+            <!-- Jika sudah pernah sync -->
+            <span v-else-if="lastSyncTime" class="text-[10px] font-mono text-emerald-400 bg-[#1A1A1A] px-2 py-0.5 rounded border border-[#262626] flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               <span>Tersimpan di Ponsel</span>
             </span>
+            <!-- Jika belum pernah sync -->
             <span v-else class="text-[10px] font-mono text-amber-400 bg-[#1A1A1A] px-2 py-0.5 rounded border border-[#262626] flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
               <span>Belum Disinkronkan</span>
             </span>
           </div>
           <p class="text-xs text-[#888888] mt-0.5">
-            {{ lastSyncTime ? `Terakhir diperbarui: ${lastSyncTime.toLocaleDateString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : 'Unduh seluruh berkas PDF keselamatan (MSDS) agar siap dibuka tanpa sinyal di lantai kerja pabrik.' }}
+            <template v-if="isSyncing">
+              {{ syncMessage || 'Mengunduh seluruh katalog data dan berkas PDF keselamatan secara senyap di latar belakang...' }}
+            </template>
+            <template v-else-if="lastSyncTime">
+              Terakhir diperbarui: {{ lastSyncTime.toLocaleDateString('id-ID', { hour: '2-digit', minute: '2-digit' }) }}. Dokumen keselamatan siap dibuka tanpa sinyal di lantai kerja pabrik.
+            </template>
+            <template v-else>
+              Aplikasi secara otomatis menyinkronkan data di latar belakang saat online. Klik tombol untuk sinkronkan manual.
+            </template>
           </p>
         </div>
       </div>
 
       <button
-        @click="openManualSync"
-        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border-2 border-[#E9543B] text-white text-xs font-bold transition-all shadow-sm flex-shrink-0"
+        @click="triggerSeamlessSync({ force: true })"
+        :disabled="isSyncing"
+        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border-2 border-[#E9543B] text-white text-xs font-bold transition-all shadow-sm flex-shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        <CloudDownload class="w-4 h-4 text-[#E9543B]" />
-        <span>{{ lastSyncTime ? 'Perbarui Data Luring' : 'Sinkronkan Data Sekarang' }}</span>
+        <RefreshCw v-if="isSyncing" class="w-4 h-4 text-[#E9543B] animate-spin" />
+        <CloudDownload v-else class="w-4 h-4 text-[#E9543B]" />
+        <span>{{ isSyncing ? 'Menyinkronkan...' : (lastSyncTime ? 'Perbarui Data Luring' : 'Sinkronkan Sekarang') }}</span>
       </button>
     </div>
 
@@ -412,12 +405,5 @@ const handleInstallClick = async () => {
       </div>
     </div>
 
-    <!-- Modal Sinkronisasi Data Luring Otomatis / Manual -->
-    <OfflineSyncModal 
-      :is-open="isSyncModalOpen"
-      :auto-start="autoStartSync"
-      @close="isSyncModalOpen = false"
-      @completed="handleSyncCompleted"
-    />
   </div>
 </template>
