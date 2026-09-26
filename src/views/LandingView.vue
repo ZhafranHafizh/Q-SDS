@@ -18,23 +18,35 @@ import {
   Flame,
   Activity
 } from 'lucide-vue-next';
-import { isInstallAvailable, isAppInstalled, triggerInstallApp } from '../lib/pwa-install';
+import { isInstallAvailable, isAppInstalled, triggerInstallApp, detectDeviceType, deferredInstallPrompt } from '../lib/pwa-install';
 import { isAdmin } from '../lib/auth';
 
 const router = useRouter();
 
 // Modal panduan instalasi jika browser tidak mendukung auto-prompt
 const isInstallGuideOpen = ref(false);
-const installGuideTab = ref('android'); // 'android' | 'ios' | 'desktop'
+const deviceType = ref('desktop');
+const installGuideTab = ref('desktop'); // 'android' | 'ios' | 'desktop'
+
+onMounted(() => {
+  const detected = detectDeviceType();
+  deviceType.value = detected;
+  installGuideTab.value = detected;
+});
 
 const handleInstallClick = async () => {
-  if (isInstallAvailable.value) {
+  // Cek apakah prompt instalasi native browser siap dipicu
+  const hasPrompt = isInstallAvailable.value || deferredInstallPrompt.value || (typeof window !== 'undefined' && window.__pwaInstallPrompt);
+  
+  if (hasPrompt) {
     const outcome = await triggerInstallApp();
     if (outcome === 'accepted') {
       return;
     }
   }
-  // Tampilkan panduan langkah demi langkah
+
+  // Jika belum ada prompt atau perlu panduan manual, buka panduan sesuai perangkat saat ini
+  installGuideTab.value = detectDeviceType();
   isInstallGuideOpen.value = true;
 };
 </script>
@@ -209,8 +221,11 @@ const handleInstallClick = async () => {
         <!-- Header Modal -->
         <div class="bg-[#111111] px-4 py-3.5 border-b border-[#262626] flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <Smartphone class="w-4 h-4 text-[#E9543B]" />
-            <h3 class="font-bold text-sm text-[#FFFFFF]">Cara Memasang Aplikasi di Ponsel</h3>
+            <Smartphone v-if="installGuideTab !== 'desktop'" class="w-4 h-4 text-[#E9543B]" />
+            <Layers v-else class="w-4 h-4 text-[#E9543B]" />
+            <h3 class="font-bold text-sm text-[#FFFFFF]">
+              {{ installGuideTab === 'desktop' ? 'Panduan Pasang Aplikasi di Komputer / Laptop' : 'Cara Memasang Aplikasi di Ponsel' }}
+            </h3>
           </div>
           <button 
             @click="isInstallGuideOpen = false"
@@ -288,18 +303,28 @@ const handleInstallClick = async () => {
           </div>
 
           <!-- Desktop Guide -->
-          <div v-else class="space-y-3">
+          <div v-else class="space-y-3.5">
+            <div class="p-3 bg-[#000000] border border-[#262626] rounded-md text-xs text-[#E5E5E5] space-y-1">
+              <div class="font-semibold text-white flex items-center gap-1.5">
+                <Download class="w-3.5 h-3.5 text-[#E9543B]" />
+                <span>Instalasi Instan Melalui Bilah Peramban:</span>
+              </div>
+              <p class="text-[#888888]">
+                Peramban Chrome / Edge di desktop menyediakan tombol instal langsung di bilah alamat URL atas.
+              </p>
+            </div>
+
             <div class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center font-mono text-[11px] text-[#E9543B] flex-shrink-0">1</span>
-              <p>Buka halaman web ini di peramban <strong>Chrome</strong> atau <strong>Edge</strong>.</p>
+              <p>Perhatikan sisi kanan <strong>bilah alamat (URL bar)</strong> di bagian paling atas peramban Anda.</p>
             </div>
             <div class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center font-mono text-[11px] text-[#E9543B] flex-shrink-0">2</span>
-              <p>Perhatikan bilah alamat (URL bar) di sisi kanan, klik ikon <strong>"Instal MSDSIS"</strong>.</p>
+              <p>Klik ikon <strong>"Instal MSDSIS"</strong> (berbentuk komputer kecil dengan panah ke bawah atau simbol ⊕).</p>
             </div>
             <div class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center font-mono text-[11px] text-[#E9543B] flex-shrink-0">3</span>
-              <p>Aplikasi akan terbuka dalam jendela tersendiri tanpa bilah URL peramban.</p>
+              <p>Klik tombol <strong>"Instal"</strong> pada pop-up konfirmasi. Aplikasi MSDSIS akan terbuka di jendela mandiri tanpa tab peramban.</p>
             </div>
           </div>
         </div>
