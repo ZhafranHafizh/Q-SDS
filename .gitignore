@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Production build outputs
+dist
+dist-ssr
+dev-dist
+
+# Local environment files (JANGAN upload API key rahasia ke publik)
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor & System
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
