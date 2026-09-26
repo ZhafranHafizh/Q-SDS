@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import AppHeader from './components/AppHeader.vue';
+import BottomNav from './components/BottomNav.vue';
 import { RefreshCw } from 'lucide-vue-next';
 
 // Deteksi pembaruan Service Worker
@@ -39,13 +40,13 @@ onMounted(() => {
       </button>
     </div>
 
-    <!-- Konten Utama -->
-    <main class="flex-1 pb-12">
+    <!-- Konten Utama (Diberi padding-bottom agar tidak tertutup BottomNav) -->
+    <main class="flex-1 pb-24 sm:pb-28">
       <router-view />
     </main>
 
-    <!-- Footer Fungsional & Flat Khas GitHub Dark -->
-    <footer class="bg-[#000000] border-t border-[#262626] py-5 px-4 text-[#888888] text-xs no-print">
+    <!-- Footer Fungsional & Flat Khas GitHub Dark (Diberi margin-bottom untuk ruang BottomNav) -->
+    <footer class="bg-[#000000] border-t border-[#262626] py-5 px-4 mb-16 text-[#888888] text-xs no-print">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <span class="font-bold text-white">MSDSIS</span>
@@ -64,5 +65,8 @@ onMounted(() => {
         </div>
       </div>
     </footer>
+
+    <!-- NAVBAR DI BAWAH (BOTTOM NAVIGATION BAR DENGAN TOMBOL BULAT BESAR SCAN QR) -->
+    <BottomNav />
   </div>
 </template>

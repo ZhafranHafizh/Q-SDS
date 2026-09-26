@@ -104,29 +104,46 @@ export async function loginAdmin(identifier, password) {
     }
   }
 
-  // 2. Kredensial Default Pabrik / Offline Admin Fallback
-  // Standar akun administrator untuk operasional lapangan:
-  // Username/Email: admin / admin@msdsis.com
-  // Password: admin / admin123
-  const isDefaultAdmin = 
-    (cleanId === 'admin' || cleanId === 'admin@msdsis.com' || cleanId === 'hse@pabrik.com') && 
-    (cleanPass === 'admin' || cleanPass === 'admin123' || cleanPass === 'msdsis123');
+  // 2. Kredensial Administrator Lapangan Terdaftar
+  const ADMIN_ACCOUNTS = [
+    {
+      username: 'zhafranadmin',
+      password: 'admin123!',
+      user: {
+        id: 'admin-zhafran',
+        email: 'zhafran@msdsis.com',
+        username: 'zhafranAdmin',
+        role: 'admin',
+        name: 'Zhafran (Admin K3 & Procurement)'
+      }
+    },
+    {
+      username: 'farizaadmin',
+      password: 'admin123!',
+      user: {
+        id: 'admin-fariza',
+        email: 'fariza@msdsis.com',
+        username: 'farizaAdmin',
+        role: 'admin',
+        name: 'Fariza (Admin K3 & Procurement)'
+      }
+    }
+  ];
 
-  if (isDefaultAdmin) {
-    const adminUser = {
-      id: 'local-admin-01',
-      email: cleanId.includes('@') ? cleanId : 'admin@msdsis.com',
-      role: 'admin',
-      name: 'Administrator K3 & Procurement'
-    };
-    currentUser.value = adminUser;
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(adminUser));
-    return { success: true, user: adminUser };
+  const matchedAccount = ADMIN_ACCOUNTS.find(
+    acc => (acc.username.toLowerCase() === cleanId || acc.user.email.toLowerCase() === cleanId) &&
+           acc.password === cleanPass
+  );
+
+  if (matchedAccount) {
+    currentUser.value = matchedAccount.user;
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(matchedAccount.user));
+    return { success: true, user: matchedAccount.user };
   }
 
   return { 
     success: false, 
-    error: 'Kombinasi email/username dan kata sandi salah. Gunakan akun admin yang terdaftar.' 
+    error: 'Kredensial tidak valid. Silakan periksa kembali username dan kata sandi admin Anda.' 
   };
 }
 

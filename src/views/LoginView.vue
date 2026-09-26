@@ -7,8 +7,8 @@ import { Lock, ArrowLeft, ShieldAlert, CheckCircle2, User, KeyRound } from 'luci
 const router = useRouter();
 const route = useRoute();
 
-const usernameOrEmail = ref('admin');
-const password = ref('admin123');
+const usernameOrEmail = ref('');
+const password = ref('');
 const isLoading = ref(false);
 const errorMessage = ref(null);
 
@@ -86,7 +86,7 @@ const handleLogin = async () => {
                 type="text"
                 required
                 autocomplete="username"
-                placeholder="misal: admin atau admin@msdsis.com"
+                placeholder="Masukkan username atau email admin"
                 class="w-full bg-[#000000] border border-[#262626] rounded-md pl-9 pr-3 py-2 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
               />
             </div>
@@ -103,17 +103,10 @@ const handleLogin = async () => {
                 type="password"
                 required
                 autocomplete="current-password"
-                placeholder="Masukkan kata sandi..."
+                placeholder="••••••••"
                 class="w-full bg-[#000000] border border-[#262626] rounded-md pl-9 pr-3 py-2 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
               />
             </div>
-          </div>
-
-          <!-- Petunjuk Akun Default -->
-          <div class="p-2.5 bg-[#000000] border border-[#262626] rounded-md text-[11px] text-[#888888] space-y-1">
-            <div class="font-semibold text-[#E5E5E5]">Akun Admin Standar:</div>
-            <div>Username: <code class="text-white font-mono">admin</code> atau <code class="text-white font-mono">admin@msdsis.com</code></div>
-            <div>Password: <code class="text-white font-mono">admin123</code></div>
           </div>
 
           <button
