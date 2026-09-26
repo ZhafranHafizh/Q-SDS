@@ -51,7 +51,7 @@ const selectedChemicalForPdf = ref(null);
 
 const isLabelModalOpen = ref(false);
 
-// State Sinkronisasi PDF Luring
+// State Sinkronisasi PDF Offline
 const isSyncingPdfs = ref(false);
 const syncProgressText = ref('');
 
@@ -64,10 +64,10 @@ const syncAllLinePdfs = async () => {
     const res = await cacheLinePdfs(line.value.chemicals, (p) => {
       syncProgressText.value = `Menyimpan ${p.current}/${p.total}...`;
     });
-    successMessage.value = `Berhasil menyimpan ${res.cached} dari ${res.total} dokumen PDF lini ini ke memori luring perangkat! Dokumen kini siap dibuka tanpa sinyal di deadzone pabrik.`;
+    successMessage.value = `Berhasil menyimpan ${res.cached} dari ${res.total} dokumen PDF lini ini ke memori Offline perangkat! Dokumen kini siap dibuka tanpa sinyal di deadzone pabrik.`;
   } catch (err) {
     console.warn('Sync failed:', err);
-    errorMessage.value = 'Gagal menyimpan dokumen untuk akses luring.';
+    errorMessage.value = 'Gagal menyimpan dokumen untuk akses Offline.';
   } finally {
     isSyncingPdfs.value = false;
     syncProgressText.value = '';
@@ -503,7 +503,7 @@ watch(() => route.params.slug, () => {
             title="Unduh seluruh dokumen MSDS pada lini ini ke memori HP agar dapat dibuka saat deadzone tanpa sinyal"
           >
             <HardDriveDownload class="w-4 h-4 text-[#E9543B]" :class="{ 'animate-bounce': isSyncingPdfs }" />
-            <span>{{ isSyncingPdfs ? syncProgressText : 'Simpan Semua Dokumen Luring' }}</span>
+            <span>{{ isSyncingPdfs ? syncProgressText : 'Simpan Semua Dokumen Offline' }}</span>
           </button>
 
           <!-- Tombol Tambah Bahan Kimia Langsung (Khusus Admin) -->

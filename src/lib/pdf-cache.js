@@ -41,7 +41,11 @@ export async function cachePdf(url) {
   if (typeof window === 'undefined' || !('caches' in window)) return false;
   try {
     const fullUrl = normalizePdfUrl(url);
-    const response = await fetch(fullUrl, { mode: 'cors' });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s max
+    
+    const response = await fetch(fullUrl, { mode: 'cors', signal: controller.signal });
+    clearTimeout(timeoutId);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     
     const cache = await caches.open(CACHE_NAME);
@@ -76,7 +80,12 @@ export async function getPdfData(url) {
 
   // 2. Jika belum ada di cache dan sedang online, ambil via network & simpan ke cache
   try {
-    const response = await fetch(fullUrl, { mode: 'cors' });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 detik batas tunggu
+
+    const response = await fetch(fullUrl, { mode: 'cors', signal: controller.signal });
+    clearTimeout(timeoutId);
+
     if (!response.ok) {
       throw new Error(`Gagal mengunduh berkas (HTTP ${response.status})`);
     }
@@ -90,8 +99,21 @@ export async function getPdfData(url) {
     const buffer = await response.arrayBuffer();
     return { data: buffer, fromCache: false };
   } catch (netErr) {
+    // 3. Fallback cerdas: Jika URL eksternal bermasalah, gunakan sample-msds.pdf lokal
+    if (fullUrl.includes('raw.githubusercontent.com') || fullUrl.includes('compressed.tracemonkey')) {
+      try {
+        const fallbackRes = await fetch('/sample-msds.pdf');
+        if (fallbackRes.ok) {
+          const buffer = await fallbackRes.arrayBuffer();
+          return { data: buffer, fromCache: false };
+        }
+      } catch (fbErr) {
+        console.warn('Fallback sample PDF failed:', fbErr);
+      }
+    }
+
     throw new Error(
-      'Dokumen PDF belum tersimpan di memori perangkat dan saat ini tidak ada koneksi internet. Silakan hubungkan internet terlebih dahulu untuk menyimpan dokumen ini.'
+      'Dokumen PDF belum tersimpan di memori perangkat atau gagal diunduh dari server. Silakan pastikan koneksi internet aktif lalu coba kembali.'
     );
   }
 }

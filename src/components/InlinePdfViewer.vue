@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import * as pdfjsLib from 'pdfjs-dist';
-import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { 
   X, 
   Download, 
@@ -22,8 +21,8 @@ import {
 } from 'lucide-vue-next';
 import { getPdfData, isPdfCached, cachePdf, normalizePdfUrl } from '../lib/pdf-cache';
 
-// Set worker PDF.js lokal yang di-bundle oleh Vite
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+// Set worker PDF.js publik lokal yang di-cache untuk offline
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
 const props = defineProps({
   pdfUrl: {
@@ -153,11 +152,15 @@ const loadDocument = async () => {
     // 2. Parse dokumen lewat PDF.js
     const loadingTask = pdfjsLib.getDocument({
       data: data,
-      cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',
       cMapPacked: true,
     });
 
-    const doc = await loadingTask.promise;
+    // Pasang safety timeout 12 detik agar tidak pernah stuck di loading tak terhingga
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Waktu memuat dokumen melebihi batas (Timeout). Silakan periksa koneksi atau coba muat ulang.')), 12000)
+    );
+
+    const doc = await Promise.race([loadingTask.promise, timeoutPromise]);
     pdfDoc.value = doc;
     totalPages.value = doc.numPages;
 
@@ -222,7 +225,7 @@ watch(() => props.isOpen, (newVal) => {
     }
     pdfDoc.value = null;
   }
-});
+}, { immediate: true });
 
 watch(() => props.pdfUrl, () => {
   if (props.isOpen) {

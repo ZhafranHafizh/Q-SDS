@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'ghs/*.svg', 'sample-msds.pdf'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'ghs/*.svg', 'sample-msds.pdf', 'pdf.worker.min.mjs'],
       manifest: {
         name: 'MSDSIS - MSDS Information System',
         short_name: 'MSDSIS',

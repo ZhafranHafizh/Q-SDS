@@ -126,7 +126,7 @@ const handleInstallClick = async () => {
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-sm font-bold text-white">Status Dokumen Luring Pabrik</h3>
+            <h3 class="text-sm font-bold text-white">Status Dokumen Offline Pabrik</h3>
             <!-- Jika sedang berlangsung -->
             <span v-if="isSyncing" class="text-[10px] font-mono text-[#E9543B] bg-[#1A1A1A] px-2 py-0.5 rounded border border-[#E9543B] flex items-center gap-1.5 animate-pulse">
               <span class="w-1.5 h-1.5 rounded-full bg-[#E9543B] animate-ping"></span>
@@ -164,7 +164,7 @@ const handleInstallClick = async () => {
       >
         <RefreshCw v-if="isSyncing" class="w-4 h-4 text-[#E9543B] animate-spin" />
         <CloudDownload v-else class="w-4 h-4 text-[#E9543B]" />
-        <span>{{ isSyncing ? 'Menyinkronkan...' : (lastSyncTime ? 'Perbarui Data Luring' : 'Sinkronkan Sekarang') }}</span>
+        <span>{{ isSyncing ? 'Menyinkronkan...' : (lastSyncTime ? 'Perbarui Data Offline' : 'Sinkronkan Sekarang') }}</span>
       </button>
     </div>
 
