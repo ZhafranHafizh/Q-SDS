@@ -12,6 +12,20 @@
     <title>MSDSIS - MSDS Information System</title>
     <meta name="description" content="MSDSIS - Sistem Informasi MSDS Berbasis QR Code" />
     
+    <!-- Polyfill Promise.withResolvers untuk peramban mobile WebView/PWA -->
+    <script>
+      if (typeof Promise.withResolvers === 'undefined') {
+        Promise.withResolvers = function () {
+          var resolve, reject;
+          var promise = new Promise(function (res, rej) {
+            resolve = res;
+            reject = rej;
+          });
+          return { promise: promise, resolve: resolve, reject: reject };
+        };
+      }
+    </script>
+
     <!-- Tangkap event pemicu instalasi browser sebelum bundle javascript selesai di-load -->
     <script>
       window.__pwaInstallPrompt = null;
