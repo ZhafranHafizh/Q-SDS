@@ -81,12 +81,20 @@ export async function getPdfData(url) {
   // 2. Jika belum ada di cache dan sedang online, ambil via network & simpan ke cache
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 detik batas tunggu
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 detik batas tunggu
 
-    const response = await fetch(fullUrl, { mode: 'cors', signal: controller.signal });
+    let response;
+    try {
+      // Coba dengan CORS terlebih dahulu (diperlukan untuk membaca body)
+      response = await fetch(fullUrl, { signal: controller.signal });
+    } catch (corsErr) {
+      // Jika CORS gagal untuk URL eksternal, coba ulang tanpa mode eksplisit
+      console.warn('Fetch awal gagal, mencoba ulang:', corsErr.message);
+      response = await fetch(fullUrl, { mode: 'no-cors', signal: controller.signal });
+    }
     clearTimeout(timeoutId);
 
-    if (!response.ok) {
+    if (!response.ok && response.type !== 'opaque') {
       throw new Error(`Gagal mengunduh berkas (HTTP ${response.status})`);
     }
 
@@ -97,20 +105,19 @@ export async function getPdfData(url) {
     }
 
     const buffer = await response.arrayBuffer();
-    return { data: buffer, fromCache: false };
-  } catch (netErr) {
-    // 3. Fallback cerdas: Jika URL eksternal bermasalah, gunakan sample-msds.pdf lokal
-    if (fullUrl.includes('raw.githubusercontent.com') || fullUrl.includes('compressed.tracemonkey')) {
-      try {
-        const fallbackRes = await fetch('/sample-msds.pdf');
-        if (fallbackRes.ok) {
-          const buffer = await fallbackRes.arrayBuffer();
-          return { data: buffer, fromCache: false };
-        }
-      } catch (fbErr) {
-        console.warn('Fallback sample PDF failed:', fbErr);
+    
+    // Verifikasi bahwa data yang diterima adalah PDF valid (minimal punya header %PDF)
+    if (buffer.byteLength > 4) {
+      const header = new Uint8Array(buffer, 0, 5);
+      const headerStr = String.fromCharCode(...header);
+      if (!headerStr.startsWith('%PDF')) {
+        console.warn('Data yang diunduh bukan berformat PDF:', headerStr);
       }
     }
+
+    return { data: buffer, fromCache: false };
+  } catch (netErr) {
+    console.warn('Network fetch gagal:', netErr.message);
 
     throw new Error(
       'Dokumen PDF belum tersimpan di memori perangkat atau gagal diunduh dari server. Silakan pastikan koneksi internet aktif lalu coba kembali.'
