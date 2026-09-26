@@ -48,12 +48,19 @@ CREATE TABLE line_chemicals (
     PRIMARY KEY (line_id, chemical_id)
 );
 
--- 6. ENABLE ROW LEVEL SECURITY (RLS)
+-- 6. GRANT TABLE PRIVILEGES TO ANON & AUTHENTICATED
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
+
+-- 7. ENABLE ROW LEVEL SECURITY (RLS)
 ALTER TABLE chemicals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE production_lines ENABLE ROW LEVEL SECURITY;
 ALTER TABLE line_chemicals ENABLE ROW LEVEL SECURITY;
 
--- 7. RLS POLICIES
+-- 8. RLS POLICIES
 -- A. Kebijakan SELECT Publik (Anon)
 CREATE POLICY "Public Read Chemicals" ON chemicals
     FOR SELECT TO anon, authenticated USING (true);
