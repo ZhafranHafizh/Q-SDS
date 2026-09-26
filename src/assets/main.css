@@ -35,13 +35,17 @@ body {
   background: #404040;
 }
 
-/* Print CSS khusus untuk Stiker Label QR Ukuran 50mm x 30mm */
-@media print {
-  @page {
-    size: 50mm 30mm;
-    margin: 0mm !important;
-  }
+/* ========================================================================= */
+/* CSS PRINTING & ISOLATION                                                  */
+/* ========================================================================= */
 
+/* SANGAT KRUSIAL: Sembunyikan elemen cetak di layar biasa agar tidak bocor */
+.sticker-print-area,
+.a4-print-area {
+  display: none !important;
+}
+
+@media print {
   body {
     background-color: #FFFFFF !important;
     color: #000000 !important;
@@ -51,7 +55,7 @@ body {
     print-color-adjust: exact !important;
   }
 
-  /* Sembunyikan semua elemen UI aplikasi saat proses print */
+  /* Sembunyikan seluruh UI webapp saat mencetak */
   header,
   footer,
   nav,
@@ -60,8 +64,8 @@ body {
     display: none !important;
   }
 
-  /* Target cetak khusus stiker */
-  .sticker-print-area {
+  /* FORMAT 1: CETAK STIKER THERMAL 50x30 mm */
+  body.print-format-sticker .sticker-print-area {
     width: 50mm !important;
     height: 30mm !important;
     max-width: 50mm !important;
@@ -77,5 +81,26 @@ body {
     page-break-inside: avoid !important;
     overflow: hidden !important;
     border: none !important;
+  }
+
+  body.print-format-sticker .a4-print-area {
+    display: none !important;
+  }
+
+  /* FORMAT 2: CETAK KERTAS A4 STANDAR (210 x 297 mm) */
+  body.print-format-a4 .a4-print-area {
+    display: block !important;
+    width: 100% !important;
+    max-width: 190mm !important;
+    margin: 0 auto !important;
+    padding: 5mm !important;
+    box-sizing: border-box !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.print-format-a4 .sticker-print-area {
+    display: none !important;
   }
 }
