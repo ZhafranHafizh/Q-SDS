@@ -40,13 +40,13 @@ onMounted(() => {
       </button>
     </div>
 
-    <!-- Konten Utama (Diberi padding-bottom agar tidak tertutup BottomNav) -->
-    <main class="flex-1 pb-24 sm:pb-28">
+    <!-- Konten Utama (Diberi padding-bottom di mobile agar tidak tertutup BottomNav, normal di desktop) -->
+    <main class="flex-1 pb-24 md:pb-8">
       <router-view />
     </main>
 
-    <!-- Footer Fungsional & Flat Khas GitHub Dark (Diberi margin-bottom untuk ruang BottomNav) -->
-    <footer class="bg-[#000000] border-t border-[#262626] py-5 px-4 mb-16 text-[#888888] text-xs no-print">
+    <!-- Footer Fungsional & Flat Khas GitHub Dark (Diberi margin-bottom di mobile untuk ruang BottomNav, normal di desktop) -->
+    <footer class="bg-[#000000] border-t border-[#262626] py-5 px-4 mb-16 md:mb-0 text-[#888888] text-xs no-print">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <span class="font-bold text-white">MSDSIS</span>

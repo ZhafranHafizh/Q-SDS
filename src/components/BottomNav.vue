@@ -32,7 +32,7 @@ const handleDownloadClick = async () => {
 
 <template>
   <nav 
-    class="fixed bottom-0 left-0 right-0 z-40 bg-[#111111] border-t border-[#262626] no-print"
+    class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#111111] border-t border-[#262626] no-print"
     aria-label="Navigasi Bawah"
   >
     <div class="max-w-lg mx-auto px-4 h-16 flex items-center justify-between relative">
