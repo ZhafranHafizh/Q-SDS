@@ -8,8 +8,6 @@ import {
   Maximize2, 
   FileText, 
   Printer,
-  ChevronLeft,
-  ChevronRight,
   ZoomIn,
   ZoomOut,
   RotateCw,
@@ -17,7 +15,8 @@ import {
   WifiOff,
   AlertCircle,
   Loader2,
-  CheckCircle2
+  CheckCircle2,
+  ScrollText
 } from 'lucide-vue-next';
 import { getPdfData, isPdfCached, cachePdf, normalizePdfUrl } from '../lib/pdf-cache';
 
@@ -42,7 +41,6 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 
 // State PDF Viewer
-const canvasRef = ref(null);
 const containerRef = ref(null);
 const isFullscreen = ref(false);
 const isLoading = ref(true);
@@ -52,10 +50,18 @@ const isCachedLocally = ref(false);
 const isSavingCache = ref(false);
 
 const pdfDoc = ref(null);
-const currentPage = ref(1);
 const totalPages = ref(0);
 const userScale = ref(1.0);
-const renderTask = ref(null);
+
+// Map canvas elemen per nomor halaman: pageNum -> HTMLCanvasElement
+const canvasRefs = new Map();
+const setCanvasRef = (el, pageNum) => {
+  if (el) {
+    canvasRefs.set(pageNum, el);
+  } else {
+    canvasRefs.delete(pageNum);
+  }
+};
 
 const fullPdfUrl = computed(() => {
   return normalizePdfUrl(props.pdfUrl);
@@ -68,7 +74,7 @@ const checkCacheStatus = async () => {
   }
 };
 
-// Simpan manual ke cache luring
+// Simpan manual ke cache offline
 const saveToOfflineCache = async () => {
   isSavingCache.value = true;
   try {
@@ -83,50 +89,48 @@ const saveToOfflineCache = async () => {
   }
 };
 
-// Render halaman PDF ke Canvas HTML5
-const renderPage = async (pageNumber) => {
-  if (!pdfDoc.value) return;
+// Render seluruh halaman PDF secara vertikal berkelanjutan (Continuous Scroll)
+const renderAllPages = async () => {
+  if (!pdfDoc.value || !containerRef.value) return;
   isRendering.value = true;
 
   try {
-    const page = await pdfDoc.value.getPage(pageNumber);
-    const canvas = canvasRef.value;
-    if (!canvas) return;
+    // Hitung lebar kontainer agar pas layar HP & desktop
+    const containerWidth = Math.max(280, (containerRef.value.clientWidth || 600) - 32);
 
-    const context = canvas.getContext('2d');
-    
-    // Hitung skala agar pas di layar HP atau desktop
-    const containerWidth = containerRef.value ? containerRef.value.clientWidth - 24 : 500;
-    const unscaledViewport = page.getViewport({ scale: 1 });
-    const fitScale = (containerWidth / unscaledViewport.width) * userScale.value;
-    const targetScale = Math.max(0.6, Math.min(fitScale, 3.5));
-    const viewport = page.getViewport({ scale: targetScale });
+    for (let pageNum = 1; pageNum <= totalPages.value; pageNum++) {
+      const page = await pdfDoc.value.getPage(pageNum);
+      const canvas = canvasRefs.get(pageNum);
+      if (!canvas) continue;
 
-    // Dukung layar retina / High DPI smartphone
-    const outputScale = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
-    canvas.width = Math.floor(viewport.width * outputScale);
-    canvas.height = Math.floor(viewport.height * outputScale);
-    canvas.style.width = Math.floor(viewport.width) + 'px';
-    canvas.style.height = Math.floor(viewport.height) + 'px';
+      const unscaledViewport = page.getViewport({ scale: 1 });
+      const fitScale = (containerWidth / unscaledViewport.width) * userScale.value;
+      const targetScale = Math.max(0.4, Math.min(fitScale, 3.0));
+      const viewport = page.getViewport({ scale: targetScale });
 
-    const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+      // Skala tajam High-DPI / Layar Retina ponsel
+      const outputScale = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
+      canvas.width = Math.floor(viewport.width * outputScale);
+      canvas.height = Math.floor(viewport.height * outputScale);
+      canvas.style.width = Math.floor(viewport.width) + 'px';
+      canvas.style.height = Math.floor(viewport.height) + 'px';
 
-    const renderContext = {
-      canvasContext: context,
-      transform: transform,
-      viewport: viewport
-    };
+      const context = canvas.getContext('2d');
+      context.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (renderTask.value) {
-      renderTask.value.cancel();
+      const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+
+      const renderContext = {
+        canvasContext: context,
+        transform: transform,
+        viewport: viewport
+      };
+
+      await page.render(renderContext).promise;
     }
-
-    renderTask.value = page.render(renderContext);
-    await renderTask.value.promise;
-    currentPage.value = pageNumber;
   } catch (err) {
     if (err?.name !== 'RenderingCancelledException') {
-      console.error('Error rendering page:', err);
+      console.error('Error rendering pages:', err);
     }
   } finally {
     isRendering.value = false;
@@ -140,7 +144,8 @@ const loadDocument = async () => {
   isLoading.value = true;
   errorMessage.value = null;
   pdfDoc.value = null;
-  currentPage.value = 1;
+  totalPages.value = 0;
+  canvasRefs.clear();
 
   try {
     await checkCacheStatus();
@@ -155,7 +160,7 @@ const loadDocument = async () => {
       cMapPacked: true,
     });
 
-    // Pasang safety timeout 12 detik agar tidak pernah stuck di loading tak terhingga
+    // Pasang safety timeout 12 detik agar tidak pernah stuck di loading
     const timeoutPromise = new Promise((_, reject) => 
       setTimeout(() => reject(new Error('Waktu memuat dokumen melebihi batas (Timeout). Silakan periksa koneksi atau coba muat ulang.')), 12000)
     );
@@ -164,47 +169,38 @@ const loadDocument = async () => {
     pdfDoc.value = doc;
     totalPages.value = doc.numPages;
 
+    // Set loading selesai terlebih dahulu agar elemen canvas di-mount ke DOM oleh Vue
+    isLoading.value = false;
     await nextTick();
-    await renderPage(1);
+
+    // Render seluruh lembar halaman dokumen
+    await renderAllPages();
   } catch (err) {
     console.error('Gagal membuka berkas PDF:', err);
     errorMessage.value = err.message || 'Gagal memproses dokumen PDF.';
-  } finally {
     isLoading.value = false;
   }
 };
 
-const nextPage = () => {
-  if (currentPage.value < totalPages.value) {
-    renderPage(currentPage.value + 1);
-  }
-};
-
-const prevPage = () => {
-  if (currentPage.value > 1) {
-    renderPage(currentPage.value - 1);
-  }
-};
-
 const zoomIn = () => {
-  userScale.value = Math.min(userScale.value + 0.25, 2.5);
-  renderPage(currentPage.value);
+  userScale.value = Math.min(userScale.value + 0.2, 2.5);
+  renderAllPages();
 };
 
 const zoomOut = () => {
-  userScale.value = Math.max(userScale.value - 0.25, 0.75);
-  renderPage(currentPage.value);
+  userScale.value = Math.max(userScale.value - 0.2, 0.6);
+  renderAllPages();
 };
 
 const resetZoom = () => {
   userScale.value = 1.0;
-  renderPage(currentPage.value);
+  renderAllPages();
 };
 
 const toggleFullscreen = () => {
   isFullscreen.value = !isFullscreen.value;
   nextTick(() => {
-    renderPage(currentPage.value);
+    renderAllPages();
   });
 };
 
@@ -212,18 +208,30 @@ const openInNewTab = () => {
   window.open(fullPdfUrl.value, '_blank', 'noopener,noreferrer');
 };
 
-const handlePrint = () => {
-  window.print();
+let resizeTimer = null;
+const handleResize = () => {
+  if (!props.isOpen || !pdfDoc.value) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    renderAllPages();
+  }, 200);
 };
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize);
+  clearTimeout(resizeTimer);
+});
 
 watch(() => props.isOpen, (newVal) => {
   if (newVal) {
     loadDocument();
   } else {
-    if (renderTask.value) {
-      renderTask.value.cancel();
-    }
     pdfDoc.value = null;
+    canvasRefs.clear();
   }
 }, { immediate: true });
 
@@ -255,10 +263,10 @@ watch(() => props.pdfUrl, () => {
             <div class="flex items-center gap-2 text-[11px] font-mono mt-0.5">
               <span v-if="isCachedLocally" class="inline-flex items-center gap-1 text-emerald-400">
                 <CheckCircle2 class="w-3 h-3" />
-                <span>Tersimpan di HP (Akses Luring Aktif)</span>
+                <span>Tersimpan di HP (Akses Offline Aktif)</span>
               </span>
               <span v-else class="text-[#888888]">
-                Mode Penampil PDF Luring
+                Mode Penampil PDF Offline
               </span>
             </div>
           </div>
@@ -266,7 +274,7 @@ watch(() => props.pdfUrl, () => {
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-1.5">
-          <!-- Tombol Simpan Luring jika belum di-cache -->
+          <!-- Tombol Simpan Offline jika belum di-cache -->
           <button
             v-if="!isCachedLocally && !errorMessage"
             @click="saveToOfflineCache"
@@ -275,7 +283,7 @@ watch(() => props.pdfUrl, () => {
             title="Simpan dokumen ini ke memori ponsel untuk akses tanpa sinyal"
           >
             <HardDriveDownload class="w-3.5 h-3.5 text-[#E9543B]" />
-            <span class="hidden sm:inline">{{ isSavingCache ? 'Menyimpan...' : 'Simpan Luring' }}</span>
+            <span class="hidden sm:inline">{{ isSavingCache ? 'Menyimpan...' : 'Simpan Offline' }}</span>
           </button>
 
           <!-- Toggle Fullscreen -->
@@ -309,34 +317,20 @@ watch(() => props.pdfUrl, () => {
         </div>
       </div>
 
-      <!-- Navigation & Zoom Bar (Khusus saat PDF aktif) -->
+      <!-- Navigation & Zoom Bar (Mode Scroll Bebas) -->
       <div 
         v-if="pdfDoc && !errorMessage" 
         class="bg-[#000000] border-b border-[#262626] px-3 py-1.5 flex items-center justify-between text-xs flex-shrink-0"
       >
-        <!-- Kontrol Halaman -->
-        <div class="flex items-center gap-1.5">
-          <button
-            @click="prevPage"
-            :disabled="currentPage <= 1 || isRendering"
-            class="p-1 rounded bg-[#111111] hover:bg-[#222222] disabled:opacity-30 border border-[#262626] transition-colors"
-            title="Halaman Sebelumnya"
-          >
-            <ChevronLeft class="w-4 h-4" />
-          </button>
-          
-          <span class="font-mono text-xs text-[#E5E5E5] px-2">
-            Halaman <strong class="text-white">{{ currentPage }}</strong> / {{ totalPages }}
+        <!-- Info Halaman / Status Scroll -->
+        <div class="flex items-center gap-1.5 text-xs text-[#E5E5E5]">
+          <ScrollText class="w-3.5 h-3.5 text-[#E9543B]" />
+          <span class="font-mono text-xs text-[#E5E5E5]">
+            <strong class="text-white">{{ totalPages }}</strong> Lembar Halaman
           </span>
-
-          <button
-            @click="nextPage"
-            :disabled="currentPage >= totalPages || isRendering"
-            class="p-1 rounded bg-[#111111] hover:bg-[#222222] disabled:opacity-30 border border-[#262626] transition-colors"
-            title="Halaman Selanjutnya"
-          >
-            <ChevronRight class="w-4 h-4" />
-          </button>
+          <span class="text-[#888888] text-[11px] hidden sm:inline ml-1 font-mono">
+            (Gulir bebas ke bawah)
+          </span>
         </div>
 
         <!-- Kontrol Zoom -->
@@ -367,22 +361,22 @@ watch(() => props.pdfUrl, () => {
         </div>
       </div>
 
-      <!-- PDF Canvas Display Body -->
+      <!-- PDF Canvas Display Body (Vertical Continuous Scroll) -->
       <div 
         ref="containerRef"
-        class="flex-1 w-full bg-[#000000] relative overflow-y-auto overflow-x-auto p-2 sm:p-4 flex flex-col items-center justify-start select-none"
+        class="flex-1 w-full bg-[#0a0a0a] relative overflow-y-auto overflow-x-auto p-3 sm:p-6 flex flex-col items-center select-none"
       >
         <!-- Loading State -->
         <div v-if="isLoading" class="my-auto flex flex-col items-center justify-center p-8 text-center">
           <Loader2 class="w-8 h-8 text-[#E9543B] animate-spin mb-3" />
           <p class="text-sm font-semibold text-white">Membuka Dokumen MSDS...</p>
-          <p class="text-xs text-[#888888] mt-1">Mengurai data PDF dari memori luring</p>
+          <p class="text-xs text-[#888888] mt-1">Mengurai data PDF dari memori offline</p>
         </div>
 
         <!-- Error State (Offline & Belum di-cache) -->
         <div v-else-if="errorMessage" class="my-auto max-w-md p-6 bg-[#111111] border border-red-900/50 rounded-lg text-center">
           <WifiOff class="w-10 h-10 text-[#E9543B] mx-auto mb-3" />
-          <h4 class="text-sm font-bold text-white mb-2">Dokumen Belum Tersedia Luring</h4>
+          <h4 class="text-sm font-bold text-white mb-2">Dokumen Belum Tersedia Offline</h4>
           <p class="text-xs text-[#AAAAAA] leading-relaxed mb-4">
             Dokumen keselamatan ini belum pernah dibuka di ponsel Anda saat ada sinyal, sehingga belum tersalin ke memori offline perangkat.
           </p>
@@ -404,27 +398,42 @@ watch(() => props.pdfUrl, () => {
           </div>
         </div>
 
-        <!-- Canvas PDF Render -->
-        <div v-show="!isLoading && !errorMessage" class="relative shadow-2xl my-auto">
-          <!-- Indikator Rendering Halaman -->
+        <!-- Continuous Vertical Page Feed -->
+        <div v-show="!isLoading && !errorMessage" class="w-full max-w-4xl flex flex-col items-center gap-6 py-2">
+          <!-- Indikator Rendering Ringkas di Sudut -->
           <div 
             v-if="isRendering" 
-            class="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-10"
+            class="fixed top-20 right-6 bg-[#111111] border border-[#262626] text-white text-xs px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 z-20"
           >
-            <Loader2 class="w-6 h-6 text-white animate-spin" />
+            <Loader2 class="w-3.5 h-3.5 text-[#E9543B] animate-spin" />
+            <span class="text-[11px] font-mono">Memuat tampilan...</span>
           </div>
 
-          <!-- Kanvas HTML5 Tempat PDF.js Menggambar Dokumen -->
-          <canvas 
-            ref="canvasRef" 
-            class="bg-white rounded border border-[#333333] max-w-full block"
-          ></canvas>
+          <!-- Loop Seluruh Halaman Dokumen Secara Vertikal -->
+          <div 
+            v-for="pageNum in totalPages" 
+            :key="pageNum" 
+            class="flex flex-col items-center w-full"
+          >
+            <!-- Badge Halaman di Atas Tiap Lembar -->
+            <div class="text-[10px] font-mono text-[#888888] mb-1.5 self-center bg-[#111111] px-2.5 py-0.5 rounded border border-[#262626]">
+              Halaman {{ pageNum }} dari {{ totalPages }}
+            </div>
+
+            <!-- Kanvas Lembar PDF -->
+            <div class="relative shadow-2xl rounded border border-[#333333] bg-white overflow-hidden">
+              <canvas 
+                :ref="(el) => setCanvasRef(el, pageNum)" 
+                class="block max-w-full"
+              ></canvas>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Quick Hint Bar -->
       <div class="bg-[#111111] px-4 py-2 border-t border-[#262626] text-[11px] text-[#888888] flex items-center justify-between flex-shrink-0">
-        <span class="truncate">Gunakan tombol panah untuk berpindah halaman &amp; zoom untuk memperbesar teks.</span>
+        <span class="truncate">Gulir (scroll) ke bawah untuk membaca seluruh lembar dokumen. Gunakan kontrol zoom untuk memperbesar teks.</span>
         <span class="font-mono text-[#E5E5E5] hidden sm:inline">PDF.js Engine</span>
       </div>
     </div>

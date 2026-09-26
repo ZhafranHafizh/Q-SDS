@@ -19,7 +19,7 @@ export function normalizePdfUrl(url) {
 }
 
 /**
- * Cek apakah berkas PDF sudah tersimpan di cache luring perangkat
+ * Cek apakah berkas PDF sudah tersimpan di cache offline perangkat
  */
 export async function isPdfCached(url) {
   if (typeof window === 'undefined' || !('caches' in window)) return false;

@@ -2,7 +2,7 @@ import { ref } from 'vue';
 import { syncAllAppData } from './pdf-cache';
 
 /**
- * Pengelola status sinkronisasi data luring di latar belakang (Seamless Background Sync)
+ * Pengelola status sinkronisasi data offline di latar belakang (Seamless Background Sync)
  */
 export const isSyncing = ref(false);
 export const syncStatus = ref('idle'); // 'idle' | 'syncing' | 'completed' | 'error'
@@ -60,7 +60,7 @@ export async function triggerSeamlessSync({ force = false } = {}) {
 
     initSyncStatus();
     syncStatus.value = 'completed';
-    syncMessage.value = 'Data luring siap!';
+    syncMessage.value = 'Data offline siap!';
 
     if (syncTimeout) clearTimeout(syncTimeout);
     syncTimeout = setTimeout(() => {

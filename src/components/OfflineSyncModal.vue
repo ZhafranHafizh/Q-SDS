@@ -29,7 +29,7 @@ const emit = defineEmits(['close', 'completed']);
 const isSyncing = ref(false);
 const isCompleted = ref(false);
 const progressPercent = ref(0);
-const progressMessage = ref('Menyiapkan sinkronisasi data luring...');
+const progressMessage = ref('Menyiapkan sinkronisasi data offline...');
 const syncSummary = ref(null);
 const syncError = ref(null);
 
@@ -85,7 +85,7 @@ const handleClose = () => {
             <CloudDownload class="w-4 h-4" />
           </div>
           <div>
-            <h3 class="font-bold text-sm text-[#FFFFFF]">Sinkronisasi Data Dokumen Luring</h3>
+            <h3 class="font-bold text-sm text-[#FFFFFF]">Sinkronisasi Data Dokumen Offline</h3>
             <p class="text-[11px] text-[#888888] font-mono">Persiapan Akses Deadzone Pabrik</p>
           </div>
         </div>
@@ -198,7 +198,7 @@ const handleClose = () => {
         <template v-if="isCompleted">
           <div class="text-[11px] text-emerald-400 font-mono flex items-center gap-1">
             <CheckCircle2 class="w-3.5 h-3.5" />
-            <span>Mode Luring Aktif</span>
+            <span>Mode Offline Aktif</span>
           </div>
           <button
             @click="handleClose"

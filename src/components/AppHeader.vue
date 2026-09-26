@@ -56,10 +56,10 @@ onUnmounted(() => {
 
         <!-- Sisi Kanan: Status Minimalis, Scan QR, & Auth Controls -->
         <div class="flex items-center gap-2 sm:gap-2.5">
-          <!-- Indikator Status Jaringan & Sinkronisasi Luring Minimalis -->
+          <!-- Indikator Status Jaringan & Sinkronisasi Offline Minimalis -->
           <div 
             class="flex items-center gap-2 px-2.5 py-1 rounded border border-[#262626] bg-[#111111] transition-all cursor-pointer select-none"
-            :title="isSyncing ? syncMessage : (isOnline ? 'Terhubung. Klik untuk menyinkronkan ulang data luring.' : 'Status: Offline (Mode Luring Aktif)')"
+            :title="isSyncing ? syncMessage : (isOnline ? 'Terhubung. Klik untuk menyinkronkan ulang data offline.' : 'Status: Offline (Mode Offline Aktif)')"
             @click="isOnline && triggerSeamlessSync({ force: true })"
           >
             <!-- Sedang Sinkronisasi Latar Belakang -->
@@ -74,7 +74,7 @@ onUnmounted(() => {
             <template v-else-if="syncStatus === 'completed'">
               <CheckCircle2 class="w-3 h-3 text-emerald-400 flex-shrink-0" />
               <span class="text-[10px] text-emerald-400 font-mono hidden sm:inline">
-                Siap Luring
+                Siap Offline
               </span>
             </template>
 
