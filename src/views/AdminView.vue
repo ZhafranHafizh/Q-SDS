@@ -46,6 +46,14 @@ const isDeleteConfirmOpen = ref(false);
 const lineToDelete = ref(null);
 const isDeletingLine = ref(false);
 
+// State edit bahan kimia
+const editingChemicalId = ref(null);
+
+// Modal Konfirmasi Hapus Bahan Kimia (Custom Dark Mode)
+const isDeleteChemConfirmOpen = ref(false);
+const chemToDelete = ref(null);
+const isDeletingChem = ref(false);
+
 // Form Chemical State
 const chemicalForm = reactive({
   name: '',
@@ -103,6 +111,72 @@ const loadData = async () => {
   }
 };
 
+const editChemical = (chem) => {
+  editingChemicalId.value = chem.id;
+  chemicalForm.name = chem.name;
+  chemicalForm.code = chem.code;
+  chemicalForm.category = chem.category || '';
+  chemicalForm.ghs_symbols = [...(chem.ghs_symbols || [])];
+  chemicalForm.ppe_required = [...(chem.ppe_required || [])];
+  chemicalForm.first_aid = {
+    inhalation: chem.first_aid?.inhalation || '',
+    skin: chem.first_aid?.skin || '',
+    eyes: chem.first_aid?.eyes || '',
+    ingestion: chem.first_aid?.ingestion || ''
+  };
+  chemicalForm.pdfFile = null;
+
+  // Scroll halus ke form
+  window.scrollTo({ top: 120, behavior: 'smooth' });
+};
+
+const cancelEditChemical = () => {
+  editingChemicalId.value = null;
+  chemicalForm.name = '';
+  chemicalForm.code = '';
+  chemicalForm.category = 'Primer & Lem';
+  chemicalForm.ghs_symbols = ['flammable'];
+  chemicalForm.ppe_required = ['respirator_organic_vapor', 'chemical_res_gloves', 'safety_goggles'];
+  chemicalForm.first_aid = {
+    inhalation: 'Segera pindahkan korban ke area terbuka dengan udara bersih. Berikan bantuan pernapasan bila diperlukan.',
+    skin: 'Lepas pakaian tercemar. Basuh kulit dengan sabun dan air mengalir selama minimal 15 menit.',
+    eyes: 'Bilas mata segera dengan air bersih mengalir selama 15 menit. Hubungi dokter spesialis mata.',
+    ingestion: 'Jangan memaksakan muntah. Segera bawa korban ke pos medis terdekat dengan membawa kemasan atau dokumen ini.'
+  };
+  chemicalForm.pdfFile = null;
+};
+
+const promptDeleteChemical = (chem) => {
+  chemToDelete.value = chem;
+  isDeleteChemConfirmOpen.value = true;
+};
+
+const confirmDeleteChemical = async () => {
+  if (!chemToDelete.value) return;
+
+  isDeletingChem.value = true;
+  errorMessage.value = null;
+  statusMessage.value = null;
+
+  try {
+    const { error } = await msdsService.deleteChemical(chemToDelete.value.id);
+    if (error) throw error;
+
+    statusMessage.value = `Bahan kimia "${chemToDelete.value.name}" berhasil dihapus dari master katalog.`;
+    if (editingChemicalId.value === chemToDelete.value.id) {
+      cancelEditChemical();
+    }
+    isDeleteChemConfirmOpen.value = false;
+    chemToDelete.value = null;
+    await loadData();
+  } catch (err) {
+    console.error('Error deleting chemical:', err);
+    errorMessage.value = err.message || 'Gagal menghapus bahan kimia.';
+  } finally {
+    isDeletingChem.value = false;
+  }
+};
+
 const submitChemical = async () => {
   if (!chemicalForm.name || !chemicalForm.code) {
     alert('Nama bahan kimia dan kode wajib diisi.');
@@ -114,22 +188,37 @@ const submitChemical = async () => {
   errorMessage.value = null;
 
   try {
-    const { data, error } = await msdsService.createChemical({
-      name: chemicalForm.name,
-      code: chemicalForm.code.toUpperCase(),
-      category: chemicalForm.category,
-      ghs_symbols: chemicalForm.ghs_symbols,
-      first_aid: chemicalForm.first_aid,
-      ppe_required: chemicalForm.ppe_required,
-    }, chemicalForm.pdfFile);
+    if (editingChemicalId.value) {
+      // Mode Edit
+      const { data, error } = await msdsService.updateChemical(editingChemicalId.value, {
+        name: chemicalForm.name,
+        code: chemicalForm.code.toUpperCase(),
+        category: chemicalForm.category,
+        ghs_symbols: chemicalForm.ghs_symbols,
+        first_aid: chemicalForm.first_aid,
+        ppe_required: chemicalForm.ppe_required,
+      }, chemicalForm.pdfFile);
 
-    if (error) throw error;
+      if (error) throw error;
 
-    statusMessage.value = `Bahan Kimia "${data.name}" berhasil disimpan.`;
-    
-    chemicalForm.name = '';
-    chemicalForm.code = '';
-    chemicalForm.pdfFile = null;
+      statusMessage.value = `Bahan Kimia "${data.name}" berhasil diperbarui.`;
+      cancelEditChemical();
+    } else {
+      // Mode Tambah Baru
+      const { data, error } = await msdsService.createChemical({
+        name: chemicalForm.name,
+        code: chemicalForm.code.toUpperCase(),
+        category: chemicalForm.category,
+        ghs_symbols: chemicalForm.ghs_symbols,
+        first_aid: chemicalForm.first_aid,
+        ppe_required: chemicalForm.ppe_required,
+      }, chemicalForm.pdfFile);
+
+      if (error) throw error;
+
+      statusMessage.value = `Bahan Kimia "${data.name}" berhasil disimpan.`;
+      cancelEditChemical();
+    }
 
     await loadData();
   } catch (err) {
@@ -507,11 +596,27 @@ onMounted(() => {
     <!-- TAB 2: MASTER BAHAN KIMIA (TAMBAH & UPLOAD DOKUMEN) -->
     <div v-if="activeTab === 'chemicals'" class="space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Form Tambah Bahan Kimia -->
+        <!-- Form Tambah / Edit Bahan Kimia -->
         <div class="lg:col-span-1 bg-[#111111] border border-[#262626] rounded-md p-4 space-y-4">
-          <div class="flex items-center gap-2 pb-3 border-b border-[#262626]">
-            <PlusCircle class="w-4 h-4 text-[#888888]" />
-            <h2 class="text-sm font-bold text-[#FFFFFF]">Input Bahan Kimia</h2>
+          <div class="flex items-center justify-between pb-3 border-b border-[#262626]">
+            <div class="flex items-center gap-2">
+              <Pencil v-if="editingChemicalId" class="w-4 h-4 text-[#E9543B]" />
+              <PlusCircle v-else class="w-4 h-4 text-[#888888]" />
+              <h2 class="text-sm font-bold text-[#FFFFFF]">
+                {{ editingChemicalId ? 'Edit Bahan Kimia' : 'Input Bahan Kimia' }}
+              </h2>
+              <span v-if="editingChemicalId" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#E9543B]/20 text-[#E9543B] border border-[#E9543B]/40">
+                Mode Edit
+              </span>
+            </div>
+            <button 
+              v-if="editingChemicalId" 
+              type="button" 
+              @click="cancelEditChemical"
+              class="text-xs text-[#888888] hover:text-white underline font-mono"
+            >
+              Batal
+            </button>
           </div>
 
           <form @submit.prevent="submitChemical" class="space-y-3 text-xs">
@@ -570,10 +675,13 @@ onMounted(() => {
                 <label for="pdf-upload" class="cursor-pointer block">
                   <FileUp class="w-5 h-5 mx-auto text-[#888888] mb-1" />
                   <span class="block text-xs font-medium text-white truncate max-w-full">
-                    {{ chemicalForm.pdfFile ? chemicalForm.pdfFile.name : 'Pilih Berkas PDF' }}
+                    {{ chemicalForm.pdfFile ? chemicalForm.pdfFile.name : (editingChemicalId ? 'Ganti Berkas PDF (Opsional)' : 'Pilih Berkas PDF') }}
                   </span>
                 </label>
               </div>
+              <span v-if="editingChemicalId" class="text-[10px] text-[#888888] block mt-1">
+                Kosongkan jika tidak ingin mengganti dokumen PDF saat ini.
+              </span>
             </div>
 
             <!-- GHS Hazards Selection -->
@@ -651,14 +759,24 @@ onMounted(() => {
               ></textarea>
             </div>
 
-            <button
-              type="submit"
-              :disabled="isSubmittingChemical"
-              class="w-full py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50 mt-2"
-            >
-              <span v-if="isSubmittingChemical">Menyimpan...</span>
-              <span v-else>Simpan Master Bahan</span>
-            </button>
+            <div class="flex items-center gap-2 pt-2">
+              <button
+                type="submit"
+                :disabled="isSubmittingChemical"
+                class="flex-1 py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50"
+              >
+                <span v-if="isSubmittingChemical">Menyimpan...</span>
+                <span v-else>{{ editingChemicalId ? 'Simpan Perubahan Bahan' : 'Simpan Master Bahan' }}</span>
+              </button>
+              <button
+                v-if="editingChemicalId"
+                type="button"
+                @click="cancelEditChemical"
+                class="px-3 py-2 bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] text-xs font-medium rounded-md border border-[#262626] transition-colors"
+              >
+                Batal
+              </button>
+            </div>
           </form>
         </div>
 
@@ -689,15 +807,38 @@ onMounted(() => {
                   <h3 class="text-sm font-bold text-white mt-1">{{ chem.name }}</h3>
                 </div>
 
-                <a 
-                  v-if="chem.pdf_url" 
-                  :href="chem.pdf_url" 
-                  target="_blank"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] text-xs font-mono border border-[#262626] self-start sm:self-auto"
-                >
-                  <FileText class="w-3.5 h-3.5 text-[#888888]" />
-                  <span>Dokumen PDF</span>
-                </a>
+                <div class="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
+                  <a 
+                    v-if="chem.pdf_url" 
+                    :href="chem.pdf_url" 
+                    target="_blank"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-xs font-mono border border-[#262626] transition-colors"
+                    title="Buka Dokumen PDF Resmi"
+                  >
+                    <FileText class="w-3.5 h-3.5 text-[#888888]" />
+                    <span>Dokumen PDF</span>
+                  </a>
+
+                  <!-- Tombol Edit Bahan -->
+                  <button 
+                    @click="editChemical(chem)"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-xs font-mono border border-[#262626] transition-colors"
+                    title="Ubah data bahan kimia ini"
+                  >
+                    <Pencil class="w-3.5 h-3.5 text-[#888888]" />
+                    <span>Edit</span>
+                  </button>
+
+                  <!-- Tombol Hapus Bahan -->
+                  <button 
+                    @click="promptDeleteChemical(chem)"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 text-xs font-mono border border-[#262626] hover:border-red-900 transition-colors"
+                    title="Hapus bahan kimia ini dari katalog"
+                  >
+                    <Trash2 class="w-3.5 h-3.5" />
+                    <span>Hapus</span>
+                  </button>
+                </div>
               </div>
 
               <!-- GHS Badges -->
@@ -744,6 +885,20 @@ onMounted(() => {
       :is-loading="isDeletingLine"
       @confirm="confirmDeleteLine"
       @close="isDeleteConfirmOpen = false"
+    />
+
+    <!-- Modal Konfirmasi Hapus Bahan Kimia (Sleek Dark Mode) -->
+    <ConfirmModal 
+      :is-open="isDeleteChemConfirmOpen"
+      title="Hapus Bahan Kimia"
+      message="Apakah Anda yakin ingin menghapus bahan kimia ini dari katalog? Bahan ini akan otomatis dilepas dari seluruh lini produksi yang menggunakannya."
+      :item-name="chemToDelete ? `${chemToDelete.name} (${chemToDelete.code})` : ''"
+      confirm-text="Hapus Bahan"
+      cancel-text="Batal"
+      variant="danger"
+      :is-loading="isDeletingChem"
+      @confirm="confirmDeleteChemical"
+      @close="isDeleteChemConfirmOpen = false"
     />
   </div>
 </template>

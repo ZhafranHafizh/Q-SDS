@@ -71,6 +71,26 @@ export function saveLocalChemical(chemical) {
   return chemical;
 }
 
+export function deleteLocalChemical(chemicalId) {
+  const list = getLocalChemicals();
+  const filtered = list.filter(c => c.id !== chemicalId);
+  localStorage.setItem(STORAGE_KEYS.CHEMICALS, JSON.stringify(filtered));
+
+  // Lepaskan referensi bahan ini dari seluruh lini produksi lokal
+  const lines = getLocalProductionLines();
+  let linesUpdated = false;
+  lines.forEach(l => {
+    if (Array.isArray(l.chemical_ids) && l.chemical_ids.includes(chemicalId)) {
+      l.chemical_ids = l.chemical_ids.filter(id => id !== chemicalId);
+      linesUpdated = true;
+    }
+  });
+  if (linesUpdated) {
+    localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(lines));
+  }
+  return filtered;
+}
+
 export function getLocalProductionLines() {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.LINES);
@@ -293,6 +313,88 @@ export const msdsService = {
 
     saveLocalChemical(newChemical);
     return { data: newChemical, error: null };
+  },
+
+  /**
+   * Memperbarui data bahan kimia (Update ke Supabase + Cache Lokal)
+   */
+  async updateChemical(chemicalId, chemicalPayload, newPdfFile = null) {
+    const updateFields = {
+      name: chemicalPayload.name,
+      code: chemicalPayload.code,
+      category: chemicalPayload.category || 'Primer & Lem',
+      ghs_symbols: chemicalPayload.ghs_symbols || [],
+      first_aid: chemicalPayload.first_aid,
+      ppe_required: chemicalPayload.ppe_required || []
+    };
+
+    if (newPdfFile) {
+      try {
+        const uploadedUrl = await this.uploadMsdsPdf(newPdfFile);
+        if (uploadedUrl) {
+          updateFields.pdf_url = uploadedUrl;
+        }
+      } catch (e) {
+        console.warn('Gagal upload berkas PDF baru, menggunakan URL lokal:', e);
+        updateFields.pdf_url = URL.createObjectURL(newPdfFile);
+      }
+    } else if (chemicalPayload.pdf_url) {
+      updateFields.pdf_url = chemicalPayload.pdf_url;
+    }
+
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { data, error } = await supabase
+          .from('chemicals')
+          .update(updateFields)
+          .eq('id', chemicalId)
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        if (data) {
+          saveLocalChemical(data);
+          return { data, error: null };
+        }
+      } catch (err) {
+        console.warn('Update Supabase chemicals gagal, fallback ke cache lokal:', err);
+      }
+    }
+
+    // Fallback lokal
+    const chemicals = getLocalChemicals();
+    const existing = chemicals.find(c => c.id === chemicalId);
+    const updated = {
+      ...(existing || {}),
+      id: chemicalId,
+      ...updateFields
+    };
+    saveLocalChemical(updated);
+    return { data: updated, error: null };
+  },
+
+  /**
+   * Menghapus bahan kimia dari Supabase dan cache lokal
+   */
+  async deleteChemical(chemicalId) {
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { error } = await supabase
+          .from('chemicals')
+          .delete()
+          .eq('id', chemicalId);
+
+        if (error) throw error;
+        deleteLocalChemical(chemicalId);
+        return { success: true, error: null };
+      } catch (err) {
+        console.warn('Delete Supabase chemicals gagal, fallback ke cache lokal:', err);
+      }
+    }
+
+    deleteLocalChemical(chemicalId);
+    return { success: true, error: null };
   },
 
   /**

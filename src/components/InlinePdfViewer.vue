@@ -53,14 +53,15 @@ const pdfDoc = ref(null);
 const totalPages = ref(0);
 const userScale = ref(1.0);
 
-// Map canvas elemen per nomor halaman: pageNum -> HTMLCanvasElement
-const canvasRefs = new Map();
-const setCanvasRef = (el, pageNum) => {
-  if (el) {
-    canvasRefs.set(pageNum, el);
-  } else {
-    canvasRefs.delete(pageNum);
-  }
+// Tracker task render aktif untuk pembatalan jika ada re-render/zoom
+let activeRenderTasks = [];
+const cancelActiveRenders = () => {
+  activeRenderTasks.forEach(task => {
+    try {
+      task.cancel();
+    } catch (e) {}
+  });
+  activeRenderTasks = [];
 };
 
 const fullPdfUrl = computed(() => {
@@ -89,34 +90,61 @@ const saveToOfflineCache = async () => {
   }
 };
 
+// Ambil elemen canvas dari DOM dengan retry untuk menjamin sudah ter-mount oleh Vue
+const getCanvasElement = async (pageNum, maxAttempts = 15) => {
+  for (let i = 0; i < maxAttempts; i++) {
+    const el = document.getElementById(`msds-canvas-page-${pageNum}`);
+    if (el) return el;
+    await new Promise(r => setTimeout(r, 30));
+  }
+  return null;
+};
+
 // Render seluruh halaman PDF secara vertikal berkelanjutan (Continuous Scroll)
 const renderAllPages = async () => {
-  if (!pdfDoc.value || !containerRef.value) return;
+  if (!pdfDoc.value) return;
+  cancelActiveRenders();
   isRendering.value = true;
 
   try {
-    // Hitung lebar kontainer agar pas layar HP & desktop
-    const containerWidth = Math.max(280, (containerRef.value.clientWidth || 600) - 32);
+    await nextTick();
+    // Beri jeda 60ms agar browser selesai menghitung dimensi kontainer CSS
+    await new Promise(r => setTimeout(r, 60));
+
+    const containerEl = containerRef.value;
+    const availableWidth = containerEl ? containerEl.clientWidth : (typeof window !== 'undefined' ? window.innerWidth : 600);
+    // Batasi lebar maksimum agar tampilan rapi di desktop dan pas di layar ponsel
+    const containerWidth = Math.max(280, Math.min(850, availableWidth - 48));
 
     for (let pageNum = 1; pageNum <= totalPages.value; pageNum++) {
-      const page = await pdfDoc.value.getPage(pageNum);
-      const canvas = canvasRefs.get(pageNum);
-      if (!canvas) continue;
+      const canvas = await getCanvasElement(pageNum);
+      if (!canvas) {
+        console.warn(`Canvas untuk halaman ${pageNum} belum tersedia di DOM`);
+        continue;
+      }
 
-      const unscaledViewport = page.getViewport({ scale: 1 });
+      const page = await pdfDoc.value.getPage(pageNum);
+      const unscaledViewport = page.getViewport({ scale: 1.0 });
+
+      // Skala fit agar lebar dokumen pas memenuhi layar kontainer
       const fitScale = (containerWidth / unscaledViewport.width) * userScale.value;
-      const targetScale = Math.max(0.4, Math.min(fitScale, 3.0));
+      const targetScale = Math.max(0.4, Math.min(fitScale, 3.5));
       const viewport = page.getViewport({ scale: targetScale });
 
-      // Skala tajam High-DPI / Layar Retina ponsel
+      // Skala tajam High-DPI / Layar Retina smartphone
       const outputScale = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
+
+      // 1. Tentukan ukuran buffer grafis kanvas (resolusi fisik)
       canvas.width = Math.floor(viewport.width * outputScale);
       canvas.height = Math.floor(viewport.height * outputScale);
+
+      // 2. Tentukan ukuran tampilan kanvas di layar (CSS pixels)
       canvas.style.width = Math.floor(viewport.width) + 'px';
       canvas.style.height = Math.floor(viewport.height) + 'px';
 
-      const context = canvas.getContext('2d');
-      context.clearRect(0, 0, canvas.width, canvas.height);
+      const context = canvas.getContext('2d', { alpha: false });
+      context.fillStyle = '#FFFFFF';
+      context.fillRect(0, 0, canvas.width, canvas.height);
 
       const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
 
@@ -126,11 +154,13 @@ const renderAllPages = async () => {
         viewport: viewport
       };
 
-      await page.render(renderContext).promise;
+      const task = page.render(renderContext);
+      activeRenderTasks.push(task);
+      await task.promise;
     }
   } catch (err) {
     if (err?.name !== 'RenderingCancelledException') {
-      console.error('Error rendering pages:', err);
+      console.error('Error saat menggambar halaman PDF:', err);
     }
   } finally {
     isRendering.value = false;
@@ -141,11 +171,11 @@ const renderAllPages = async () => {
 const loadDocument = async () => {
   if (!props.isOpen || !props.pdfUrl) return;
 
+  cancelActiveRenders();
   isLoading.value = true;
   errorMessage.value = null;
   pdfDoc.value = null;
   totalPages.value = 0;
-  canvasRefs.clear();
 
   try {
     await checkCacheStatus();
@@ -160,9 +190,9 @@ const loadDocument = async () => {
       cMapPacked: true,
     });
 
-    // Pasang safety timeout 12 detik agar tidak pernah stuck di loading
+    // Pasang safety timeout 15 detik agar tidak pernah stuck di loading
     const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Waktu memuat dokumen melebihi batas (Timeout). Silakan periksa koneksi atau coba muat ulang.')), 12000)
+      setTimeout(() => reject(new Error('Waktu memuat dokumen melebihi batas (Timeout). Silakan periksa koneksi atau coba muat ulang.')), 15000)
     );
 
     const doc = await Promise.race([loadingTask.promise, timeoutPromise]);
@@ -224,14 +254,16 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
   clearTimeout(resizeTimer);
+  cancelActiveRenders();
 });
 
 watch(() => props.isOpen, (newVal) => {
   if (newVal) {
     loadDocument();
   } else {
+    cancelActiveRenders();
     pdfDoc.value = null;
-    canvasRefs.clear();
+    totalPages.value = 0;
   }
 }, { immediate: true });
 
@@ -399,7 +431,7 @@ watch(() => props.pdfUrl, () => {
         </div>
 
         <!-- Continuous Vertical Page Feed -->
-        <div v-show="!isLoading && !errorMessage" class="w-full max-w-4xl flex flex-col items-center gap-6 py-2">
+        <div v-show="!isLoading && !errorMessage" class="w-full flex flex-col items-center gap-6 py-2">
           <!-- Indikator Rendering Ringkas di Sudut -->
           <div 
             v-if="isRendering" 
@@ -421,10 +453,10 @@ watch(() => props.pdfUrl, () => {
             </div>
 
             <!-- Kanvas Lembar PDF -->
-            <div class="relative shadow-2xl rounded border border-[#333333] bg-white overflow-hidden">
+            <div class="relative shadow-2xl rounded border border-[#333333] bg-white overflow-hidden flex items-center justify-center">
               <canvas 
-                :ref="(el) => setCanvasRef(el, pageNum)" 
-                class="block max-w-full"
+                :id="'msds-canvas-page-' + pageNum"
+                class="block"
               ></canvas>
             </div>
           </div>
