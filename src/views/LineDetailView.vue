@@ -494,15 +494,15 @@ watch(() => route.params.slug, () => {
         </div>
 
         <div class="flex items-center gap-2 self-start sm:self-auto">
-          <!-- Tombol Sinkronisasi Offline untuk Seluruh Pekerja -->
+          <!-- Tombol Sinkronisasi Offline untuk Seluruh Pekerja (Dibuat jelas dan kontras) -->
           <button 
             v-if="line.chemicals && line.chemicals.length > 0"
             @click="syncAllLinePdfs"
             :disabled="isSyncingPdfs"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-white text-xs font-medium transition-colors disabled:opacity-50"
+            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border-2 border-[#E9543B] text-white text-xs font-bold transition-all shadow-md disabled:opacity-50"
             title="Unduh seluruh dokumen MSDS pada lini ini ke memori HP agar dapat dibuka saat deadzone tanpa sinyal"
           >
-            <HardDriveDownload class="w-3.5 h-3.5 text-[#E9543B]" :class="{ 'animate-bounce': isSyncingPdfs }" />
+            <HardDriveDownload class="w-4 h-4 text-[#E9543B]" :class="{ 'animate-bounce': isSyncingPdfs }" />
             <span>{{ isSyncingPdfs ? syncProgressText : 'Simpan Semua Dokumen Luring' }}</span>
           </button>
 

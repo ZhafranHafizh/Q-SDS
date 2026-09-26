@@ -16,10 +16,13 @@ import {
   ExternalLink,
   Cpu,
   Flame,
-  Activity
+  Activity,
+  CloudDownload,
+  HardDrive
 } from 'lucide-vue-next';
 import { isInstallAvailable, isAppInstalled, triggerInstallApp, detectDeviceType, deferredInstallPrompt } from '../lib/pwa-install';
 import { isAdmin } from '../lib/auth';
+import OfflineSyncModal from '../components/OfflineSyncModal.vue';
 
 const router = useRouter();
 
@@ -28,11 +31,45 @@ const isInstallGuideOpen = ref(false);
 const deviceType = ref('desktop');
 const installGuideTab = ref('desktop'); // 'android' | 'ios' | 'desktop'
 
+// State Modal Sinkronisasi Luring
+const isSyncModalOpen = ref(false);
+const autoStartSync = ref(true);
+const lastSyncTime = ref(null);
+
+const checkSyncStatus = () => {
+  if (typeof localStorage !== 'undefined') {
+    const stored = localStorage.getItem('msds_last_full_sync');
+    if (stored) {
+      lastSyncTime.value = new Date(stored);
+    }
+  }
+};
+
 onMounted(() => {
   const detected = detectDeviceType();
   deviceType.value = detected;
   installGuideTab.value = detected;
+  checkSyncStatus();
+
+  // Jika terhubung ke internet dan belum pernah sinkronisasi, buka modal otomatis
+  if (typeof navigator !== 'undefined' && navigator.onLine) {
+    if (!lastSyncTime.value) {
+      setTimeout(() => {
+        autoStartSync.value = true;
+        isSyncModalOpen.value = true;
+      }, 700);
+    }
+  }
 });
+
+const openManualSync = () => {
+  autoStartSync.value = true;
+  isSyncModalOpen.value = true;
+};
+
+const handleSyncCompleted = () => {
+  checkSyncStatus();
+};
 
 const handleInstallClick = async () => {
   // Cek apakah prompt instalasi native browser siap dipicu
@@ -103,6 +140,39 @@ const handleInstallClick = async () => {
           </router-link>
         </div>
       </div>
+    </div>
+
+    <!-- BANNER PERSIAPAN DEADZONE / STATUS SINKRONISASI OFFLINE -->
+    <div class="border border-[#262626] bg-[#111111] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded bg-[#1A1A1A] border border-[#262626] flex items-center justify-center text-[#E9543B] flex-shrink-0">
+          <HardDrive class="w-5 h-5" />
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-white">Status Dokumen Luring Pabrik</h3>
+            <span v-if="lastSyncTime" class="text-[10px] font-mono text-emerald-400 bg-[#1A1A1A] px-2 py-0.5 rounded border border-[#262626] flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Tersimpan di Ponsel</span>
+            </span>
+            <span v-else class="text-[10px] font-mono text-amber-400 bg-[#1A1A1A] px-2 py-0.5 rounded border border-[#262626] flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              <span>Belum Disinkronkan</span>
+            </span>
+          </div>
+          <p class="text-xs text-[#888888] mt-0.5">
+            {{ lastSyncTime ? `Terakhir diperbarui: ${lastSyncTime.toLocaleDateString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : 'Unduh seluruh berkas PDF keselamatan (MSDS) agar siap dibuka tanpa sinyal di lantai kerja pabrik.' }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        @click="openManualSync"
+        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border-2 border-[#E9543B] text-white text-xs font-bold transition-all shadow-sm flex-shrink-0"
+      >
+        <CloudDownload class="w-4 h-4 text-[#E9543B]" />
+        <span>{{ lastSyncTime ? 'Perbarui Data Luring' : 'Sinkronkan Data Sekarang' }}</span>
+      </button>
     </div>
 
     <!-- KHUSUS KARYAWAN: CARD UNDUH APLIKASI DI PONSEL -->
@@ -341,5 +411,13 @@ const handleInstallClick = async () => {
         </div>
       </div>
     </div>
+
+    <!-- Modal Sinkronisasi Data Luring Otomatis / Manual -->
+    <OfflineSyncModal 
+      :is-open="isSyncModalOpen"
+      :auto-start="autoStartSync"
+      @close="isSyncModalOpen = false"
+      @completed="handleSyncCompleted"
+    />
   </div>
 </template>

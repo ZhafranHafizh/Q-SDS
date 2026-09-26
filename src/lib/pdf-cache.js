@@ -118,3 +118,94 @@ export async function cacheLinePdfs(chemicals = [], onProgress = null) {
 
   return { total: validUrls.length, cached: successCount };
 }
+
+/**
+ * Menyinkronkan seluruh database (Lini, Bahan Kimia, dan semua berkas PDF) ke memori lokal HP/perangkat
+ */
+export async function syncAllAppData(onProgress = null) {
+  // 1. Ambil data master lini dan bahan kimia terbaru dari Supabase
+  if (typeof onProgress === 'function') {
+    onProgress({ stage: 'data', message: 'Menghubungkan ke server dan memperbarui master data...', percent: 15 });
+  }
+
+  const { msdsService } = await import('./supabase');
+  const [linesRes, chemsRes] = await Promise.all([
+    msdsService.getAllLines(),
+    msdsService.getAllChemicals()
+  ]);
+
+  const chemicals = chemsRes.data || [];
+  const lines = linesRes.data || [];
+
+  // 2. Kumpulkan seluruh URL PDF bahan kimia yang valid
+  const pdfTargets = [];
+  chemicals.forEach(c => {
+    if (c.pdf_url) {
+      pdfTargets.push({ name: c.name, url: c.pdf_url });
+    }
+  });
+
+  // Tambahkan sample-msds.pdf bawaan
+  pdfTargets.push({ name: 'Lembar Sampel MSDS Pabrik', url: '/sample-msds.pdf' });
+
+  // Hilangkan duplikasi URL
+  const uniqueTargets = [];
+  const seenUrls = new Set();
+  for (const item of pdfTargets) {
+    const norm = normalizePdfUrl(item.url);
+    if (!seenUrls.has(norm)) {
+      seenUrls.add(norm);
+      uniqueTargets.push(item);
+    }
+  }
+
+  let downloadedCount = 0;
+  const total = uniqueTargets.length;
+
+  for (let i = 0; i < total; i++) {
+    const item = uniqueTargets[i];
+    const pct = 20 + Math.round(((i + 1) / total) * 75);
+    if (typeof onProgress === 'function') {
+      onProgress({ 
+        stage: 'pdf', 
+        current: i + 1, 
+        total, 
+        currentName: item.name,
+        message: `Mengunduh berkas (${i + 1}/${total}): ${item.name}`,
+        percent: pct 
+      });
+    }
+
+    try {
+      const ok = await cachePdf(item.url);
+      if (ok) downloadedCount++;
+    } catch (e) {
+      console.warn(`Gagal mengunduh ${item.url}:`, e);
+    }
+  }
+
+  // 3. Simpan timestamp sinkronisasi
+  const now = new Date().toISOString();
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('msds_last_full_sync', now);
+  }
+
+  if (typeof onProgress === 'function') {
+    onProgress({
+      stage: 'done',
+      message: 'Seluruh data keselamatan dan berkas PDF berhasil disinkronkan!',
+      percent: 100,
+      totalLines: lines.length,
+      totalChemicals: chemicals.length,
+      downloadedPdfs: downloadedCount
+    });
+  }
+
+  return {
+    success: true,
+    totalLines: lines.length,
+    totalChemicals: chemicals.length,
+    downloadedPdfs: downloadedCount,
+    timestamp: now
+  };
+}
