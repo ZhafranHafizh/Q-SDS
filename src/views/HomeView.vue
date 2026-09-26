@@ -11,6 +11,7 @@ import {
   PhoneCall,
   Printer
 } from 'lucide-vue-next';
+import { isAdmin } from '../lib/auth';
 
 const router = useRouter();
 
@@ -87,6 +88,7 @@ onMounted(() => {
 
         <!-- Secondary Button: Panel Admin -->
         <router-link
+          v-if="isAdmin"
           to="/admin"
           class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] border border-[#262626] text-xs font-medium transition-colors"
         >

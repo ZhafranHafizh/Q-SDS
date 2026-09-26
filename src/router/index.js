@@ -1,15 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import LandingView from '../views/LandingView.vue';
 import HomeView from '../views/HomeView.vue';
 import LineDetailView from '../views/LineDetailView.vue';
 import ScannerView from '../views/ScannerView.vue';
 import AdminView from '../views/AdminView.vue';
+import LoginView from '../views/LoginView.vue';
+import { isAdmin, initAuth } from '../lib/auth';
 
 const routes = [
   {
     path: '/',
-    name: 'home',
+    name: 'landing',
+    component: LandingView,
+    meta: { title: 'Sistem Informasi MSDS' }
+  },
+  {
+    path: '/dashboard',
+    alias: ['/lines', '/app'],
+    name: 'dashboard',
     component: HomeView,
-    meta: { title: 'Lini Produksi' }
+    meta: { title: 'Dashboard Lini Produksi' }
   },
   {
     path: '/line/:slug',
@@ -24,10 +34,16 @@ const routes = [
     meta: { title: 'Scan QR Code' }
   },
   {
+    path: '/login',
+    name: 'login',
+    component: LoginView,
+    meta: { title: 'Login Administrator' }
+  },
+  {
     path: '/admin',
     name: 'admin',
     component: AdminView,
-    meta: { title: 'Panel Admin' }
+    meta: { title: 'Panel Admin', requiresAdmin: true }
   },
   {
     path: '/:pathMatch(.*)*',
@@ -44,6 +60,25 @@ const router = createRouter({
     }
     return { top: 0 };
   }
+});
+
+// Navigation guard untuk proteksi halaman admin
+router.beforeEach((to, from, next) => {
+  if (to.meta.requiresAdmin) {
+    if (!isAdmin.value) {
+      return next({
+        path: '/login',
+        query: { redirect: to.fullPath }
+      });
+    }
+  }
+
+  // Jika sudah login dan mencoba ke /login, arahkan ke /admin
+  if (to.name === 'login' && isAdmin.value) {
+    return next({ path: '/admin' });
+  }
+
+  next();
 });
 
 router.afterEach((to) => {

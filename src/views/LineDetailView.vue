@@ -10,6 +10,7 @@ import FirstAidModal from '../components/FirstAidModal.vue';
 import InlinePdfViewer from '../components/InlinePdfViewer.vue';
 import QrLabelModal from '../components/QrLabelModal.vue';
 import ConfirmModal from '../components/ConfirmModal.vue';
+import { isAdmin } from '../lib/auth';
 import { 
   MapPin, 
   AlertOctagon, 
@@ -315,7 +316,7 @@ watch(() => route.params.slug, () => {
     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#262626]">
       <div class="flex items-center gap-2">
         <router-link 
-          to="/" 
+          to="/dashboard" 
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] px-3 py-1.5 rounded-md border border-[#262626] transition-colors"
         >
           <ArrowLeft class="w-3.5 h-3.5" />
@@ -332,9 +333,9 @@ watch(() => route.params.slug, () => {
       </div>
 
       <div class="flex items-center gap-2">
-        <!-- Tombol Edit Lini -->
+        <!-- Tombol Edit Lini (Khusus Admin) -->
         <button 
-          v-if="line"
+          v-if="line && isAdmin"
           @click="openEditLineModal"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] border border-[#262626] px-3 py-1.5 rounded-md transition-colors"
           title="Ubah identitas lini ini"
@@ -343,9 +344,9 @@ watch(() => route.params.slug, () => {
           <span>Edit Lini</span>
         </button>
 
-        <!-- Tombol Hapus Lini -->
+        <!-- Tombol Hapus Lini (Khusus Admin) -->
         <button 
-          v-if="line"
+          v-if="line && isAdmin"
           @click="promptDeleteLine"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-red-400 bg-[#111111] hover:bg-red-950/60 border border-[#262626] hover:border-red-900 px-3 py-1.5 rounded-md transition-colors"
           title="Hapus lini produksi ini"
@@ -354,9 +355,9 @@ watch(() => route.params.slug, () => {
           <span>Hapus</span>
         </button>
 
-        <!-- Tombol Cetak Label -->
+        <!-- Tombol Cetak Label (Khusus Admin) -->
         <button 
-          v-if="line"
+          v-if="line && isAdmin"
           @click="openLabelModal"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] border border-[#262626] px-3 py-1.5 rounded-md transition-colors"
           title="Cetak stiker QR ukuran 50 x 30 mm"
@@ -467,8 +468,9 @@ watch(() => route.params.slug, () => {
           </span>
         </div>
 
-        <!-- Tombol Tambah Bahan Kimia Langsung -->
+        <!-- Tombol Tambah Bahan Kimia Langsung (Khusus Admin) -->
         <button 
+          v-if="isAdmin"
           @click="openAddChemicalModal"
           class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors self-start sm:self-auto"
         >
@@ -485,6 +487,7 @@ watch(() => route.params.slug, () => {
         <Info class="w-6 h-6 mx-auto text-[#888888]" />
         <p class="font-medium text-[#FFFFFF]">Belum ada bahan kimia yang dipetakan pada lini ini.</p>
         <button 
+          v-if="isAdmin"
           @click="openAddChemicalModal"
           class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
         >
@@ -517,8 +520,9 @@ watch(() => route.params.slug, () => {
                 </h3>
               </div>
 
-              <!-- Tombol Lepas dari Lini Ini -->
+              <!-- Tombol Lepas dari Lini Ini (Khusus Admin) -->
               <button 
+                v-if="isAdmin"
                 @click="promptRemoveChemical(chemical)"
                 class="p-1 rounded bg-[#1A1A1A] hover:bg-red-950 text-neutral-400 hover:text-red-400 border border-[#262626] hover:border-red-900 transition-colors opacity-80 group-hover:opacity-100"
                 title="Lepaskan bahan dari lini ini"

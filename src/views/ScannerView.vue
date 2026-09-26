@@ -171,11 +171,11 @@ onUnmounted(() => {
     <!-- Header Navigation -->
     <div class="flex items-center justify-between pb-3 border-b border-[#262626]">
       <router-link 
-        to="/" 
+        to="/dashboard" 
         class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] px-3 py-1.5 rounded-md border border-[#262626] transition-colors"
       >
         <ArrowLeft class="w-3.5 h-3.5" />
-        <span>Kembali ke Beranda</span>
+        <span>Kembali ke Dashboard</span>
       </router-link>
 
       <span class="text-[11px] font-mono text-[#888888]">

@@ -54,7 +54,9 @@ onMounted(() => {
         </div>
 
         <div class="flex items-center gap-4 text-[11px] text-[#888888]">
-          <router-link to="/" class="hover:text-white transition-colors">Lini Produksi</router-link>
+          <router-link to="/" class="hover:text-white transition-colors">Beranda</router-link>
+          <span>&bull;</span>
+          <router-link to="/dashboard" class="hover:text-white transition-colors">Dashboard</router-link>
           <span>&bull;</span>
           <router-link to="/scanner" class="hover:text-white transition-colors">Scan QR</router-link>
           <span>&bull;</span>
