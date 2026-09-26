@@ -29,8 +29,10 @@ import {
   Check,
   CheckCircle2,
   FileUp,
-  Database
+  Database,
+  HardDriveDownload
 } from 'lucide-vue-next';
+import { cacheLinePdfs } from '../lib/pdf-cache';
 
 const route = useRoute();
 const router = useRouter();
@@ -48,6 +50,29 @@ const isPdfViewerOpen = ref(false);
 const selectedChemicalForPdf = ref(null);
 
 const isLabelModalOpen = ref(false);
+
+// State Sinkronisasi PDF Luring
+const isSyncingPdfs = ref(false);
+const syncProgressText = ref('');
+
+const syncAllLinePdfs = async () => {
+  if (!line.value?.chemicals || line.value.chemicals.length === 0) return;
+  isSyncingPdfs.value = true;
+  syncProgressText.value = 'Mengunduh berkas...';
+
+  try {
+    const res = await cacheLinePdfs(line.value.chemicals, (p) => {
+      syncProgressText.value = `Menyimpan ${p.current}/${p.total}...`;
+    });
+    successMessage.value = `Berhasil menyimpan ${res.cached} dari ${res.total} dokumen PDF lini ini ke memori luring perangkat! Dokumen kini siap dibuka tanpa sinyal di deadzone pabrik.`;
+  } catch (err) {
+    console.warn('Sync failed:', err);
+    errorMessage.value = 'Gagal menyimpan dokumen untuk akses luring.';
+  } finally {
+    isSyncingPdfs.value = false;
+    syncProgressText.value = '';
+  }
+};
 
 // Modal Tambah Bahan Langsung dari Menu Lini
 const isAddChemModalOpen = ref(false);
@@ -468,15 +493,29 @@ watch(() => route.params.slug, () => {
           </span>
         </div>
 
-        <!-- Tombol Tambah Bahan Kimia Langsung (Khusus Admin) -->
-        <button 
-          v-if="isAdmin"
-          @click="openAddChemicalModal"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors self-start sm:self-auto"
-        >
-          <Plus class="w-3.5 h-3.5" />
-          <span>Tambah Bahan ke Lini</span>
-        </button>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <!-- Tombol Sinkronisasi Offline untuk Seluruh Pekerja -->
+          <button 
+            v-if="line.chemicals && line.chemicals.length > 0"
+            @click="syncAllLinePdfs"
+            :disabled="isSyncingPdfs"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-white text-xs font-medium transition-colors disabled:opacity-50"
+            title="Unduh seluruh dokumen MSDS pada lini ini ke memori HP agar dapat dibuka saat deadzone tanpa sinyal"
+          >
+            <HardDriveDownload class="w-3.5 h-3.5 text-[#E9543B]" :class="{ 'animate-bounce': isSyncingPdfs }" />
+            <span>{{ isSyncingPdfs ? syncProgressText : 'Simpan Semua Dokumen Luring' }}</span>
+          </button>
+
+          <!-- Tombol Tambah Bahan Kimia Langsung (Khusus Admin) -->
+          <button 
+            v-if="isAdmin"
+            @click="openAddChemicalModal"
+            class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
+          >
+            <Plus class="w-3.5 h-3.5" />
+            <span>Tambah Bahan ke Lini</span>
+          </button>
+        </div>
       </div>
 
       <!-- Empty State -->
