@@ -1,0 +1,66 @@
+<script setup>
+import { ref, onMounted } from 'vue';
+import AppHeader from './components/AppHeader.vue';
+import { RefreshCw } from 'lucide-vue-next';
+
+// Deteksi pembaruan Service Worker
+const updateAvailable = ref(false);
+
+const reloadApp = () => {
+  window.location.reload();
+};
+
+onMounted(() => {
+  window.addEventListener('swUpdated', () => {
+    updateAvailable.value = true;
+  });
+});
+</script>
+
+<template>
+  <div class="min-h-screen bg-[#000000] text-[#E5E5E5] flex flex-col font-sans app-container selection:bg-[#E9543B] selection:text-white">
+    <!-- Header MSDSIS -->
+    <AppHeader />
+
+    <!-- Notifikasi Pembaruan Flat -->
+    <div 
+      v-if="updateAvailable" 
+      class="bg-[#111111] border-b border-[#E9543B] text-white text-xs px-4 py-2 flex items-center justify-between no-print"
+    >
+      <div class="flex items-center gap-2">
+        <RefreshCw class="w-3.5 h-3.5 text-[#E9543B] animate-spin" />
+        <span class="text-[#E5E5E5]">Pembaruan data keselamatan tersedia.</span>
+      </div>
+      <button 
+        @click="reloadApp" 
+        class="px-2.5 py-1 bg-[#E9543B] hover:bg-[#D8432A] text-white rounded text-xs font-semibold transition-colors"
+      >
+        Muat Ulang
+      </button>
+    </div>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 pb-12">
+      <router-view />
+    </main>
+
+    <!-- Footer Fungsional & Flat Khas GitHub Dark -->
+    <footer class="bg-[#000000] border-t border-[#262626] py-5 px-4 text-[#888888] text-xs no-print">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-white">MSDSIS</span>
+          <span>&bull;</span>
+          <span class="text-[#E5E5E5]">MSDS Information System</span>
+        </div>
+
+        <div class="flex items-center gap-4 text-[11px] text-[#888888]">
+          <router-link to="/" class="hover:text-white transition-colors">Lini Produksi</router-link>
+          <span>&bull;</span>
+          <router-link to="/scanner" class="hover:text-white transition-colors">Scan QR</router-link>
+          <span>&bull;</span>
+          <router-link to="/admin" class="hover:text-white transition-colors">Panel Admin</router-link>
+        </div>
+      </div>
+    </footer>
+  </div>
+</template>
