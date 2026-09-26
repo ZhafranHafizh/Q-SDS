@@ -27,15 +27,7 @@ const targetUrl = computed(() => {
 const handlePrint = () => {
   if (typeof document === 'undefined') return;
 
-  // 1. Tentukan format class pada body
-  document.body.classList.remove('print-format-sticker', 'print-format-a4');
-  if (printFormat.value === 'sticker') {
-    document.body.classList.add('print-format-sticker');
-  } else {
-    document.body.classList.add('print-format-a4');
-  }
-
-  // 2. Injeksi aturan @page yang sesuai secara dinamis
+  // 1. Injeksi aturan @page dan reset print isolasi ke elemen style khusus di head
   let styleEl = document.getElementById('msds-dynamic-print-page');
   if (!styleEl) {
     styleEl = document.createElement('style');
@@ -43,35 +35,45 @@ const handlePrint = () => {
     document.head.appendChild(styleEl);
   }
 
-  if (printFormat.value === 'sticker') {
-    styleEl.innerHTML = `
-      @media print {
-        @page {
-          size: 50mm 30mm;
-          margin: 0mm !important;
-        }
-      }
-    `;
-  } else {
-    styleEl.innerHTML = `
-      @media print {
-        @page {
-          size: A4 portrait;
-          margin: 8mm !important;
-        }
-      }
-    `;
-  }
+  const pageRule = printFormat.value === 'sticker'
+    ? `@page { size: 50mm 30mm; margin: 0mm !important; }`
+    : `@page { size: A4 portrait; margin: 8mm !important; }`;
 
-  // 3. Jalankan dialog cetak peramban
-  window.print();
+  styleEl.innerHTML = `
+    @media print {
+      ${pageRule}
+      :root, html, html.dark, body, body.bg-nike-black {
+        color-scheme: light !important;
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      #app, .no-print {
+        display: none !important;
+        visibility: hidden !important;
+      }
+      #msds-print-portal {
+        display: block !important;
+        visibility: visible !important;
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+      }
+    }
+  `;
+
+  // 2. Beri jeda 80ms agar style terpasang sempurna sebelum memicu dialog print
+  setTimeout(() => {
+    window.print();
+  }, 80);
 };
 </script>
 
 <template>
+  <!-- MODAL DIALOG PREVIEW DI LAYAR (Diberi kelas no-print agar tidak pernah dicetak) -->
   <div 
     v-if="isOpen" 
-    class="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-3 sm:p-4"
+    class="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-3 sm:p-4 no-print"
     @click.self="emit('close')"
   >
     <div class="bg-[#111111] border border-[#262626] rounded-md w-full max-w-xl overflow-hidden text-[#E5E5E5] shadow-2xl flex flex-col max-h-[92vh]">
@@ -274,136 +276,138 @@ const handlePrint = () => {
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- ===================================================================== -->
-    <!-- ELEMEN KHUSUS CETAK 1: PRINTER STIKER THERMAL (50mm x 30mm)           -->
-    <!-- Tersembunyi di layar (hidden) dan hanya aktif saat window.print()     -->
-    <!-- ===================================================================== -->
-    <div class="sticker-print-area hidden">
-      <!-- Header -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5pt solid #000; padding-bottom: 0.5mm;">
-        <div style="font-size: 5.5pt; font-weight: 900; letter-spacing: -0.2pt;">
-          <span style="background: #000; color: #fff; padding: 0.2mm 0.8mm; font-weight: bold;">MSDSIS</span> KESELAMATAN KERJA
+  <!-- ========================================================================= -->
+  <!-- PORTAL CETAK DI TELEPORT LANGSUNG KE <body>                             -->
+  <!-- Ini memastikan seluruh elemen gelap & modal terisolasi 100% saat print   -->
+  <!-- ========================================================================= -->
+  <Teleport to="body">
+    <div v-if="isOpen" id="msds-print-portal">
+      <!-- FORMAT 1: CETAK STIKER THERMAL (50 x 30 mm) -->
+      <div v-if="printFormat === 'sticker'" class="sticker-print-box">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 0.5pt solid #000; padding-bottom: 0.5mm;">
+          <div style="font-size: 5.5pt; font-weight: 900; letter-spacing: -0.2pt;">
+            <span style="background: #000; color: #fff; padding: 0.2mm 0.8mm; font-weight: bold;">MSDSIS</span> KESELAMATAN KERJA
+          </div>
+          <div style="font-size: 5pt; font-weight: bold; font-family: monospace;">50x30mm</div>
         </div>
-        <div style="font-size: 5pt; font-weight: bold; font-family: monospace;">50x30mm</div>
+
+        <!-- Main Body -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex: 1; padding: 0.5mm 0;">
+          <div style="flex: 1; padding-right: 1mm;">
+            <div style="font-size: 7.5pt; font-weight: 900; line-height: 1.1; margin-bottom: 0.5mm;">
+              {{ line.name }}
+            </div>
+            <div style="font-size: 5pt; font-family: monospace; font-weight: bold; color: #222;">
+              /line/{{ line.slug }}
+            </div>
+            <div style="font-size: 4.5pt; color: #444; line-height: 1.1; margin-top: 0.5mm;">
+              {{ line.location || 'Area Produksi' }}
+            </div>
+            <div style="font-size: 4.5pt; font-weight: bold; background: #000; color: #fff; padding: 0.2mm 0.6mm; display: inline-block; margin-top: 0.5mm;">
+              SCAN MSDS &amp; P3K
+            </div>
+          </div>
+
+          <div style="flex-shrink: 0; padding: 0.2mm;">
+            <qrcode-vue 
+              :value="targetUrl" 
+              :size="68" 
+              level="H" 
+              render-as="svg" 
+            />
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 0.4pt solid #333; padding-top: 0.3mm; font-size: 4pt; font-family: monospace; color: #333;">
+          <span>MSDSIS PORTAL</span>
+          <span>STANDAR KESELAMATAN</span>
+        </div>
       </div>
 
-      <!-- Main Body -->
-      <div style="display: flex; justify-content: space-between; align-items: center; flex: 1; padding: 0.5mm 0;">
-        <div style="flex: 1; padding-right: 1mm;">
-          <div style="font-size: 7.5pt; font-weight: 900; line-height: 1.1; margin-bottom: 0.5mm;">
+      <!-- FORMAT 2: CETAK KERTAS A4 STANDAR (210 x 297 mm) -->
+      <div v-else class="a4-print-box">
+        <!-- A4 Header Formal -->
+        <div style="border-bottom: 2pt solid #000; padding-bottom: 3mm; margin-bottom: 4mm; display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <div style="font-size: 16pt; font-weight: 900; letter-spacing: -0.5pt; margin-bottom: 1mm;">
+              <span style="background: #000; color: #fff; padding: 1mm 2mm; font-family: monospace;">MSDSIS</span> LEMBAR INFORMASI KESELAMATAN LINI
+            </div>
+            <div style="font-size: 9pt; color: #333; font-weight: 500;">
+              Sistem Informasi Material Safety Data Sheet (MSDS) Berbasis QR Code
+            </div>
+          </div>
+          <div style="text-align: right; font-size: 8pt; font-family: monospace; color: #555;">
+            <div>STANDAR OPERASIONAL K3</div>
+            <div>DOKUMEN RESMI PABRIK</div>
+          </div>
+        </div>
+
+        <!-- Banner Lini Produksi -->
+        <div style="background: #f4f4f4; border: 1.5pt solid #000; padding: 4mm; margin-bottom: 5mm; border-radius: 2mm;">
+          <div style="font-size: 18pt; font-weight: 900; color: #000; line-height: 1.2;">
             {{ line.name }}
           </div>
-          <div style="font-size: 5pt; font-family: monospace; font-weight: bold; color: #222;">
-            /line/{{ line.slug }}
+          <div style="font-size: 10pt; font-family: monospace; font-weight: bold; color: #333; margin-top: 1mm;">
+            IDENTIFIER / URL: /line/{{ line.slug }}
           </div>
-          <div style="font-size: 4.5pt; color: #444; line-height: 1.1; margin-top: 0.5mm;">
-            {{ line.location || 'Area Produksi' }}
-          </div>
-          <div style="font-size: 4.5pt; font-weight: bold; background: #000; color: #fff; padding: 0.2mm 0.6mm; display: inline-block; margin-top: 0.5mm;">
-            SCAN MSDS &amp; P3K
+          <div style="font-size: 10pt; color: #222; margin-top: 1mm;">
+            LOKASI FISIK: <strong>{{ line.location || 'Area Produksi Pabrik' }}</strong>
           </div>
         </div>
 
-        <div style="flex-shrink: 0; padding: 0.2mm;">
-          <qrcode-vue 
-            :value="targetUrl" 
-            :size="68" 
-            level="H" 
-            render-as="svg" 
-          />
-        </div>
-      </div>
-
-      <!-- Footer -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-top: 0.4pt solid #333; padding-top: 0.3mm; font-size: 4pt; font-family: monospace; color: #333;">
-        <span>MSDSIS PORTAL</span>
-        <span>STANDAR KESELAMATAN</span>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- ELEMEN KHUSUS CETAK 2: KERTAS A4 STANDAR (210mm x 297mm)              -->
-    <!-- Tersembunyi di layar (hidden) dan hanya aktif saat window.print()     -->
-    <!-- ===================================================================== -->
-    <div class="a4-print-area hidden">
-      <!-- A4 Header Formal -->
-      <div style="border-bottom: 2pt solid #000; padding-bottom: 3mm; margin-bottom: 4mm; display: flex; justify-content: space-between; align-items: flex-end;">
-        <div>
-          <div style="font-size: 16pt; font-weight: 900; letter-spacing: -0.5pt; margin-bottom: 1mm;">
-            <span style="background: #000; color: #fff; padding: 1mm 2mm; font-family: monospace;">MSDSIS</span> LEMBAR INFORMASI KESELAMATAN LINI
+        <!-- Kartu QR Code Utama A4 (Besar & Tajam) -->
+        <div style="border: 2pt solid #000; padding: 6mm; margin-bottom: 6mm; border-radius: 2mm; display: flex; align-items: center; gap: 8mm;">
+          <div style="border: 1pt solid #ccc; padding: 2mm; flex-shrink: 0; background: #fff;">
+            <qrcode-vue 
+              :value="targetUrl" 
+              :size="155" 
+              level="H" 
+              render-as="svg" 
+            />
           </div>
-          <div style="font-size: 9pt; color: #333; font-weight: 500;">
-            Sistem Informasi Material Safety Data Sheet (MSDS) Berbasis QR Code
+          <div style="flex: 1;">
+            <div style="font-size: 13pt; font-weight: 900; color: #000; margin-bottom: 2mm;">
+              PINDAI UNTUK LEMBAR DATA KESELAMATAN &amp; P3K
+            </div>
+            <p style="font-size: 9pt; color: #333; line-height: 1.4; margin-bottom: 3mm;">
+              Gunakan kamera ponsel atau pemindai internal webapp untuk membuka katalog bahan kimia aktif di lini ini, simbol bahaya GHS, APD wajib, dan instruksi penanganan darurat kecelakaan kerja tanpa login.
+            </p>
+            <div style="font-size: 8pt; font-family: monospace; background: #eee; padding: 1.5mm 3mm; border: 0.5pt solid #bbb; display: inline-block;">
+              Tautan Langsung: {{ targetUrl }}
+            </div>
           </div>
         </div>
-        <div style="text-align: right; font-size: 8pt; font-family: monospace; color: #555;">
-          <div>STANDAR OPERASIONAL K3</div>
-          <div>DOKUMEN RESMI PABRIK</div>
-        </div>
-      </div>
 
-      <!-- Banner Lini Produksi -->
-      <div style="background: #f4f4f4; border: 1.5pt solid #000; padding: 4mm; margin-bottom: 5mm; border-radius: 2mm;">
-        <div style="font-size: 18pt; font-weight: 900; color: #000; line-height: 1.2;">
-          {{ line.name }}
-        </div>
-        <div style="font-size: 10pt; font-family: monospace; font-weight: bold; color: #333; margin-top: 1mm;">
-          IDENTIFIER / URL: /line/{{ line.slug }}
-        </div>
-        <div style="font-size: 10pt; color: #222; margin-top: 1mm;">
-          LOKASI FISIK: <strong>{{ line.location || 'Area Produksi Pabrik' }}</strong>
-        </div>
-      </div>
-
-      <!-- Kartu QR Code Utama A4 (Besar & Tajam) -->
-      <div style="border: 2pt solid #000; padding: 6mm; margin-bottom: 6mm; border-radius: 2mm; display: flex; align-items: center; gap: 8mm;">
-        <div style="border: 1pt solid #ccc; padding: 2mm; flex-shrink: 0; background: #fff;">
-          <qrcode-vue 
-            :value="targetUrl" 
-            :size="160" 
-            level="H" 
-            render-as="svg" 
-          />
-        </div>
-        <div style="flex: 1;">
-          <div style="font-size: 14pt; font-weight: 900; color: #000; margin-bottom: 2mm;">
-            PINDAI UNTUK LEMBAR DATA KESELAMATAN &amp; P3K
+        <!-- Bagian Bawah A4: Grid Label Stiker Mini Siap Gunting (4 Buah) -->
+        <div style="border-top: 1.5pt dashed #999; padding-top: 4mm; margin-top: 4mm;">
+          <div style="font-size: 9pt; font-weight: bold; color: #444; margin-bottom: 3mm; display: flex; align-items: center; gap: 2mm;">
+            <span>✂️ LABEL MINI SIAP GUNTING (50 &times; 30 mm) - DAPAT DITEMPELKAN PADA MESIN / STASIUN KERJA:</span>
           </div>
-          <p style="font-size: 9.5pt; color: #333; line-height: 1.4; margin-bottom: 3mm;">
-            Gunakan kamera ponsel atau pemindai internal webapp untuk membuka katalog bahan kimia aktif di lini ini, simbol bahaya GHS, APD wajib, dan instruksi penanganan darurat kecelakaan kerja tanpa login.
-          </p>
-          <div style="font-size: 8pt; font-family: monospace; background: #eee; padding: 1.5mm 3mm; border: 0.5pt solid #bbb; display: inline-block;">
-            Tautan Langsung: {{ targetUrl }}
-          </div>
-        </div>
-      </div>
-
-      <!-- Bagian Bawah A4: Grid Label Stiker Mini Siap Gunting (4 Buah) -->
-      <div style="border-top: 1.5pt dashed #999; padding-top: 4mm; margin-top: 4mm;">
-        <div style="font-size: 9pt; font-weight: bold; color: #444; margin-bottom: 3mm; display: flex; align-items: center; gap: 2mm;">
-          <span>✂️ LABEL MINI SIAP GUNTING (50 &times; 30 mm) - DAPAT DITEMPELKAN PADA MESIN / STASIUN KERJA:</span>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm;">
-          <div 
-            v-for="idx in 4" 
-            :key="idx" 
-            style="border: 1pt dashed #000; padding: 2mm; border-radius: 1mm; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; height: 28mm;"
-          >
-            <div style="flex: 1; padding-right: 2mm;">
-              <div style="font-size: 6pt; font-weight: bold; margin-bottom: 0.5mm;">
-                <span style="background: #000; color: #fff; padding: 0.2mm 0.8mm;">MSDSIS</span> KESELAMATAN
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm;">
+            <div 
+              v-for="idx in 4" 
+              :key="idx" 
+              style="border: 1pt dashed #000; padding: 2mm; border-radius: 1mm; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; height: 28mm;"
+            >
+              <div style="flex: 1; padding-right: 2mm;">
+                <div style="font-size: 6pt; font-weight: bold; margin-bottom: 0.5mm;">
+                  <span style="background: #000; color: #fff; padding: 0.2mm 0.8mm;">MSDSIS</span> KESELAMATAN
+                </div>
+                <div style="font-size: 8pt; font-weight: 900; line-height: 1.1;">{{ line.name }}</div>
+                <div style="font-size: 5.5pt; font-family: monospace; color: #333; font-weight: bold;">/line/{{ line.slug }}</div>
+                <div style="font-size: 5pt; color: #555;">{{ line.location || 'Area Produksi' }}</div>
               </div>
-              <div style="font-size: 8pt; font-weight: 900; line-height: 1.1;">{{ line.name }}</div>
-              <div style="font-size: 5.5pt; font-family: monospace; color: #333; font-weight: bold;">/line/{{ line.slug }}</div>
-              <div style="font-size: 5pt; color: #555;">{{ line.location || 'Area Produksi' }}</div>
-            </div>
-            <div style="flex-shrink: 0;">
-              <qrcode-vue :value="targetUrl" :size="58" level="H" render-as="svg" />
+              <div style="flex-shrink: 0;">
+                <qrcode-vue :value="targetUrl" :size="58" level="H" render-as="svg" />
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 </template>

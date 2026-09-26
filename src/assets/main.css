@@ -36,17 +36,26 @@ body {
 }
 
 /* ========================================================================= */
-/* CSS PRINTING & ISOLATION                                                  */
+/* CSS PRINTING & ISOLATION SYSTEM                                           */
 /* ========================================================================= */
 
-/* SANGAT KRUSIAL: Sembunyikan elemen cetak di layar biasa agar tidak bocor */
-.sticker-print-area,
-.a4-print-area {
-  display: none !important;
+/* Sembunyikan portal cetak di layar biasa agar tidak mengganggu UI */
+@media screen {
+  #msds-print-portal {
+    display: none !important;
+    visibility: hidden !important;
+  }
 }
 
 @media print {
-  body {
+  /* 1. RESET UTAMA: Paksa Chromium menggunakan canvas light & hapus background gelap */
+  :root,
+  html,
+  html.dark,
+  body,
+  body.bg-nike-black {
+    color-scheme: light !important;
+    background: #FFFFFF !important;
     background-color: #FFFFFF !important;
     color: #000000 !important;
     margin: 0 !important;
@@ -55,52 +64,69 @@ body {
     print-color-adjust: exact !important;
   }
 
-  /* Sembunyikan seluruh UI webapp saat mencetak */
+  /* 2. Sembunyikan SELURUH elemen aplikasi (#app, modal backdrop, header, footer, bottom nav) */
+  #app,
   header,
   footer,
   nav,
-  .no-print,
-  .app-container > *:not(.print-target-container) {
+  .no-print {
     display: none !important;
+    visibility: hidden !important;
   }
 
-  /* FORMAT 1: CETAK STIKER THERMAL 50x30 mm */
-  body.print-format-sticker .sticker-print-area {
+  /* 3. Tampilkan HANYA portal cetak murni di kertas */
+  #msds-print-portal {
+    display: block !important;
+    visibility: visible !important;
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    position: static !important;
+  }
+
+  /* Pastikan seluruh elemen di dalam portal cetak light mode */
+  #msds-print-portal * {
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* FORMAT 1: CETAK STIKER THERMAL (50 x 30 mm) */
+  .sticker-print-box {
     width: 50mm !important;
     height: 30mm !important;
     max-width: 50mm !important;
     max-height: 30mm !important;
-    padding: 1.5mm !important;
+    padding: 1.2mm !important;
     margin: 0 auto !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
     color: #000000 !important;
     page-break-inside: avoid !important;
+    break-inside: avoid !important;
     overflow: hidden !important;
     border: none !important;
   }
 
-  body.print-format-sticker .a4-print-area {
-    display: none !important;
-  }
-
   /* FORMAT 2: CETAK KERTAS A4 STANDAR (210 x 297 mm) */
-  body.print-format-a4 .a4-print-area {
+  .a4-print-box {
     display: block !important;
     width: 100% !important;
-    max-width: 190mm !important;
+    max-width: 194mm !important;
     margin: 0 auto !important;
-    padding: 5mm !important;
+    padding: 2mm 0 !important;
     box-sizing: border-box !important;
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
     color: #000000 !important;
     page-break-inside: avoid !important;
-  }
-
-  body.print-format-a4 .sticker-print-area {
-    display: none !important;
+    break-inside: avoid !important;
   }
 }
