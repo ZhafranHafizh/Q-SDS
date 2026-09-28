@@ -21,12 +21,12 @@ onMounted(() => {
   // Seamless background sync otomatis saat app dibuka & ada koneksi internet
   if (typeof navigator !== 'undefined' && navigator.onLine) {
     setTimeout(() => {
-      triggerSeamlessSync();
-    }, 1200);
+      triggerSeamlessSync({ force: true });
+    }, 800);
   }
 
   window.addEventListener('online', () => {
-    triggerSeamlessSync();
+    triggerSeamlessSync({ force: true });
   });
 });
 </script>

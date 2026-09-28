@@ -8,12 +8,19 @@ export const isSyncing = ref(false);
 export const syncStatus = ref('idle'); // 'idle' | 'syncing' | 'completed' | 'error'
 export const syncMessage = ref('');
 export const lastSyncTime = ref(null);
+export const syncStats = ref(null);
 
 export function initSyncStatus() {
   if (typeof localStorage !== 'undefined') {
     const stored = localStorage.getItem('msds_last_full_sync');
     if (stored) {
       lastSyncTime.value = new Date(stored);
+    }
+    const statsStored = localStorage.getItem('msds_sync_stats');
+    if (statsStored) {
+      try {
+        syncStats.value = JSON.parse(statsStored);
+      } catch (e) {}
     }
   }
 }
@@ -37,10 +44,10 @@ export async function triggerSeamlessSync({ force = false } = {}) {
 
   initSyncStatus();
 
-  // Jika tidak dipaksa, hindari sinkronisasi berulang jika baru saja sinkron < 10 menit lalu
+  // Jika tidak dipaksa, hindari eksekusi dobel jika baru saja sinkron < 20 detik lalu
   if (!force && lastSyncTime.value) {
-    const elapsedMinutes = (Date.now() - lastSyncTime.value.getTime()) / (1000 * 60);
-    if (elapsedMinutes < 10) {
+    const elapsedSeconds = (Date.now() - lastSyncTime.value.getTime()) / 1000;
+    if (elapsedSeconds < 20) {
       return;
     }
   }

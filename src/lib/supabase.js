@@ -162,14 +162,14 @@ export const msdsService = {
       return { data: null, error: new Error('Lini produksi tidak ditemukan'), source: 'cache' };
     }
 
-    // Sambungkan bahan kimia berdasarkan chemical_ids atau pivot
+    // Sambungkan bahan kimia berdasarkan line.chemicals atau chemical_ids
     let lineChemicals = [];
-    if (Array.isArray(line.chemicals) && line.chemicals.length > 0) {
+    if (Array.isArray(line.chemicals) && line.chemicals.length > 0 && typeof line.chemicals[0] === 'object' && line.chemicals[0].id) {
       lineChemicals = line.chemicals;
     } else if (Array.isArray(line.chemical_ids)) {
       lineChemicals = chemicals.filter(c => line.chemical_ids.includes(c.id));
     } else {
-      lineChemicals = chemicals; // fallback
+      lineChemicals = [];
     }
 
     const compiledData = {
@@ -181,17 +181,28 @@ export const msdsService = {
   },
 
   /**
-   * Mengambil semua daftar lini produksi
+   * Mengambil semua daftar lini produksi (beserta seluruh bahan kimianya)
+   * Menyimpan otomatis ke localStorage agar dapat diakses tanpa koneksi internet
    */
   async getAllLines() {
     if (isSupabaseConfigured() && navigator.onLine) {
       try {
         const { data, error } = await supabase
           .from('production_lines')
-          .select('*, chemicals(count)')
+          .select('*, chemicals(*)')
           .order('name', { ascending: true });
 
         if (!error && data) {
+          // SANGAT KRUSIAL: Simpan seluruh lini beserta relasi bahan kimianya ke cache lokal!
+          localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(data));
+
+          // Simpan juga semua bahan kimia dari relasi lini ke cache bahan kimia lokal
+          data.forEach(line => {
+            if (Array.isArray(line.chemicals)) {
+              line.chemicals.forEach(c => saveLocalChemical(c));
+            }
+          });
+
           return { data, error: null, source: 'supabase' };
         }
       } catch (err) {
@@ -201,16 +212,21 @@ export const msdsService = {
 
     const lines = getLocalProductionLines();
     const chemicals = getLocalChemicals();
-    const mapped = lines.map(line => ({
-      ...line,
-      chemicals: (line.chemical_ids || []).map(id => chemicals.find(c => c.id === id)).filter(Boolean)
-    }));
+    const mapped = lines.map(line => {
+      if (Array.isArray(line.chemicals) && line.chemicals.length > 0 && typeof line.chemicals[0] === 'object' && line.chemicals[0].id) {
+        return line;
+      }
+      return {
+        ...line,
+        chemicals: (line.chemical_ids || []).map(id => chemicals.find(c => c.id === id)).filter(Boolean)
+      };
+    });
 
     return { data: mapped, error: null, source: 'cache' };
   },
 
   /**
-   * Mengambil semua daftar bahan kimia
+   * Mengambil semua daftar bahan kimia (dan menyimpan ke cache lokal)
    */
   async getAllChemicals() {
     if (isSupabaseConfigured() && navigator.onLine) {
@@ -221,7 +237,7 @@ export const msdsService = {
           .order('name', { ascending: true });
 
         if (!error && data) {
-          data.forEach(c => saveLocalChemical(c));
+          localStorage.setItem(STORAGE_KEYS.CHEMICALS, JSON.stringify(data));
           return { data, error: null, source: 'supabase' };
         }
       } catch (err) {
@@ -304,6 +320,9 @@ export const msdsService = {
 
         if (!error && data) {
           saveLocalChemical(data);
+          if (data.pdf_url) {
+            import('./pdf-cache').then(m => m.cachePdf(data.pdf_url)).catch(console.warn);
+          }
           return { data, error: null };
         }
       } catch (err) {
@@ -312,6 +331,9 @@ export const msdsService = {
     }
 
     saveLocalChemical(newChemical);
+    if (newChemical.pdf_url) {
+      import('./pdf-cache').then(m => m.cachePdf(newChemical.pdf_url)).catch(console.warn);
+    }
     return { data: newChemical, error: null };
   },
 
@@ -402,13 +424,17 @@ export const msdsService = {
    */
   async createProductionLine(linePayload, chemicalIds = []) {
     const lineId = crypto.randomUUID ? crypto.randomUUID() : `line-${Date.now()}`;
+    const allChemicals = getLocalChemicals();
+    const mappedChems = (chemicalIds || []).map(id => allChemicals.find(c => c.id === id)).filter(Boolean);
+
     const newLine = {
       id: lineId,
       name: linePayload.name,
       slug: linePayload.slug,
       location: linePayload.location || 'Area Pabrik',
       created_at: new Date().toISOString(),
-      chemical_ids: chemicalIds
+      chemical_ids: chemicalIds,
+      chemicals: mappedChems
     };
 
     if (isSupabaseConfigured() && navigator.onLine) {
@@ -442,6 +468,9 @@ export const msdsService = {
         }
 
         saveLocalProductionLine(newLine);
+        if (mappedChems.length > 0) {
+          import('./pdf-cache').then(m => m.cacheLinePdfs(mappedChems)).catch(console.warn);
+        }
         return { data: newLine, error: null };
       } catch (err) {
         console.warn('Insert Supabase production_lines gagal, disimpan lokal:', err);
@@ -449,6 +478,9 @@ export const msdsService = {
     }
 
     saveLocalProductionLine(newLine);
+    if (mappedChems.length > 0) {
+      import('./pdf-cache').then(m => m.cacheLinePdfs(mappedChems)).catch(console.warn);
+    }
     return { data: newLine, error: null };
   },
 
@@ -456,6 +488,8 @@ export const msdsService = {
    * Mengubah data lini produksi dan mapping bahan kimianya
    */
   async updateProductionLine(lineId, linePayload, chemicalIds = null) {
+    const allChemicals = getLocalChemicals();
+
     if (isSupabaseConfigured() && navigator.onLine) {
       try {
         // 1. Update data pokok lini
@@ -488,12 +522,19 @@ export const msdsService = {
 
         const lines = getLocalProductionLines();
         const existing = lines.find(l => l.id === lineId);
+        const activeChemIds = chemicalIds !== null ? chemicalIds : (existing?.chemical_ids || []);
+        const mappedChems = activeChemIds.map(id => allChemicals.find(c => c.id === id)).filter(Boolean);
+
         const merged = {
           ...(existing || {}),
           ...updatedLine,
-          chemical_ids: chemicalIds !== null ? chemicalIds : (existing?.chemical_ids || [])
+          chemical_ids: activeChemIds,
+          chemicals: mappedChems
         };
         saveLocalProductionLine(merged);
+        if (mappedChems.length > 0) {
+          import('./pdf-cache').then(m => m.cacheLinePdfs(mappedChems)).catch(console.warn);
+        }
         return { data: merged, error: null };
       } catch (err) {
         console.warn('Update Supabase production_lines gagal, fallback ke cache:', err);
@@ -507,15 +548,22 @@ export const msdsService = {
       return { data: null, error: new Error('Lini tidak ditemukan') };
     }
 
+    const activeChemIds = chemicalIds !== null ? chemicalIds : (existing?.chemical_ids || []);
+    const mappedChems = activeChemIds.map(id => allChemicals.find(c => c.id === id)).filter(Boolean);
+
     const updated = {
       ...existing,
       name: linePayload.name,
       slug: linePayload.slug,
       location: linePayload.location,
-      chemical_ids: chemicalIds !== null ? chemicalIds : existing.chemical_ids
+      chemical_ids: activeChemIds,
+      chemicals: mappedChems
     };
 
     saveLocalProductionLine(updated);
+    if (mappedChems.length > 0) {
+      import('./pdf-cache').then(m => m.cacheLinePdfs(mappedChems)).catch(console.warn);
+    }
     return { data: updated, error: null };
   },
 
@@ -566,6 +614,20 @@ export const msdsService = {
       if (!line.chemical_ids.includes(chemicalId)) {
         line.chemical_ids.push(chemicalId);
       }
+
+      // Pastikan array objek line.chemicals juga diperbarui
+      const allChemicals = getLocalChemicals();
+      const chemObj = allChemicals.find(c => c.id === chemicalId);
+      if (chemObj) {
+        if (!Array.isArray(line.chemicals)) line.chemicals = [];
+        if (!line.chemicals.some(c => c.id === chemicalId)) {
+          line.chemicals.push(chemObj);
+        }
+        if (chemObj.pdf_url) {
+          import('./pdf-cache').then(m => m.cachePdf(chemObj.pdf_url)).catch(console.warn);
+        }
+      }
+
       saveLocalProductionLine(line);
     }
     return { success: true };
@@ -591,8 +653,13 @@ export const msdsService = {
 
     const lines = getLocalProductionLines();
     const line = lines.find(l => l.id === lineId);
-    if (line && line.chemical_ids) {
-      line.chemical_ids = line.chemical_ids.filter(id => id !== chemicalId);
+    if (line) {
+      if (line.chemical_ids) {
+        line.chemical_ids = line.chemical_ids.filter(id => id !== chemicalId);
+      }
+      if (Array.isArray(line.chemicals)) {
+        line.chemicals = line.chemicals.filter(c => c.id !== chemicalId);
+      }
       saveLocalProductionLine(line);
     }
     return { success: true };

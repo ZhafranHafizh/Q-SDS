@@ -1,7 +1,7 @@
 <script setup>
 import { ref, reactive, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { msdsService } from '../lib/supabase';
+import { msdsService, getLocalProductionLines, getLocalChemicals } from '../lib/supabase';
 import { GHS_DATA } from '../lib/ghs-data';
 import { PPE_DATA } from '../lib/ppe-data';
 import GhsBadge from '../components/GhsBadge.vue';
@@ -109,21 +109,41 @@ const isSubmittingEditLine = ref(false);
 
 // Fetch detail lini
 const fetchLineData = async () => {
-  loading.value = true;
-  errorMessage.value = null;
   const slug = route.params.slug;
+  errorMessage.value = null;
+
+  // Preload instan dari cache lokal (offline-first, zero waiting)
+  const localLines = getLocalProductionLines();
+  const localMatch = localLines.find(l => l.slug === slug);
+  if (localMatch) {
+    let lineChems = [];
+    if (Array.isArray(localMatch.chemicals) && localMatch.chemicals.length > 0 && typeof localMatch.chemicals[0] === 'object') {
+      lineChems = localMatch.chemicals;
+    } else if (Array.isArray(localMatch.chemical_ids)) {
+      const allChems = getLocalChemicals();
+      lineChems = allChems.filter(c => localMatch.chemical_ids.includes(c.id));
+    }
+    line.value = { ...localMatch, chemicals: lineChems };
+    loading.value = false;
+  } else {
+    loading.value = true;
+  }
 
   try {
     const { data, error } = await msdsService.getLineBySlug(slug);
 
     if (error || !data) {
-      throw error || new Error('Lini produksi tidak ditemukan');
+      if (!line.value) {
+        throw error || new Error('Lini produksi tidak ditemukan');
+      }
+    } else {
+      line.value = data;
     }
-
-    line.value = data;
   } catch (err) {
     console.error('Error fetching line details:', err);
-    errorMessage.value = err.message || 'Gagal memuat data lini produksi.';
+    if (!line.value) {
+      errorMessage.value = err.message || 'Gagal memuat data lini produksi.';
+    }
   } finally {
     loading.value = false;
   }

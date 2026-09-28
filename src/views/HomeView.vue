@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { msdsService } from '../lib/supabase';
+import { msdsService, getLocalProductionLines, getLocalChemicals } from '../lib/supabase';
 import { 
   QrCode, 
   Search, 
@@ -21,7 +21,17 @@ const loading = ref(true);
 const searchQuery = ref('');
 
 const loadDashboardData = async () => {
-  loading.value = true;
+  // Preload instan dari cache lokal (offline-first, zero waiting)
+  const cachedLines = getLocalProductionLines();
+  const cachedChems = getLocalChemicals();
+  if (Array.isArray(cachedLines) && cachedLines.length > 0) {
+    lines.value = cachedLines;
+    chemicals.value = cachedChems;
+    loading.value = false;
+  } else {
+    loading.value = true;
+  }
+
   try {
     const [lineRes, chemRes] = await Promise.all([
       msdsService.getAllLines(),
@@ -57,10 +67,10 @@ onMounted(() => {
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#262626]">
       <div>
         <h1 class="text-xl font-bold text-[#FFFFFF] tracking-tight">
-          Lini Produksi
+          Production Lines
         </h1>
         <p class="text-xs text-[#E5E5E5] mt-1">
-          Daftar stasiun kerja aktif dan akses lembar keselamatan bahan kimia.
+          Daftar production line aktif saat ini.
         </p>
       </div>
 
@@ -72,7 +82,7 @@ onMounted(() => {
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Cari lini atau lokasi..."
+            placeholder="Cari line atau lokasi..."
             class="w-full bg-[#000000] border border-[#262626] rounded-md pl-9 pr-3 py-1.5 text-xs text-[#FFFFFF] placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
           />
         </div>
@@ -101,18 +111,18 @@ onMounted(() => {
     <!-- Metrik Operasional Ringkas (GitHub Dark Card Style) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div class="bg-[#111111] border border-[#262626] rounded-md p-3.5">
-        <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Lini Produksi Aktif</div>
-        <div class="text-xl font-bold text-[#FFFFFF] mt-1">{{ lines.length }} Lini</div>
+        <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Production Lines Aktif</div>
+        <div class="text-xl font-bold text-[#FFFFFF] mt-1">{{ lines.length }}</div>
       </div>
 
       <div class="bg-[#111111] border border-[#262626] rounded-md p-3.5">
-        <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Katalog Bahan Kimia</div>
+        <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Total Bahan Kimia</div>
         <div class="text-xl font-bold text-[#FFFFFF] mt-1">{{ chemicals.length }} Bahan</div>
       </div>
 
       <div class="bg-[#111111] border border-[#262626] rounded-md p-3.5">
-        <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Kontak Tanggap Darurat</div>
-        <div class="text-xl font-bold text-[#FFFFFF] mt-1">Ext. 119 / 100</div>
+        <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Emergency</div>
+        <div class="text-xl font-bold text-[#FFFFFF] mt-1">119 (Ambulance) / 113 (Pemadam)</div>
       </div>
     </div>
 
@@ -120,7 +130,7 @@ onMounted(() => {
     <div class="space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-semibold text-[#FFFFFF] tracking-tight">
-          Daftar Stasiun Kerja
+          Production Lines
         </h2>
         <span class="text-xs text-[#888888] font-mono">
           {{ filteredLines.length }} data ditampilkan
@@ -130,12 +140,12 @@ onMounted(() => {
       <!-- Loading State -->
       <div v-if="loading" class="py-12 text-center text-[#888888]">
         <div class="inline-block w-6 h-6 border-2 border-[#E9543B] border-t-transparent rounded-full animate-spin mb-2"></div>
-        <p class="text-xs">Memuat data lini produksi...</p>
+        <p class="text-xs">Memuat data production line...</p>
       </div>
 
       <!-- Empty State -->
       <div v-else-if="filteredLines.length === 0" class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center text-[#888888] text-xs">
-        Tidak ditemukan lini produksi yang sesuai dengan kata kunci "{{ searchQuery }}".
+        Tidak ditemukan production line yang sesuai dengan kata kunci "{{ searchQuery }}".
       </div>
 
       <!-- Grid Lini Produksi -->
@@ -166,7 +176,7 @@ onMounted(() => {
           </div>
 
           <div class="pt-3 mt-4 border-t border-[#262626] flex items-center justify-between">
-            <span class="text-[11px] text-[#888888] font-mono">Lembar Data Keselamatan</span>
+            <span class="text-[11px] text-[#888888] font-mono">Safety Data Sheet</span>
             <router-link
               :to="`/line/${line.slug}`"
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] transition-colors"
