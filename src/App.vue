@@ -18,15 +18,15 @@ onMounted(() => {
     updateAvailable.value = true;
   });
 
-  // Seamless background sync otomatis saat app dibuka & ada koneksi internet
+  // Seamless background sync otomatis saat app dibuka & ada koneksi internet (hanya jika auto-sync aktif)
   if (typeof navigator !== 'undefined' && navigator.onLine) {
     setTimeout(() => {
-      triggerSeamlessSync({ force: true });
+      triggerSeamlessSync({ force: false });
     }, 800);
   }
 
   window.addEventListener('online', () => {
-    triggerSeamlessSync({ force: true });
+    triggerSeamlessSync({ force: false });
   });
 });
 </script>

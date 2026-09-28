@@ -31,10 +31,10 @@ onUnmounted(() => {
 <template>
   <header class="sticky top-0 z-40 bg-[#000000] border-b border-[#262626]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-14">
+      <div class="flex items-center justify-between h-14 gap-3">
         <!-- Brand Sisi Kiri: MSDSIS + Subtitle + Navigasi Web App -->
-        <div class="flex items-center gap-4">
-          <router-link to="/" class="flex items-center">
+        <div class="flex items-center gap-3 sm:gap-4">
+          <router-link to="/" class="flex items-center flex-shrink-0">
             <span class="text-base font-bold text-[#FFFFFF] tracking-tight">
               MSDSIS
             </span>
@@ -46,7 +46,7 @@ onUnmounted(() => {
           <!-- Tautan Cepat Dashboard Karyawan -->
           <router-link
             to="/dashboard"
-            class="text-xs font-medium text-[#E5E5E5] hover:text-white px-2.5 py-1 rounded hover:bg-[#111111] transition-colors flex items-center gap-1.5"
+            class="text-xs font-medium text-[#E5E5E5] hover:text-white px-2.5 py-1 rounded hover:bg-[#111111] transition-colors flex items-center gap-1.5 flex-shrink-0"
             active-class="text-white bg-[#111111] border border-[#262626]"
           >
             <Layers class="w-3.5 h-3.5 text-[#888888]" />
@@ -55,7 +55,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Sisi Kanan: Status Minimalis, Scan QR, & Auth Controls -->
-        <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
           <!-- Indikator Status Jaringan & Sinkronisasi Offline Minimalis -->
           <div 
             class="flex items-center gap-2 px-2.5 py-1 rounded border border-[#262626] bg-[#111111] transition-all cursor-pointer select-none"
@@ -90,10 +90,10 @@ onUnmounted(() => {
             </template>
           </div>
 
-          <!-- Tombol Aksi Utama: Scan QR (Selalu Tersedia untuk Karyawan & Admin) -->
+          <!-- Tombol Aksi Utama: Scan QR (Hanya Tampil di Layar Sedang/Besar, di Mobile Sudah Ada di Navigasi Bawah) -->
           <router-link 
             to="/scanner" 
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-[#FFFFFF] bg-[#E9543B] hover:bg-[#D8432A] transition-colors"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-[#FFFFFF] bg-[#E9543B] hover:bg-[#D8432A] transition-colors"
           >
             <QrCode class="w-3.5 h-3.5" />
             <span>Scan QR</span>

@@ -9,8 +9,26 @@ export const syncStatus = ref('idle'); // 'idle' | 'syncing' | 'completed' | 'er
 export const syncMessage = ref('');
 export const lastSyncTime = ref(null);
 export const syncStats = ref(null);
+export const isAutoSyncEnabled = ref(true);
+
+export function initAutoSyncSetting() {
+  if (typeof localStorage !== 'undefined') {
+    const val = localStorage.getItem('msds_auto_sync_enabled');
+    if (val !== null) {
+      isAutoSyncEnabled.value = val === 'true';
+    }
+  }
+}
+
+export function setAutoSyncEnabled(enabled) {
+  isAutoSyncEnabled.value = enabled;
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('msds_auto_sync_enabled', String(enabled));
+  }
+}
 
 export function initSyncStatus() {
+  initAutoSyncSetting();
   if (typeof localStorage !== 'undefined') {
     const stored = localStorage.getItem('msds_last_full_sync');
     if (stored) {
@@ -36,6 +54,11 @@ export async function triggerSeamlessSync({ force = false } = {}) {
   if (typeof window === 'undefined') return;
   if (!navigator.onLine) {
     syncStatus.value = 'idle';
+    return;
+  }
+
+  // Jika auto-sync dinonaktifkan oleh pengguna di menu Setting dan bukan force (manual), batalkan
+  if (!force && !isAutoSyncEnabled.value) {
     return;
   }
 

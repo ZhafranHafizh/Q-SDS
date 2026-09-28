@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { 
   Home, 
@@ -7,26 +7,19 @@ import {
   QrCode, 
   Settings, 
   Lock, 
-  LogOut,
-  Download
+  ShieldCheck
 } from 'lucide-vue-next';
 import { isAdmin, logoutAdmin } from '../lib/auth';
-import { isInstallAvailable, triggerInstallApp } from '../lib/pwa-install';
+import SettingsModal from './SettingsModal.vue';
 
 const route = useRoute();
 const router = useRouter();
 
+const isSettingsOpen = ref(false);
+
 const handleLogout = async () => {
   await logoutAdmin();
   router.replace('/');
-};
-
-const handleDownloadClick = async () => {
-  if (isInstallAvailable.value) {
-    await triggerInstallApp();
-  } else {
-    router.push('/');
-  }
 };
 </script>
 
@@ -74,53 +67,43 @@ const handleDownloadClick = async () => {
         </span>
       </div>
 
-      <!-- KONDISI JIKA ADMIN LOGIN -->
-      <template v-if="isAdmin">
-        <!-- Item 3 (Admin): Panel Admin -->
-        <router-link
-          to="/admin"
-          class="flex-1 flex flex-col items-center justify-center py-1 text-center transition-colors group"
-          :class="route.path === '/admin' ? 'text-[#E9543B]' : 'text-[#888888] hover:text-[#E5E5E5]'"
-        >
-          <Settings class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
-          <span class="text-[10px] font-medium tracking-tight">Admin</span>
-        </router-link>
+      <!-- Item 4: Menu Setting (Tersedia untuk Semua Pengguna) -->
+      <button
+        type="button"
+        @click="isSettingsOpen = true"
+        class="flex-1 flex flex-col items-center justify-center py-1 text-center transition-colors group"
+        :class="isSettingsOpen ? 'text-white' : 'text-[#888888] hover:text-[#E5E5E5]'"
+        title="Pengaturan Aplikasi"
+      >
+        <Settings class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
+        <span class="text-[10px] font-medium tracking-tight">Setting</span>
+      </button>
 
-        <!-- Item 4 (Admin): Logout -->
-        <button
-          type="button"
-          @click="handleLogout"
-          class="flex-1 flex flex-col items-center justify-center py-1 text-center text-[#888888] hover:text-red-400 transition-colors group"
-          title="Keluar dari akun admin"
-        >
-          <LogOut class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
-          <span class="text-[10px] font-medium tracking-tight">Keluar</span>
-        </button>
-      </template>
+      <!-- Item 5: Login (Pengunjung) atau Panel Admin (Jika Login) -->
+      <router-link
+        v-if="isAdmin"
+        to="/admin"
+        class="flex-1 flex flex-col items-center justify-center py-1 text-center transition-colors group"
+        :class="route.path === '/admin' ? 'text-[#E9543B]' : 'text-[#888888] hover:text-[#E5E5E5]'"
+        title="Panel Administrator"
+      >
+        <ShieldCheck class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
+        <span class="text-[10px] font-medium tracking-tight">Admin</span>
+      </router-link>
 
-      <!-- KONDISI JIKA KARYAWAN BIASA / BELUM LOGIN -->
-      <template v-else>
-        <!-- Item 3 (Karyawan): Download / Panduan PWA -->
-        <button
-          type="button"
-          @click="handleDownloadClick"
-          class="flex-1 flex flex-col items-center justify-center py-1 text-center text-[#888888] hover:text-white transition-colors group"
-          title="Pasang Web App"
-        >
-          <Download class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
-          <span class="text-[10px] font-medium tracking-tight">Pasang App</span>
-        </button>
-
-        <!-- Item 4 (Karyawan): Login Admin -->
-        <router-link
-          to="/login"
-          class="flex-1 flex flex-col items-center justify-center py-1 text-center transition-colors group"
-          :class="route.path === '/login' ? 'text-white' : 'text-[#888888] hover:text-[#E5E5E5]'"
-        >
-          <Lock class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
-          <span class="text-[10px] font-medium tracking-tight">Login</span>
-        </router-link>
-      </template>
+      <router-link
+        v-else
+        to="/login"
+        class="flex-1 flex flex-col items-center justify-center py-1 text-center transition-colors group"
+        :class="route.path === '/login' ? 'text-white' : 'text-[#888888] hover:text-[#E5E5E5]'"
+        title="Login Administrator"
+      >
+        <Lock class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
+        <span class="text-[10px] font-medium tracking-tight">Login</span>
+      </router-link>
     </div>
+
+    <!-- Modal Pengaturan Aplikasi -->
+    <SettingsModal :is-open="isSettingsOpen" @close="isSettingsOpen = false" />
   </nav>
 </template>
