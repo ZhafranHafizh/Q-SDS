@@ -48,19 +48,31 @@ CREATE TABLE line_chemicals (
     PRIMARY KEY (line_id, chemical_id)
 );
 
--- 6. GRANT TABLE PRIVILEGES TO ANON & AUTHENTICATED
+-- 6. CREATE TABLE users (Katalog Pengguna & Akun Administrator)
+CREATE TABLE IF NOT EXISTS public.users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    username TEXT NOT NULL UNIQUE,
+    email TEXT UNIQUE,
+    password_hash TEXT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'admin',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- 7. GRANT TABLE PRIVILEGES TO ANON & AUTHENTICATED
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
 
--- 7. ENABLE ROW LEVEL SECURITY (RLS)
+-- 8. ENABLE ROW LEVEL SECURITY (RLS)
 ALTER TABLE chemicals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE production_lines ENABLE ROW LEVEL SECURITY;
 ALTER TABLE line_chemicals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 
--- 8. RLS POLICIES
+-- 9. RLS POLICIES
 -- A. Kebijakan SELECT Publik (Anon)
 CREATE POLICY "Public Read Chemicals" ON chemicals
     FOR SELECT TO anon, authenticated USING (true);
@@ -71,7 +83,13 @@ CREATE POLICY "Public Read Production Lines" ON production_lines
 CREATE POLICY "Public Read Line Chemicals" ON line_chemicals
     FOR SELECT TO anon, authenticated USING (true);
 
--- B. Kebijakan INSERT / UPDATE / DELETE untuk Demo Admin (Anon & Authenticated)
+-- B. Kebijakan RLS Tabel Users (Keamanan Akun)
+-- Hanya user authenticated yang dapat membaca tabel users secara langsung.
+-- Pengguna anon dilarang melakukan SELECT langsung agar password_hash tidak terekspos ke publik.
+CREATE POLICY "Authenticated Read Users" ON users
+    FOR SELECT TO authenticated USING (true);
+
+-- C. Kebijakan INSERT / UPDATE / DELETE untuk Demo Admin (Anon & Authenticated)
 CREATE POLICY "Demo Anon Full Access Chemicals" ON chemicals
     FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
@@ -81,7 +99,50 @@ CREATE POLICY "Demo Anon Full Access Production Lines" ON production_lines
 CREATE POLICY "Demo Anon Full Access Line Chemicals" ON line_chemicals
     FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
--- 8. STORAGE BUCKET: msds-files
+-- 10. RPC FUNCTION: login_user (Autentikasi Server-Side Aman dengan Bcrypt)
+CREATE OR REPLACE FUNCTION public.login_user(
+    p_identifier TEXT,
+    p_password TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions, pg_temp
+AS $$
+DECLARE
+    v_user RECORD;
+    v_clean_id TEXT;
+BEGIN
+    v_clean_id := LOWER(TRIM(p_identifier));
+
+    SELECT id, username, email, name, role, password_hash
+    INTO v_user
+    FROM public.users
+    WHERE LOWER(username) = v_clean_id
+       OR LOWER(email) = v_clean_id
+    LIMIT 1;
+
+    IF NOT FOUND THEN
+        RETURN NULL;
+    END IF;
+
+    IF extensions.crypt(p_password, v_user.password_hash) = v_user.password_hash THEN
+        RETURN jsonb_build_object(
+            'id', v_user.id,
+            'username', v_user.username,
+            'email', v_user.email,
+            'name', v_user.name,
+            'role', v_user.role
+        );
+    ELSE
+        RETURN NULL;
+    END IF;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.login_user(TEXT, TEXT) TO anon, authenticated;
+
+-- 11. STORAGE BUCKET: msds-files
 -- Membuat bucket msds-files jika belum ada
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('msds-files', 'msds-files', true)
@@ -153,7 +214,7 @@ VALUES
     'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf'
 );
 
--- 10. SEED PRODUCTION LINES
+-- 14. SEED PRODUCTION LINES
 INSERT INTO production_lines (id, name, slug, location)
 VALUES
 (
@@ -169,7 +230,7 @@ VALUES
     'Gedung B - Lantai 1 (Zona Final Cleaning & Packing)'
 );
 
--- 11. SEED PIVOT RELATIONS (LINE_CHEMICALS)
+-- 15. SEED PIVOT RELATIONS (LINE_CHEMICALS)
 -- Assembling Line 1 menggunakan: PU Primer 800, Super 88 Adhesive, Desmodur Hardener RFE
 INSERT INTO line_chemicals (line_id, chemical_id)
 VALUES
@@ -182,3 +243,29 @@ INSERT INTO line_chemicals (line_id, chemical_id)
 VALUES
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '22222222-2222-4222-8222-222222222222'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '11111111-1111-4111-8111-111111111111');
+
+-- 16. SEED USERS (Akun Petugas & Administrator)
+-- Kata sandi di-hash menggunakan bcrypt (extensions.gen_salt('bf', 10))
+-- Password default awal: admin123!
+INSERT INTO public.users (username, email, password_hash, name, role)
+VALUES 
+(
+    'zhafranadmin',
+    'zhafran@msdsis.com',
+    extensions.crypt('admin123!', extensions.gen_salt('bf', 10)),
+    'Zhafran (Admin K3 & Procurement)',
+    'admin'
+),
+(
+    'farizaadmin',
+    'fariza@msdsis.com',
+    extensions.crypt('admin123!', extensions.gen_salt('bf', 10)),
+    'Fariza (Admin K3 & Procurement)',
+    'admin'
+)
+ON CONFLICT (username) DO UPDATE 
+SET 
+    email = EXCLUDED.email,
+    password_hash = EXCLUDED.password_hash,
+    name = EXCLUDED.name,
+    role = EXCLUDED.role;

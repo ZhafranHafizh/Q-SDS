@@ -104,41 +104,51 @@ export async function loginAdmin(identifier, password) {
     }
   }
 
-  // 2. Kredensial Administrator Lapangan Terdaftar
-  const ADMIN_ACCOUNTS = [
-    {
-      username: 'zhafranadmin',
-      password: 'admin123!',
-      user: {
-        id: 'admin-zhafran',
-        email: 'zhafran@msdsis.com',
-        username: 'zhafranAdmin',
-        role: 'admin',
-        name: 'Zhafran (Admin K3 & Procurement)'
+  // 2. Autentikasi via Database Supabase (Tabel users via RPC login_user aman dengan bcrypt)
+  if (isSupabaseConfigured() && navigator.onLine) {
+    try {
+      const { data, error } = await supabase.rpc('login_user', {
+        p_identifier: cleanId,
+        p_password: cleanPass
+      });
+
+      if (error) {
+        console.error('Error saat verifikasi login_user:', error);
+        return { success: false, error: 'Terjadi kesalahan sistem saat verifikasi akun.' };
       }
-    },
-    {
-      username: 'farizaadmin',
-      password: 'admin123!',
-      user: {
-        id: 'admin-fariza',
-        email: 'fariza@msdsis.com',
-        username: 'farizaAdmin',
-        role: 'admin',
-        name: 'Fariza (Admin K3 & Procurement)'
+
+      if (data) {
+        currentUser.value = data;
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
+        return { success: true, user: data };
+      }
+    } catch (rpcErr) {
+      console.error('Gagal memanggil RPC login_user:', rpcErr);
+      return { success: false, error: 'Gagal terhubung ke basis data untuk autentikasi.' };
+    }
+  }
+
+  // 3. Fallback jika sedang offline dan pengguna sebelumnya sudah pernah login di perangkat ini
+  if (!navigator.onLine) {
+    const cached = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        if (
+          (parsed.username && parsed.username.toLowerCase() === cleanId) ||
+          (parsed.email && parsed.email.toLowerCase() === cleanId)
+        ) {
+          currentUser.value = parsed;
+          return { success: true, user: parsed };
+        }
+      } catch (e) {
+        // Abaikan parse error
       }
     }
-  ];
-
-  const matchedAccount = ADMIN_ACCOUNTS.find(
-    acc => (acc.username.toLowerCase() === cleanId || acc.user.email.toLowerCase() === cleanId) &&
-           acc.password === cleanPass
-  );
-
-  if (matchedAccount) {
-    currentUser.value = matchedAccount.user;
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(matchedAccount.user));
-    return { success: true, user: matchedAccount.user };
+    return {
+      success: false,
+      error: 'Perangkat sedang offline. Hanya akun yang sudah pernah login sebelumnya yang dapat diakses.'
+    };
   }
 
   return { 
