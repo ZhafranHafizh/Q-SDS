@@ -560,7 +560,8 @@ watch(() => route.params.slug, () => {
         <div 
           v-for="chemical in line.chemicals" 
           :key="chemical.id"
-          class="bg-[#111111] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-colors relative group"
+          @click="router.push(`/chemical/${chemical.id}`)"
+          class="bg-[#111111] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-colors relative group cursor-pointer"
         >
           <!-- Info Bahan -->
           <div class="space-y-2 sm:space-y-2.5">
@@ -574,15 +575,16 @@ watch(() => route.params.slug, () => {
                     {{ chemical.category || 'Material' }}
                   </span>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] mt-1 leading-snug">
-                  {{ chemical.name }}
+                <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] group-hover:text-[#E9543B] transition-colors mt-1 leading-snug flex items-center justify-between">
+                  <span>{{ chemical.name }}</span>
+                  <ChevronRight class="w-3.5 h-3.5 text-[#666666] group-hover:text-[#E9543B] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
                 </h3>
               </div>
 
               <!-- Tombol Lepas dari Lini Ini (Khusus Admin) -->
               <button 
                 v-if="isAdmin"
-                @click="promptRemoveChemical(chemical)"
+                @click.stop="promptRemoveChemical(chemical)"
                 class="p-1 rounded bg-[#1A1A1A] hover:bg-red-950 text-neutral-400 hover:text-red-400 border border-[#262626] hover:border-red-900 transition-colors opacity-80 group-hover:opacity-100 flex-shrink-0"
                 title="Lepaskan bahan dari lini ini"
               >
@@ -626,7 +628,7 @@ watch(() => route.params.slug, () => {
           <!-- Aksi Cepat: P3K Darurat & Lihat Dokumen -->
           <div class="pt-2.5 mt-2.5 border-t border-[#262626] flex items-center gap-2">
             <button 
-              @click="openFirstAidModal(chemical)"
+              @click.stop="openFirstAidModal(chemical)"
               class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-[11px] sm:text-xs font-semibold transition-colors"
             >
               <AlertOctagon class="w-3.5 h-3.5" />
@@ -634,7 +636,7 @@ watch(() => route.params.slug, () => {
             </button>
 
             <button 
-              @click="openPdfViewer(chemical)"
+              @click.stop="openPdfViewer(chemical)"
               class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-[#FFFFFF] text-[11px] sm:text-xs font-medium transition-colors"
             >
               <FileText class="w-3.5 h-3.5 text-[#888888]" />

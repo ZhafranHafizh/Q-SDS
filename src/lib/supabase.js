@@ -276,6 +276,80 @@ export const msdsService = {
   },
 
   /**
+   * Mengambil data detail satu bahan kimia beserta lini produksi yang menggunakannya
+   */
+  async getChemicalById(idOrCode) {
+    if (!idOrCode) return { data: null, error: new Error('ID atau kode bahan kimia tidak valid') };
+
+    // 1. Coba dari Supabase jika online
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrCode);
+        let query = supabase.from('chemicals').select('*');
+        if (isUuid) {
+          query = query.eq('id', idOrCode);
+        } else {
+          query = query.or(`code.ilike.${idOrCode},id.eq.${idOrCode}`);
+        }
+
+        const { data: chemData, error: chemError } = await query.maybeSingle();
+
+        if (!chemError && chemData) {
+          saveLocalChemical(chemData);
+
+          // Ambil relasi lini produksi yang menggunakan bahan ini
+          const { data: pivotRows } = await supabase
+            .from('line_chemicals')
+            .select('line_id, production_lines(*)')
+            .eq('chemical_id', chemData.id);
+
+          const lines = (pivotRows || [])
+            .map(p => p.production_lines)
+            .filter(Boolean);
+
+          const compiled = {
+            ...chemData,
+            production_lines: lines
+          };
+          return { data: compiled, error: null, source: 'supabase' };
+        }
+      } catch (err) {
+        console.warn('Supabase getChemicalById fallback to cache:', err);
+      }
+    }
+
+    // 2. Fallback Cache Lokal
+    const cachedChems = getLocalChemicals();
+    const cachedLines = getLocalProductionLines();
+
+    const chem = cachedChems.find(c => 
+      c.id === idOrCode || 
+      c.code?.toLowerCase() === idOrCode?.toLowerCase() ||
+      c.name?.toLowerCase() === idOrCode?.toLowerCase()
+    );
+
+    if (!chem) {
+      return { data: null, error: new Error('Bahan kimia tidak ditemukan'), source: 'cache' };
+    }
+
+    // Sambungkan lini produksi yang memiliki chemical ini
+    const matchedLines = cachedLines.filter(line => {
+      if (Array.isArray(line.chemical_ids) && line.chemical_ids.includes(chem.id)) return true;
+      if (Array.isArray(line.chemicals) && line.chemicals.some(c => (typeof c === 'object' ? c.id : c) === chem.id)) return true;
+      return false;
+    });
+
+    return {
+      data: {
+        ...chem,
+        production_lines: matchedLines
+      },
+      error: null,
+      source: 'cache'
+    };
+  },
+
+  /**
    * Upload berkas PDF MSDS ke Supabase Storage (bucket: msds-files)
    */
   async uploadMsdsPdf(file) {

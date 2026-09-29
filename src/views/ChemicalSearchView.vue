@@ -178,6 +178,12 @@ const openPdfViewer = (chemical) => {
   isPdfViewerOpen.value = true;
 };
 
+const goToChemicalDetail = (chemicalId) => {
+  if (chemicalId) {
+    router.push(`/chemical/${chemicalId}`);
+  }
+};
+
 onMounted(() => {
   loadData();
 
@@ -326,7 +332,8 @@ watch(() => route.query.q, (newQ) => {
         <div 
           v-for="chemical in filteredChemicals" 
           :key="chemical.id"
-          class="bg-[#111111] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-colors relative group"
+          @click="goToChemicalDetail(chemical.id)"
+          class="bg-[#111111] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-colors relative group cursor-pointer"
         >
           <!-- Info Bahan Utama -->
           <div class="space-y-2 sm:space-y-2.5">
@@ -340,8 +347,9 @@ watch(() => route.query.q, (newQ) => {
                   {{ chemical.category || 'Material' }}
                 </span>
               </div>
-              <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] mt-1 leading-snug">
-                {{ chemical.name }}
+              <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] group-hover:text-[#E9543B] transition-colors mt-1 leading-snug flex items-center justify-between">
+                <span>{{ chemical.name }}</span>
+                <ChevronRight class="w-3.5 h-3.5 text-[#666666] group-hover:text-[#E9543B] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
               </h3>
             </div>
 
@@ -393,6 +401,7 @@ watch(() => route.query.q, (newQ) => {
                     v-for="line in getLinesForChemical(chemical.id)"
                     :key="line.id"
                     :to="`/line/${line.slug}`"
+                    @click.stop
                     class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-mono text-[#CCCCCC] hover:text-white bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded transition-colors"
                   >
                     <span>{{ line.name }}</span>
@@ -409,7 +418,7 @@ watch(() => route.query.q, (newQ) => {
           <!-- Aksi Cepat: P3K Darurat & Lihat Dokumen (Compact di Mobile) -->
           <div class="pt-2.5 mt-2.5 border-t border-[#262626] flex items-center gap-2">
             <button 
-              @click="openFirstAidModal(chemical)"
+              @click.stop="openFirstAidModal(chemical)"
               type="button"
               class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -418,7 +427,7 @@ watch(() => route.query.q, (newQ) => {
             </button>
 
             <button 
-              @click="openPdfViewer(chemical)"
+              @click.stop="openPdfViewer(chemical)"
               type="button"
               class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-[#FFFFFF] text-[11px] sm:text-xs font-medium transition-colors cursor-pointer"
             >

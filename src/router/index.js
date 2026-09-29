@@ -7,6 +7,7 @@ import AdminView from '../views/AdminView.vue';
 import LoginView from '../views/LoginView.vue';
 import ChemicalSearchView from '../views/ChemicalSearchView.vue';
 import NotificationsView from '../views/NotificationsView.vue';
+import ChemicalDetailView from '../views/ChemicalDetailView.vue';
 import { isAdmin, initAuth } from '../lib/auth';
 
 const routes = [
@@ -21,6 +22,12 @@ const routes = [
     name: 'chemical-search',
     component: ChemicalSearchView,
     meta: { title: 'Pencarian Bahan Kimia' }
+  },
+  {
+    path: '/chemical/:id',
+    name: 'chemical-detail',
+    component: ChemicalDetailView,
+    meta: { title: 'Detail Bahan Kimia' }
   },
   {
     path: '/notifications',

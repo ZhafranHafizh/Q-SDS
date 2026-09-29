@@ -48,11 +48,11 @@ const handleItemClick = (notif) => {
   markAsRead(notif.id);
   closePanel();
 
-  // 1. Notifikasi Bahan Kimia -> Redirect ke halaman Pencarian Bahan Kimia
+  // 1. Notifikasi Bahan Kimia -> Redirect langsung ke Halaman Detail Bahan Kimia
   if (notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')) {
-    const targetQuery = notif.metadata?.name || notif.metadata?.code || notif.title || '';
-    if (targetQuery) {
-      router.push({ path: '/search', query: { q: targetQuery } });
+    const chemId = notif.entity_id || notif.metadata?.id || notif.metadata?.code || notif.metadata?.name;
+    if (chemId) {
+      router.push(`/chemical/${chemId}`);
     } else {
       router.push('/search');
     }
