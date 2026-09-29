@@ -75,7 +75,11 @@ onMounted(() => {
 
     <!-- Konten Utama (Diberi padding-bottom di mobile agar tidak tertutup BottomNav, normal di desktop) -->
     <main class="flex-1 pb-24 md:pb-8">
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <keep-alive include="HomeView">
+          <component :is="Component" />
+        </keep-alive>
+      </router-view>
     </main>
 
     <!-- Footer Fungsional & Flat Khas GitHub Dark (Diberi margin-bottom di mobile untuk ruang BottomNav, normal di desktop) -->

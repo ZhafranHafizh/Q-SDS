@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, onActivated } from 'vue';
 import { useRouter } from 'vue-router';
 import { msdsService, getLocalProductionLines, getLocalChemicals } from '../lib/supabase';
 import { 
@@ -11,16 +11,147 @@ import {
   PhoneCall,
   Printer,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  SlidersHorizontal,
+  RotateCcw,
+  Filter
 } from 'lucide-vue-next';
 import { isAdmin } from '../lib/auth';
+import { GHS_DATA, getGhsInfo } from '../lib/ghs-data';
+import CustomDropdown from '../components/CustomDropdown.vue';
+import {
+  rawSearch,
+  searchQuery,
+  isFilterOpen,
+  sortOption,
+  selectedAreas,
+  selectedHazards,
+  currentPage,
+  resetAllFilters,
+  clearAllSearchAndFilters
+} from '../lib/filter-store';
+
+defineOptions({
+  name: 'HomeView'
+});
 
 const router = useRouter();
 
 const lines = ref([]);
 const chemicals = ref([]);
 const loading = ref(true);
-const searchQuery = ref('');
+
+// Search State dengan Debounce
+let debounceTimer = null;
+
+const onSearchInput = (val) => {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    searchQuery.value = val;
+    currentPage.value = 1; // Reset halaman ke 1 saat filter berubah
+  }, 300);
+};
+
+const clearSearch = () => {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  rawSearch.value = '';
+  searchQuery.value = '';
+  currentPage.value = 1;
+};
+
+const sortOptions = [
+  { value: 'default', label: 'Default (Urutan Sistem)' },
+  { value: 'name-asc', label: 'Nama: A - Z' },
+  { value: 'name-desc', label: 'Nama: Z - A' },
+  { value: 'chems-desc', label: 'Bahan Terbanyak' }
+];
+
+const availableHazards = Object.values(GHS_DATA);
+
+const availableAreas = computed(() => {
+  const areas = new Set();
+  lines.value.forEach(l => {
+    if (l.location && l.location.trim()) {
+      areas.add(l.location.trim());
+    }
+  });
+  return Array.from(areas).sort();
+});
+
+const areaOptions = computed(() => {
+  return availableAreas.value.map(area => {
+    const count = lines.value.filter(l => (l.location || '').trim() === area).length;
+    return {
+      value: area,
+      label: area,
+      count: count
+    };
+  });
+});
+
+const hazardOptions = computed(() => {
+  return availableHazards.map(h => ({
+    value: h.key,
+    label: h.name,
+    symbol: h.symbol,
+    badge: h.code
+  }));
+});
+
+const activeFilterCount = computed(() => {
+  let count = 0;
+  if (sortOption.value !== 'default') count++;
+  count += selectedAreas.value.length;
+  count += selectedHazards.value.length;
+  return count;
+});
+
+const resetFilters = () => {
+  resetAllFilters();
+};
+
+const removeArea = (area) => {
+  selectedAreas.value = selectedAreas.value.filter(a => a !== area);
+  currentPage.value = 1;
+};
+
+const removeHazard = (hazardKey) => {
+  selectedHazards.value = selectedHazards.value.filter(h => h !== hazardKey);
+  currentPage.value = 1;
+};
+
+const getSortLabel = (val) => {
+  const match = sortOptions.find(o => o.value === val);
+  return match ? match.label : val;
+};
+
+const getHazardName = (key) => {
+  return GHS_DATA[key]?.name || key;
+};
+
+const lineHasHazard = (line, hazardKey) => {
+  if (!hazardKey) return true;
+  let lineChems = [];
+  if (Array.isArray(line.chemicals) && line.chemicals.length > 0 && typeof line.chemicals[0] === 'object') {
+    lineChems = line.chemicals;
+  } else if (Array.isArray(line.chemical_ids) && line.chemical_ids.length > 0) {
+    lineChems = chemicals.value.filter(c => line.chemical_ids.includes(c.id));
+  }
+  return lineChems.some(c => {
+    if (!Array.isArray(c.ghs_symbols)) return false;
+    const lowerHazard = hazardKey.toLowerCase();
+    return c.ghs_symbols.some(s => {
+      const sLower = String(s).toLowerCase();
+      return sLower === lowerHazard || sLower.includes(lowerHazard);
+    });
+  });
+};
+
+// Pagination (12 Production Lines per Halaman)
+const ITEMS_PER_PAGE = 12;
 
 const loadDashboardData = async () => {
   // Preload instan dari cache lokal (offline-first, zero waiting)
@@ -49,14 +180,79 @@ const loadDashboardData = async () => {
 };
 
 const filteredLines = computed(() => {
-  if (!searchQuery.value.trim()) return lines.value;
-  const q = searchQuery.value.toLowerCase();
-  return lines.value.filter(l => 
-    l.name.toLowerCase().includes(q) || 
-    l.slug.toLowerCase().includes(q) || 
-    (l.location && l.location.toLowerCase().includes(q))
-  );
+  let result = [...lines.value];
+
+  // 1. Filter Search Query
+  if (searchQuery.value.trim()) {
+    const q = searchQuery.value.toLowerCase();
+    result = result.filter(l => 
+      l.name.toLowerCase().includes(q) || 
+      l.slug.toLowerCase().includes(q) || 
+      (l.location && l.location.toLowerCase().includes(q))
+    );
+  }
+
+  // 2. Filter Area / Lokasi (Multi-select)
+  if (selectedAreas.value && selectedAreas.value.length > 0) {
+    result = result.filter(l => selectedAreas.value.includes((l.location || '').trim()));
+  }
+
+  // 3. Filter Hazard (GHS) (Multi-select: baris memiliki salah satu dari bahaya yang dipilih)
+  if (selectedHazards.value && selectedHazards.value.length > 0) {
+    result = result.filter(l => {
+      return selectedHazards.value.some(hKey => lineHasHazard(l, hKey));
+    });
+  }
+
+  // 4. Sort Nama / Bahan
+  if (sortOption.value === 'name-asc') {
+    result.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortOption.value === 'name-desc') {
+    result.sort((a, b) => b.name.localeCompare(a.name));
+  } else if (sortOption.value === 'chems-desc') {
+    const getChemCount = (l) => Array.isArray(l.chemicals) ? l.chemicals.length : (l.chemical_ids ? l.chemical_ids.length : 0);
+    result.sort((a, b) => getChemCount(b) - getChemCount(a));
+  }
+
+  return result;
 });
+
+const totalPages = computed(() => {
+  return Math.ceil(filteredLines.value.length / ITEMS_PER_PAGE) || 1;
+});
+
+const paginatedLines = computed(() => {
+  const start = (currentPage.value - 1) * ITEMS_PER_PAGE;
+  return filteredLines.value.slice(start, start + ITEMS_PER_PAGE);
+});
+
+const visiblePages = computed(() => {
+  const total = totalPages.value;
+  const current = currentPage.value;
+  if (total <= 5) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [];
+  if (current <= 3) {
+    pages.push(1, 2, 3, 4, '...', total);
+  } else if (current >= total - 2) {
+    pages.push(1, '...', total - 3, total - 2, total - 1, total);
+  } else {
+    pages.push(1, '...', current - 1, current, current + 1, '...', total);
+  }
+  return pages;
+});
+
+const setPage = (page) => {
+  if (page < 1 || page > totalPages.value) return;
+  currentPage.value = page;
+  if (typeof window !== 'undefined') {
+    const listEl = document.getElementById('production-lines-list');
+    if (listEl) {
+      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+};
 
 // State collapse untuk metrik operasional & emergency
 const isStatsExpanded = ref(false);
@@ -78,6 +274,14 @@ onMounted(() => {
   }
   loadDashboardData();
 });
+
+onActivated(() => {
+  loadDashboardData();
+});
+
+onUnmounted(() => {
+  if (debounceTimer) clearTimeout(debounceTimer);
+});
 </script>
 
 <template>
@@ -94,22 +298,55 @@ onMounted(() => {
       </div>
 
       <!-- Action Controls -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-        <!-- Search Input -->
-        <div class="relative min-w-[240px]">
-          <Search class="w-4 h-4 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Cari line atau lokasi..."
-            class="w-full bg-[#000000] border border-[#262626] rounded-md pl-9 pr-3 py-1.5 text-xs text-[#FFFFFF] placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
-          />
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+        <!-- Search Input & Filter Button Container (Berdampingan di Mobile & Desktop) -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <!-- Search Input dengan Debounce & Reset -->
+          <div class="relative flex-1 sm:w-[260px] md:w-[280px]">
+            <Search class="w-4 h-4 text-[#888888] absolute left-3.5 sm:left-3 top-1/2 -translate-y-1/2" />
+            <input
+              v-model="rawSearch"
+              @input="onSearchInput($event.target.value)"
+              type="text"
+              placeholder="Cari line atau lokasi..."
+              class="w-full bg-[#000000] border border-[#262626] rounded-md pl-10 pr-9 py-2.5 sm:pl-9 sm:pr-8 sm:py-1.5 text-sm sm:text-xs text-[#FFFFFF] placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+            />
+            <button
+              v-if="rawSearch"
+              @click="clearSearch"
+              type="button"
+              class="absolute right-3 sm:right-2.5 top-1/2 -translate-y-1/2 text-[#888888] hover:text-[#FFFFFF] transition-colors p-1"
+              title="Hapus pencarian"
+            >
+              <X class="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+            </button>
+          </div>
+
+          <!-- Tombol Filter (Tepat di Sebelah Kanan Search Bar) -->
+          <button
+            type="button"
+            @click="isFilterOpen = !isFilterOpen"
+            class="h-[42px] sm:h-[30px] px-3 sm:px-2.5 rounded-md flex items-center justify-center gap-1.5 transition-colors border text-xs font-medium flex-shrink-0"
+            :class="activeFilterCount > 0 || isFilterOpen
+              ? 'bg-[#1A1A1A] border-[#E9543B] text-white shadow-sm' 
+              : 'bg-[#111111] hover:bg-[#222222] border-[#262626] text-[#E5E5E5] hover:text-white'"
+            title="Filter Production Lines"
+          >
+            <SlidersHorizontal class="w-4 h-4 sm:w-3.5 sm:h-3.5" :class="activeFilterCount > 0 ? 'text-[#E9543B]' : 'text-[#888888]'" />
+            <span class="text-xs">Filter</span>
+            <span 
+              v-if="activeFilterCount > 0" 
+              class="w-4 h-4 rounded-full bg-[#E9543B] text-white text-[10px] font-bold flex items-center justify-center ml-0.5"
+            >
+              {{ activeFilterCount }}
+            </span>
+          </button>
         </div>
 
-        <!-- Quick Scan QR Primary Button -->
+        <!-- Quick Scan QR Primary Button (Hanya tampil di desktop/tablet, mobile sudah ada di bottom nav) -->
         <router-link
           to="/scanner"
-          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-[#FFFFFF] text-xs font-semibold transition-colors"
+          class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-[#FFFFFF] text-xs font-semibold transition-colors flex-shrink-0"
         >
           <QrCode class="w-3.5 h-3.5" />
           <span>Scan QR</span>
@@ -119,12 +356,106 @@ onMounted(() => {
         <router-link
           v-if="isAdmin"
           to="/admin"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] border border-[#262626] text-xs font-medium transition-colors"
+          class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] border border-[#262626] text-xs font-medium transition-colors flex-shrink-0"
         >
           <Printer class="w-3.5 h-3.5" />
           <span>Cetak Label</span>
         </router-link>
       </div>
+    </div>
+
+    <!-- Panel Filter Popover (Nama, Area, Hazards) -->
+    <div 
+      v-if="isFilterOpen"
+      class="bg-[#111111] border border-[#262626] rounded-md p-4 space-y-4 shadow-xl"
+    >
+      <div class="flex items-center justify-between pb-2 border-b border-[#262626]">
+        <div class="flex items-center gap-2">
+          <SlidersHorizontal class="w-4 h-4 text-[#E9543B]" />
+          <h3 class="text-xs font-bold text-white tracking-tight">Filter Production Lines</h3>
+        </div>
+
+        <button
+          v-if="activeFilterCount > 0"
+          type="button"
+          @click="resetFilters"
+          class="text-[11px] text-[#888888] hover:text-[#E9543B] transition-colors flex items-center gap-1 font-mono"
+        >
+          <RotateCcw class="w-3 h-3" />
+          <span>Reset Filter</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
+        <!-- 1. FILTER NAMA (SORTING) -->
+        <CustomDropdown
+          label="Urutkan Nama"
+          v-model="sortOption"
+          :options="sortOptions"
+          placeholder="Default (Urutan Sistem)"
+          @change="currentPage = 1"
+        />
+
+        <!-- 2. FILTER AREA / LOKASI (MULTI-SELECT) -->
+        <CustomDropdown
+          label="Area / Lokasi"
+          v-model="selectedAreas"
+          :options="areaOptions"
+          :multiple="true"
+          placeholder="Semua Area"
+          itemNoun="Area"
+          @change="currentPage = 1"
+        />
+
+        <!-- 3. FILTER HAZARDS (MULTI-SELECT) -->
+        <CustomDropdown
+          label="Piktogram Bahaya (Hazards)"
+          v-model="selectedHazards"
+          :options="hazardOptions"
+          :multiple="true"
+          placeholder="Semua Bahaya"
+          itemNoun="Bahaya"
+          @change="currentPage = 1"
+        />
+      </div>
+    </div>
+
+    <!-- Active Filter Tags / Badges -->
+    <div v-if="activeFilterCount > 0" class="flex items-center gap-1.5 flex-wrap text-xs">
+      <span class="text-[10px] text-[#888888] font-mono mr-1">Filter Aktif:</span>
+
+      <span 
+        v-if="sortOption !== 'default'" 
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161616] border border-[#262626] text-[11px] text-[#E5E5E5]"
+      >
+        <span>Urut: {{ getSortLabel(sortOption) }}</span>
+        <button @click="sortOption = 'default'; currentPage = 1" class="text-[#888888] hover:text-white" title="Hapus"><X class="w-3 h-3" /></button>
+      </span>
+
+      <span 
+        v-for="area in selectedAreas" 
+        :key="area"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161616] border border-[#262626] text-[11px] text-[#E5E5E5]"
+      >
+        <span>Area: {{ area }}</span>
+        <button @click="removeArea(area)" class="text-[#888888] hover:text-white" title="Hapus"><X class="w-3 h-3" /></button>
+      </span>
+
+      <span 
+        v-for="hKey in selectedHazards" 
+        :key="hKey"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161616] border border-[#262626] text-[11px] text-[#E5E5E5]"
+      >
+        <span>{{ GHS_DATA[hKey]?.symbol }} {{ GHS_DATA[hKey]?.name || hKey }}</span>
+        <button @click="removeHazard(hKey)" class="text-[#888888] hover:text-white" title="Hapus"><X class="w-3 h-3" /></button>
+      </span>
+
+      <button 
+        @click="resetFilters" 
+        class="text-[11px] text-[#888888] hover:text-[#E9543B] font-mono transition-colors ml-1"
+      >
+        Reset Semua
+      </button>
     </div>
 
     <!-- Metrik Operasional Ringkas (Collapsible) -->
@@ -176,11 +507,16 @@ onMounted(() => {
     <!-- Daftar Kartu Lini Produksi -->
     <div class="space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-semibold text-[#FFFFFF] tracking-tight">
+        <h2 id="production-lines-list" class="text-sm font-semibold text-[#FFFFFF] tracking-tight">
           Production Lines
         </h2>
         <span class="text-xs text-[#888888] font-mono">
-          {{ filteredLines.length }} data ditampilkan
+          <template v-if="filteredLines.length > ITEMS_PER_PAGE">
+            Menampilkan {{ ((currentPage - 1) * ITEMS_PER_PAGE) + 1 }}-{{ Math.min(currentPage * ITEMS_PER_PAGE, filteredLines.length) }} dari {{ filteredLines.length }} line
+          </template>
+          <template v-else>
+            {{ filteredLines.length }} data ditampilkan
+          </template>
         </span>
       </div>
 
@@ -191,14 +527,23 @@ onMounted(() => {
       </div>
 
       <!-- Empty State -->
-      <div v-else-if="filteredLines.length === 0" class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center text-[#888888] text-xs">
-        Tidak ditemukan production line yang sesuai dengan kata kunci "{{ searchQuery }}".
+      <div v-else-if="filteredLines.length === 0" class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center text-[#888888] text-xs space-y-2.5">
+        <p>Tidak ditemukan production line yang sesuai dengan kriteria filter atau kata kunci saat ini.</p>
+        <button
+          v-if="activeFilterCount > 0 || rawSearch"
+          @click="clearSearch(); resetFilters();"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border border-[#262626] text-xs font-medium transition-colors"
+        >
+          <RotateCcw class="w-3.5 h-3.5 text-[#E9543B]" />
+          <span>Reset Filter &amp; Pencarian</span>
+        </button>
       </div>
 
       <!-- Grid Lini Produksi (Seluruh Card Bisa Diklik Langsung) -->
       <div v-else class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         <router-link
-          v-for="line in filteredLines"
+          v-for="line in paginatedLines"
           :key="line.id"
           :to="`/line/${line.slug}`"
           class="group bg-[#111111] hover:bg-[#161616] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-all cursor-pointer text-left block"
@@ -236,6 +581,61 @@ onMounted(() => {
             </span>
           </div>
         </router-link>
+      </div>
+
+      <!-- Pagination Controls (Per 12 Production Lines) -->
+      <div 
+        v-if="filteredLines.length > ITEMS_PER_PAGE" 
+        class="pt-4 border-t border-[#262626] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
+      >
+        <div class="text-[11px] font-mono text-[#888888]">
+          Halaman <span class="text-white font-semibold">{{ currentPage }}</span> dari <span class="text-white font-semibold">{{ totalPages }}</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Tombol Prev -->
+          <button
+            type="button"
+            @click="setPage(currentPage - 1)"
+            :disabled="currentPage === 1"
+            class="px-2.5 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border border-[#262626] disabled:opacity-40 disabled:hover:bg-[#111111] disabled:hover:text-[#E5E5E5] disabled:cursor-not-allowed transition-colors flex items-center gap-1 text-xs"
+            title="Halaman Sebelumnya"
+          >
+            <ChevronLeft class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">Sebelumnya</span>
+          </button>
+
+          <!-- Nomor Halaman -->
+          <div class="flex items-center gap-1">
+            <button
+              v-for="(p, idx) in visiblePages"
+              :key="idx"
+              type="button"
+              @click="typeof p === 'number' && setPage(p)"
+              :disabled="typeof p !== 'number'"
+              class="min-w-[32px] h-8 px-2 rounded-md text-xs font-mono transition-colors flex items-center justify-center border"
+              :class="p === currentPage 
+                ? 'bg-[#E9543B] border-[#E9543B] text-white font-bold' 
+                : typeof p === 'number'
+                  ? 'bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border-[#262626]'
+                  : 'bg-transparent border-transparent text-[#666666] cursor-default'"
+            >
+              {{ p }}
+            </button>
+          </div>
+
+          <!-- Tombol Next -->
+          <button
+            type="button"
+            @click="setPage(currentPage + 1)"
+            :disabled="currentPage === totalPages"
+            class="px-2.5 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border border-[#262626] disabled:opacity-40 disabled:hover:bg-[#111111] disabled:hover:text-[#E5E5E5] disabled:cursor-not-allowed transition-colors flex items-center gap-1 text-xs"
+            title="Halaman Selanjutnya"
+          >
+            <span class="hidden sm:inline">Selanjutnya</span>
+            <ChevronRight class="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   </div>
