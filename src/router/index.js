@@ -5,6 +5,8 @@ import LineDetailView from '../views/LineDetailView.vue';
 import ScannerView from '../views/ScannerView.vue';
 import AdminView from '../views/AdminView.vue';
 import LoginView from '../views/LoginView.vue';
+import ChemicalSearchView from '../views/ChemicalSearchView.vue';
+import NotificationsView from '../views/NotificationsView.vue';
 import { isAdmin, initAuth } from '../lib/auth';
 
 const routes = [
@@ -13,6 +15,18 @@ const routes = [
     name: 'landing',
     component: LandingView,
     meta: { title: 'Sistem Informasi MSDS' }
+  },
+  {
+    path: '/search',
+    name: 'chemical-search',
+    component: ChemicalSearchView,
+    meta: { title: 'Pencarian Bahan Kimia' }
+  },
+  {
+    path: '/notifications',
+    name: 'notifications',
+    component: NotificationsView,
+    meta: { title: 'Notifikasi Sistem' }
   },
   {
     path: '/dashboard',

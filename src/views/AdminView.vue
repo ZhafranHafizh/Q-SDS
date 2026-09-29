@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
 import { msdsService } from '../lib/supabase';
+import { loadNotifications } from '../lib/notification-store';
 import { GHS_DATA } from '../lib/ghs-data';
 import { PPE_DATA } from '../lib/ppe-data';
 import GhsBadge from '../components/GhsBadge.vue';
@@ -221,6 +222,7 @@ const submitChemical = async () => {
     }
 
     await loadData();
+    loadNotifications();
   } catch (err) {
     console.error('Error submitting chemical:', err);
     errorMessage.value = err.message || 'Gagal menyimpan bahan kimia.';
@@ -315,6 +317,7 @@ const submitProductionLine = async () => {
     }
 
     await loadData();
+    loadNotifications();
   } catch (err) {
     console.error('Error submitting line:', err);
     errorMessage.value = err.message || 'Gagal memproses lini produksi.';

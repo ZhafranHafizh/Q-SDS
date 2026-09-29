@@ -25,11 +25,15 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 const props = defineProps({
   pdfUrl: {
     type: String,
-    required: true
+    default: ''
+  },
+  chemical: {
+    type: Object,
+    default: null
   },
   title: {
     type: String,
-    default: 'Lembar Data Keselamatan Bahan'
+    default: ''
   },
   isOpen: {
     type: Boolean,
@@ -38,6 +42,18 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
+
+const resolvedPdfUrl = computed(() => {
+  return props.pdfUrl || props.chemical?.pdf_url || '';
+});
+
+const displayTitle = computed(() => {
+  if (props.title) return props.title;
+  if (props.chemical) {
+    return `MSDS: ${props.chemical.name} (${props.chemical.code})`;
+  }
+  return 'Lembar Data Keselamatan Bahan';
+});
 
 // State UI Viewer
 const containerRef = ref(null);
@@ -67,21 +83,24 @@ const cancelActiveRenders = () => {
 };
 
 const fullPdfUrl = computed(() => {
-  return normalizePdfUrl(props.pdfUrl);
+  return normalizePdfUrl(resolvedPdfUrl.value);
 });
 
 // Periksa status cache lokal
 const checkCacheStatus = async () => {
-  if (props.pdfUrl) {
-    isCachedLocally.value = await isPdfCached(props.pdfUrl);
+  const url = resolvedPdfUrl.value;
+  if (url) {
+    isCachedLocally.value = await isPdfCached(url);
   }
 };
 
 // Simpan manual ke cache offline
 const saveToOfflineCache = async () => {
+  const url = resolvedPdfUrl.value;
+  if (!url) return;
   isSavingCache.value = true;
   try {
-    const success = await cachePdf(props.pdfUrl);
+    const success = await cachePdf(url);
     if (success) {
       isCachedLocally.value = true;
     }
@@ -169,7 +188,14 @@ const renderAllPages = async () => {
 
 // Muat dokumen PDF secara offline-first via PDF.js Canvas
 const loadDocument = async () => {
-  if (!props.isOpen || !props.pdfUrl) return;
+  if (!props.isOpen) return;
+
+  const url = resolvedPdfUrl.value;
+  if (!url) {
+    isLoading.value = false;
+    errorMessage.value = 'Dokumen PDF lembar keselamatan belum diunggah untuk bahan kimia ini.';
+    return;
+  }
 
   cancelActiveRenders();
   isLoading.value = true;
@@ -181,7 +207,7 @@ const loadDocument = async () => {
     await checkCacheStatus();
 
     // 1. Ambil data PDF (dari CacheStorage perangkat atau network)
-    const { data, fromCache } = await getPdfData(props.pdfUrl);
+    const { data, fromCache } = await getPdfData(url);
     isCachedLocally.value = fromCache || false;
 
     if (!data || data.byteLength < 100) {
@@ -264,6 +290,109 @@ const openInNewTab = () => {
   window.open(fullPdfUrl.value, '_blank', 'noopener,noreferrer');
 };
 
+// -----------------------------------------------------------------------------
+// FITUR PINCH-TO-ZOOM & GESTUR SENTUH (MOBILE SMARTPHONE / TRACKPAD)
+// -----------------------------------------------------------------------------
+const pagesWrapperRef = ref(null);
+const isPinching = ref(false);
+const pinchFactor = ref(1.0);
+let initialTouchDistance = 0;
+let initialScaleOnPinch = 1.0;
+let lastTapTime = 0;
+let wheelDebounceTimer = null;
+
+const debounceRender = () => {
+  if (wheelDebounceTimer) clearTimeout(wheelDebounceTimer);
+  wheelDebounceTimer = setTimeout(() => {
+    renderAllPages();
+  }, 150);
+};
+
+const getDistance = (t1, t2) => {
+  return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+};
+
+const onTouchStart = (e) => {
+  if (e.touches.length === 2) {
+    isPinching.value = true;
+    initialTouchDistance = getDistance(e.touches[0], e.touches[1]);
+    initialScaleOnPinch = userScale.value;
+    pinchFactor.value = 1.0;
+  } else if (e.touches.length === 1) {
+    const now = Date.now();
+    if (now - lastTapTime < 300) {
+      // Double tap detected: Toggle antara pas layar (100%) dan zoom baca (175%)
+      e.preventDefault();
+      if (userScale.value > 1.25) {
+        userScale.value = 1.0;
+      } else {
+        userScale.value = 1.75;
+      }
+      renderAllPages();
+      lastTapTime = 0;
+    } else {
+      lastTapTime = now;
+    }
+  }
+};
+
+const onTouchMove = (e) => {
+  if (isPinching.value && e.touches.length === 2) {
+    e.preventDefault(); // Mencegah browser zoom seluruh viewport sistem
+    const currentDist = getDistance(e.touches[0], e.touches[1]);
+    if (initialTouchDistance > 0) {
+      const ratio = currentDist / initialTouchDistance;
+      const simulatedScale = initialScaleOnPinch * ratio;
+      if (simulatedScale >= 0.5 && simulatedScale <= 3.5) {
+        pinchFactor.value = ratio;
+      }
+    }
+  }
+};
+
+const onTouchEnd = (e) => {
+  if (isPinching.value) {
+    if (e.touches.length < 2) {
+      isPinching.value = false;
+      const finalScale = Math.max(0.6, Math.min(initialScaleOnPinch * pinchFactor.value, 3.0));
+      userScale.value = Math.round(finalScale * 20) / 20;
+      pinchFactor.value = 1.0;
+      renderAllPages();
+    }
+  }
+};
+
+// Dukungan Trackpad Pinch (Ctrl + Wheel) di Laptop / Desktop
+const onWheel = (e) => {
+  if (e.ctrlKey) {
+    e.preventDefault();
+    const zoomDelta = -e.deltaY * 0.005;
+    const newScale = Math.max(0.6, Math.min(userScale.value + zoomDelta, 3.0));
+    userScale.value = Math.round(newScale * 20) / 20;
+    debounceRender();
+  }
+};
+
+const attachTouchListeners = () => {
+  const el = containerRef.value;
+  if (!el) return;
+  el.addEventListener('touchstart', onTouchStart, { passive: false });
+  el.addEventListener('touchmove', onTouchMove, { passive: false });
+  el.addEventListener('touchend', onTouchEnd);
+  el.addEventListener('touchcancel', onTouchEnd);
+  el.addEventListener('wheel', onWheel, { passive: false });
+};
+
+const removeTouchListeners = () => {
+  const el = containerRef.value;
+  if (!el) return;
+  el.removeEventListener('touchstart', onTouchStart);
+  el.removeEventListener('touchmove', onTouchMove);
+  el.removeEventListener('touchend', onTouchEnd);
+  el.removeEventListener('touchcancel', onTouchEnd);
+  el.removeEventListener('wheel', onWheel);
+};
+
 let resizeTimer = null;
 const handleResize = () => {
   if (!props.isOpen || !pdfDoc.value) return;
@@ -280,20 +409,26 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
   clearTimeout(resizeTimer);
+  clearTimeout(wheelDebounceTimer);
+  removeTouchListeners();
   cancelActiveRenders();
 });
 
 watch(() => props.isOpen, (newVal) => {
   if (newVal) {
     loadDocument();
+    nextTick(() => {
+      attachTouchListeners();
+    });
   } else {
+    removeTouchListeners();
     cancelActiveRenders();
     pdfDoc.value = null;
     totalPages.value = 0;
   }
 }, { immediate: true });
 
-watch(() => props.pdfUrl, () => {
+watch(resolvedPdfUrl, () => {
   if (props.isOpen) {
     loadDocument();
   }
@@ -316,7 +451,7 @@ watch(() => props.pdfUrl, () => {
           <FileText class="w-4 h-4 text-[#888888] flex-shrink-0" />
           <div class="truncate">
             <h3 class="text-sm font-bold text-[#FFFFFF] truncate max-w-xs sm:max-w-md md:max-w-lg">
-              {{ title }}
+              {{ displayTitle }}
             </h3>
             <div class="flex items-center gap-2 text-[11px] font-mono mt-0.5">
               <span v-if="isCachedLocally" class="inline-flex items-center gap-1 text-emerald-400">
@@ -421,6 +556,7 @@ watch(() => props.pdfUrl, () => {
       <div 
         ref="containerRef"
         class="flex-1 w-full bg-[#0a0a0a] relative overflow-y-auto overflow-x-auto p-3 sm:p-6 flex flex-col items-center select-none"
+        style="touch-action: pan-x pan-y;"
       >
         <!-- Loading State -->
         <div v-if="isLoading" class="my-auto flex flex-col items-center justify-center p-8 text-center">
@@ -455,7 +591,12 @@ watch(() => props.pdfUrl, () => {
         </div>
 
         <!-- Continuous Vertical Page Feed (HTML5 Canvas Pages) -->
-        <div v-show="!isLoading && !errorMessage" class="w-full flex flex-col items-center gap-6 py-2">
+        <div 
+          v-show="!isLoading && !errorMessage" 
+          ref="pagesWrapperRef"
+          class="w-full flex flex-col items-center gap-6 py-2 transition-transform duration-75 origin-top"
+          :style="isPinching ? { transform: `scale(${pinchFactor})`, transformOrigin: 'top center' } : {}"
+        >
           <!-- Indikator Rendering Ringkas di Sudut -->
           <div 
             v-if="isRendering" 
@@ -489,7 +630,7 @@ watch(() => props.pdfUrl, () => {
 
       <!-- Quick Hint Bar -->
       <div class="bg-[#111111] px-4 py-2 border-t border-[#262626] text-[11px] text-[#888888] flex items-center justify-between flex-shrink-0">
-        <span class="truncate">Gulir (scroll) ke bawah untuk membaca seluruh lembar dokumen. Gunakan tombol zoom untuk memperbesar teks.</span>
+        <span class="truncate">Cubit (pinch) layar untuk zoom in/out, atau ketuk 2x. Gulir bebas untuk membaca dokumen.</span>
         <span class="font-mono text-[#E5E5E5] hidden sm:inline">PDF.js Engine</span>
       </div>
     </div>

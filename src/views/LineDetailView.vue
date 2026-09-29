@@ -556,25 +556,25 @@ watch(() => route.params.slug, () => {
       </div>
 
       <!-- Compact List / Cards Grid -->
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
         <div 
           v-for="chemical in line.chemicals" 
           :key="chemical.id"
-          class="bg-[#111111] border border-[#262626] hover:border-[#404040] rounded-md p-4 flex flex-col justify-between transition-colors relative group"
+          class="bg-[#111111] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-colors relative group"
         >
           <!-- Info Bahan -->
-          <div class="space-y-3">
+          <div class="space-y-2 sm:space-y-2.5">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[9px] sm:text-[10px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded">
                     {{ chemical.code }}
                   </span>
-                  <span class="text-[11px] text-[#888888]">
+                  <span class="text-[10px] sm:text-[11px] text-[#888888] truncate">
                     {{ chemical.category || 'Material' }}
                   </span>
                 </div>
-                <h3 class="text-base font-bold text-[#FFFFFF] mt-1.5 leading-snug">
+                <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] mt-1 leading-snug">
                   {{ chemical.name }}
                 </h3>
               </div>
@@ -583,50 +583,51 @@ watch(() => route.params.slug, () => {
               <button 
                 v-if="isAdmin"
                 @click="promptRemoveChemical(chemical)"
-                class="p-1 rounded bg-[#1A1A1A] hover:bg-red-950 text-neutral-400 hover:text-red-400 border border-[#262626] hover:border-red-900 transition-colors opacity-80 group-hover:opacity-100"
+                class="p-1 rounded bg-[#1A1A1A] hover:bg-red-950 text-neutral-400 hover:text-red-400 border border-[#262626] hover:border-red-900 transition-colors opacity-80 group-hover:opacity-100 flex-shrink-0"
                 title="Lepaskan bahan dari lini ini"
               >
                 <Trash2 class="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <!-- Simbol Bahaya GHS -->
+            <!-- Simbol Bahaya GHS (Compact) -->
             <div>
-              <div class="text-[10px] font-mono uppercase text-[#888888] mb-1.5">Piktogram Bahaya</div>
+              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#888888] mb-1">Piktogram Bahaya</div>
               <div class="flex flex-wrap gap-1">
                 <template v-if="chemical.ghs_symbols && chemical.ghs_symbols.length > 0">
                   <GhsBadge 
                     v-for="sym in chemical.ghs_symbols" 
                     :key="sym" 
                     :symbol-key="sym"
-                    size="small"
+                    size="compact"
                   />
                 </template>
-                <span v-else class="text-xs text-[#888888] italic">Tidak ada catatan bahaya spesifik</span>
+                <span v-else class="text-[10px] text-[#888888] italic">Tidak ada catatan bahaya spesifik</span>
               </div>
             </div>
 
-            <!-- APD Diwajibkan -->
+            <!-- APD Diwajibkan (Compact) -->
             <div>
-              <div class="text-[10px] font-mono uppercase text-[#888888] mb-1.5">APD Wajib</div>
+              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#888888] mb-1">APD Wajib</div>
               <div class="flex flex-wrap gap-1">
                 <template v-if="chemical.ppe_required && chemical.ppe_required.length > 0">
                   <PpeBadge 
                     v-for="ppe in chemical.ppe_required" 
                     :key="ppe" 
                     :ppe-key="ppe" 
+                    size="compact"
                   />
                 </template>
-                <span v-else class="text-xs text-[#888888] italic">Gunakan APD standar</span>
+                <span v-else class="text-[10px] text-[#888888] italic">Gunakan APD standar</span>
               </div>
             </div>
           </div>
 
           <!-- Aksi Cepat: P3K Darurat & Lihat Dokumen -->
-          <div class="pt-3 mt-4 border-t border-[#262626] flex items-center gap-2">
+          <div class="pt-2.5 mt-2.5 border-t border-[#262626] flex items-center gap-2">
             <button 
               @click="openFirstAidModal(chemical)"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-[11px] sm:text-xs font-semibold transition-colors"
             >
               <AlertOctagon class="w-3.5 h-3.5" />
               <span>P3K Darurat</span>
@@ -634,7 +635,7 @@ watch(() => route.params.slug, () => {
 
             <button 
               @click="openPdfViewer(chemical)"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium transition-colors"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-[#FFFFFF] text-[11px] sm:text-xs font-medium transition-colors"
             >
               <FileText class="w-3.5 h-3.5 text-[#888888]" />
               <span>Lihat Dokumen</span>

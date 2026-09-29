@@ -10,6 +10,7 @@ import {
   ShieldCheck
 } from 'lucide-vue-next';
 import { isAdmin, logoutAdmin } from '../lib/auth';
+import { unreadCount } from '../lib/notification-store';
 import SettingsModal from './SettingsModal.vue';
 
 const route = useRoute();
@@ -71,11 +72,17 @@ const handleLogout = async () => {
       <button
         type="button"
         @click="isSettingsOpen = true"
-        class="flex-1 flex flex-col items-center justify-center py-1 text-center transition-colors group"
+        class="flex-1 flex flex-col items-center justify-center py-1 text-center transition-colors group relative"
         :class="isSettingsOpen ? 'text-white' : 'text-[#888888] hover:text-[#E5E5E5]'"
         title="Pengaturan Aplikasi"
       >
-        <Settings class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
+        <div class="relative">
+          <Settings class="w-5 h-5 mb-0.5 transition-transform group-hover:scale-105" />
+          <span
+            v-if="unreadCount > 0"
+            class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E9543B] ring-2 ring-[#111111]"
+          />
+        </div>
         <span class="text-[10px] font-medium tracking-tight">Setting</span>
       </button>
 

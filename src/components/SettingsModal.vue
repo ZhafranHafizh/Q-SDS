@@ -11,7 +11,9 @@ import {
   Wifi, 
   WifiOff,
   CloudDownload,
-  Info
+  Info,
+  Bell,
+  ChevronRight
 } from 'lucide-vue-next';
 import { 
   isAutoSyncEnabled, 
@@ -23,6 +25,7 @@ import {
   syncStats, 
   triggerSeamlessSync 
 } from '../lib/background-sync';
+import { unreadCount, toggleNotificationsPanel } from '../lib/notification-store';
 
 const props = defineProps({
   isOpen: {
@@ -32,6 +35,13 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['close']);
+
+const openNotificationsFromSettings = () => {
+  emit('close');
+  setTimeout(() => {
+    toggleNotificationsPanel(true);
+  }, 150);
+};
 
 const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true);
 
@@ -114,6 +124,37 @@ onMounted(() => {
 
           <!-- Isi Pengaturan -->
           <div class="p-4 sm:p-5 pb-8 sm:pb-6 space-y-5 overflow-y-auto flex-1">
+            <!-- PINTASAN MENU NOTIFIKASI -->
+            <button
+              type="button"
+              @click="openNotificationsFromSettings"
+              class="w-full p-3.5 rounded-lg bg-[#000000] hover:bg-[#161616] border border-[#262626] hover:border-[#404040] transition-colors flex items-center justify-between text-left group"
+            >
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-md bg-[#161616] border border-[#262626] flex items-center justify-center text-[#E9543B]">
+                  <Bell class="w-4 h-4" />
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-white group-hover:text-[#E9543B] transition-colors">
+                      Menu Notifikasi
+                    </span>
+                    <span
+                      v-if="unreadCount > 0"
+                      class="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#E9543B] text-white"
+                    >
+                      {{ unreadCount }} Baru
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-[#888888]">
+                    Bahan kimia baru & pembaruan lini produksi
+                  </p>
+                </div>
+              </div>
+
+              <ChevronRight class="w-4 h-4 text-[#888888] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+            </button>
+
             <!-- ITEM 1: TOGGLE SINKRONISASI OTOMATIS -->
             <div class="p-3.5 rounded-lg bg-[#000000] border border-[#262626] space-y-3">
               <div class="flex items-center justify-between gap-3">

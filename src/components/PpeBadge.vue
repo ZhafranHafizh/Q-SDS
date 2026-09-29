@@ -16,6 +16,10 @@ const props = defineProps({
   ppeKey: {
     type: String,
     required: true
+  },
+  size: {
+    type: String,
+    default: 'normal' // 'small', 'compact', 'normal'
   }
 });
 
@@ -38,10 +42,24 @@ const iconComponent = computed(() => iconMap[props.ppeKey] || Shield);
 
 <template>
   <div 
-    class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-[#1A1A1A] border border-[#262626] text-xs select-none"
+    class="inline-flex items-center rounded bg-[#1A1A1A] border border-[#262626] select-none"
+    :class="[
+      size === 'small' || size === 'compact' 
+        ? 'gap-1 px-1.5 py-0.5 text-[10px]' 
+        : 'gap-1.5 px-2 py-1 text-xs'
+    ]"
     :title="`${info.name} (${info.standard})`"
   >
-    <component :is="iconComponent" class="w-3.5 h-3.5 flex-shrink-0 text-[#888888]" />
-    <span class="text-[#E5E5E5] font-medium truncate max-w-[180px]">{{ info.name }}</span>
+    <component 
+      :is="iconComponent" 
+      class="flex-shrink-0 text-[#888888]" 
+      :class="size === 'small' || size === 'compact' ? 'w-3 h-3' : 'w-3.5 h-3.5'"
+    />
+    <span 
+      class="text-[#E5E5E5] font-medium truncate"
+      :class="size === 'small' || size === 'compact' ? 'max-w-[130px] sm:max-w-[160px]' : 'max-w-[180px]'"
+    >
+      {{ info.name }}
+    </span>
   </div>
 </template>

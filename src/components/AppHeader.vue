@@ -1,9 +1,11 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { QrCode, Settings, LogOut, Lock, Layers, RefreshCw, CheckCircle2 } from 'lucide-vue-next';
+import { QrCode, Settings, LogOut, Lock, Layers, RefreshCw, CheckCircle2, Search, Bell } from 'lucide-vue-next';
 import { isAdmin, currentUser, logoutAdmin } from '../lib/auth';
 import { isSyncing, syncStatus, syncMessage, triggerSeamlessSync } from '../lib/background-sync';
+import { unreadCount, toggleNotificationsPanel } from '../lib/notification-store';
+import NotificationsModal from './NotificationsModal.vue';
 
 const router = useRouter();
 const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true);
@@ -43,6 +45,16 @@ onUnmounted(() => {
             </span>
           </router-link>
 
+          <!-- Tautan Cepat Cari Bahan -->
+          <router-link
+            to="/search"
+            class="text-xs font-medium text-[#E5E5E5] hover:text-white px-2.5 py-1 rounded hover:bg-[#111111] transition-colors flex items-center gap-1.5 flex-shrink-0"
+            active-class="text-white bg-[#111111] border border-[#262626]"
+          >
+            <Search class="w-3.5 h-3.5 text-[#888888]" />
+            <span class="hidden xs:inline">Cari Bahan</span>
+          </router-link>
+
           <!-- Tautan Cepat Dashboard Karyawan -->
           <router-link
             to="/dashboard"
@@ -54,8 +66,26 @@ onUnmounted(() => {
           </router-link>
         </div>
 
-        <!-- Sisi Kanan: Status Minimalis, Scan QR, & Auth Controls -->
+        <!-- Sisi Kanan: Notifikasi, Status Minimalis, Scan QR, & Auth Controls -->
         <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+          <!-- Tombol Menu Notifikasi Sistem -->
+          <button
+            type="button"
+            @click="toggleNotificationsPanel()"
+            class="relative p-2 rounded-md bg-[#111111] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-white transition-colors"
+            :class="{ 'border-[#E9543B]/60 text-white bg-[#1a1412]': unreadCount > 0 }"
+            title="Menu Notifikasi Sistem"
+          >
+            <Bell class="w-3.5 h-3.5" :class="{ 'text-[#E9543B]': unreadCount > 0 }" />
+            <!-- Badge Jumlah Belum Dibaca -->
+            <span
+              v-if="unreadCount > 0"
+              class="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-[#E9543B] text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#000000] font-mono leading-none"
+            >
+              {{ unreadCount > 99 ? '99+' : unreadCount }}
+            </span>
+          </button>
+
           <!-- Indikator Status Jaringan & Sinkronisasi Offline Minimalis -->
           <div 
             class="flex items-center gap-2 px-2.5 py-1 rounded border border-[#262626] bg-[#111111] transition-all cursor-pointer select-none"
@@ -134,5 +164,8 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
+
+    <!-- Panel Drawer Menu Notifikasi -->
+    <NotificationsModal />
   </header>
 </template>

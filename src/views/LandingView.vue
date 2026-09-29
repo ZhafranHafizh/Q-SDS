@@ -10,6 +10,7 @@ import {
   FileText,
   CheckCircle2,
   ArrowRight,
+  Search,
   Lock,
   AlertTriangle,
   X,
@@ -84,8 +85,29 @@ const handleInstallClick = async () => {
           Sistem yang dirancang untuk mempermudah anda dalam mengakses data MSDS di dalam pabrik.
         </p>
 
+        <!-- Search Bar Entry Point: Akses Cepat ke Pencarian Bahan Kimia -->
+        <div class="pt-2 max-w-xl">
+          <router-link
+            to="/search"
+            class="group w-full bg-[#000000] hover:bg-[#0c0c0c] border border-[#262626] hover:border-[#E9543B]/60 rounded-md px-3.5 py-2.5 sm:py-3 flex items-center justify-between gap-3 cursor-pointer transition-all shadow-inner block"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <Search class="w-4 h-4 text-[#888888] group-hover:text-[#E9543B] transition-colors flex-shrink-0" />
+              <span class="text-xs sm:text-sm text-[#888888] group-hover:text-[#DDDDDD] transition-colors truncate">
+                Cari bahan kimia (nama, kode, APD, kategori)...
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span class="hidden sm:inline-block text-[10px] font-mono text-[#888888] group-hover:text-white bg-[#141414] border border-[#262626] px-1.5 py-0.5 rounded transition-colors">
+                Cari Bahan
+              </span>
+              <ArrowRight class="w-3.5 h-3.5 text-[#888888] group-hover:text-[#E9543B] group-hover:translate-x-0.5 transition-all" />
+            </div>
+          </router-link>
+        </div>
+
         <!-- CTA Buttons Row -->
-        <div class="pt-4 flex flex-wrap items-center gap-3">
+        <div class="pt-2 flex flex-wrap items-center gap-3">
           <!-- CTA 1: Download Web App untuk Karyawan -->
           <button @click="handleInstallClick"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">

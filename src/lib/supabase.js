@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { INITIAL_CHEMICALS, INITIAL_PRODUCTION_LINES } from './mock-seed';
+import { INITIAL_CHEMICALS, INITIAL_PRODUCTION_LINES, INITIAL_NOTIFICATIONS } from './mock-seed';
 
 // Baca konfigurasi dari variabel lingkungan Vite
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://xyzcompany.supabase.co';
@@ -35,7 +35,8 @@ export function isSupabaseConfigured() {
 const STORAGE_KEYS = {
   CHEMICALS: 'msds_cached_chemicals_v1',
   LINES: 'msds_cached_lines_v1',
-  PIVOT: 'msds_cached_pivot_v1'
+  PIVOT: 'msds_cached_pivot_v1',
+  NOTIFICATIONS: 'msds_cached_notifications_v1'
 };
 
 // Inisialisasi penyimpanan lokal
@@ -46,8 +47,34 @@ function initLocalStorage() {
   if (!localStorage.getItem(STORAGE_KEYS.LINES)) {
     localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(INITIAL_PRODUCTION_LINES));
   }
+  if (!localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS)) {
+    localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(INITIAL_NOTIFICATIONS));
+  }
 }
 initLocalStorage();
+
+export function getLocalNotifications() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS);
+    return raw ? JSON.parse(raw) : INITIAL_NOTIFICATIONS;
+  } catch (e) {
+    console.warn('Gagal membaca cache lokal notifications:', e);
+    return INITIAL_NOTIFICATIONS;
+  }
+}
+
+export function saveLocalNotification(notification) {
+  const list = getLocalNotifications();
+  const existingIdx = list.findIndex(n => n.id === notification.id);
+  if (existingIdx >= 0) {
+    list[existingIdx] = { ...list[existingIdx], ...notification };
+  } else {
+    list.unshift(notification);
+  }
+  localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(list));
+  return notification;
+}
+
 
 export function getLocalChemicals() {
   try {
@@ -663,5 +690,88 @@ export const msdsService = {
       saveLocalProductionLine(line);
     }
     return { success: true };
+  },
+
+  /**
+   * Mengambil semua notifikasi sistem (terbaru terlebih dahulu)
+   */
+  async getAllNotifications() {
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { data, error } = await supabase
+          .from('notifications')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(60);
+
+        if (!error && data) {
+          localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(data));
+          return { data, error: null, source: 'supabase' };
+        }
+      } catch (err) {
+        console.warn('Supabase getAllNotifications fallback to cache:', err);
+      }
+    }
+
+    return { data: getLocalNotifications(), error: null, source: 'cache' };
+  },
+
+  /**
+   * Menyimpan notifikasi baru (Insert ke Supabase + Cache Lokal)
+   */
+  async createNotification(payload) {
+    const newNotif = {
+      id: crypto.randomUUID ? crypto.randomUUID() : `notif-${Date.now()}`,
+      type: payload.type,
+      title: payload.title,
+      message: payload.message,
+      entity_type: payload.entity_type,
+      entity_id: payload.entity_id || null,
+      metadata: payload.metadata || {},
+      created_at: new Date().toISOString()
+    };
+
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { data, error } = await supabase
+          .from('notifications')
+          .insert([newNotif])
+          .select()
+          .single();
+
+        if (!error && data) {
+          saveLocalNotification(data);
+          return { data, error: null };
+        }
+      } catch (err) {
+        console.warn('Insert Supabase notification gagal, fallback ke lokal:', err);
+      }
+    }
+
+    saveLocalNotification(newNotif);
+    return { data: newNotif, error: null };
+  },
+
+  /**
+   * Menghapus notifikasi
+   */
+  async deleteNotification(notifId) {
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { error } = await supabase
+          .from('notifications')
+          .delete()
+          .eq('id', notifId);
+
+        if (error) throw error;
+      } catch (err) {
+        console.warn('Delete Supabase notification gagal, fallback ke lokal:', err);
+      }
+    }
+
+    const list = getLocalNotifications().filter(n => n.id !== notifId);
+    localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(list));
+    return { success: true };
   }
 };
+

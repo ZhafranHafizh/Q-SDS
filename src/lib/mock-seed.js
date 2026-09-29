@@ -75,3 +75,79 @@ export const INITIAL_PRODUCTION_LINES = [
     ]
   }
 ];
+
+export const INITIAL_NOTIFICATIONS = [
+  {
+    id: 'notif-chem-3',
+    type: 'chemical_added',
+    title: 'Bahan Kimia Baru Ditambahkan',
+    message: 'Bahan kimia Desmodur Hardener RFE (CHM-DSH-RFE) telah ditambahkan ke katalog MSDS.',
+    entity_type: 'chemical',
+    entity_id: '33333333-3333-4333-8333-333333333333',
+    metadata: {
+      name: 'Desmodur Hardener RFE',
+      code: 'CHM-DSH-RFE',
+      category: 'Pengeras / Crosslinker',
+      pdf_url: '/sample-msds.pdf'
+    },
+    created_at: '2026-01-10T09:00:00Z'
+  },
+  {
+    id: 'notif-line-upd-1',
+    type: 'line_chemical_changed',
+    title: 'Pembaruan Bahan di Lini Produksi',
+    message: 'Bahan kimia Super 88 Adhesive dialokasikan ke Assembling Line 1.',
+    entity_type: 'production_line',
+    entity_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    metadata: {
+      line_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      line_name: 'Assembling Line 1',
+      line_slug: 'assembling-1',
+      chemical_name: 'Super 88 Adhesive'
+    },
+    created_at: '2026-01-10T08:45:00Z'
+  },
+  {
+    id: 'notif-chem-2',
+    type: 'chemical_added',
+    title: 'Bahan Kimia Baru Ditambahkan',
+    message: 'Bahan kimia Super 88 Adhesive (CHM-AD88) telah ditambahkan ke katalog MSDS.',
+    entity_type: 'chemical',
+    entity_id: '22222222-2222-4222-8222-222222222222',
+    metadata: {
+      name: 'Super 88 Adhesive',
+      code: 'CHM-AD88',
+      category: 'Perekat / Contact Adhesive',
+      pdf_url: '/sample-msds.pdf'
+    },
+    created_at: '2026-01-10T08:30:00Z'
+  },
+  {
+    id: 'notif-line-2',
+    type: 'line_added',
+    title: 'Lini Produksi Baru Didaftarkan',
+    message: 'Lini produksi Finishing Line B (Gedung B - Lantai 1) telah ditambahkan ke sistem.',
+    entity_type: 'production_line',
+    entity_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    metadata: {
+      name: 'Finishing Line B',
+      slug: 'finishing-b',
+      location: 'Gedung B - Lantai 1 (Zona Final Cleaning & Packing)'
+    },
+    created_at: '2026-01-10T07:15:00Z'
+  },
+  {
+    id: 'notif-line-1',
+    type: 'line_added',
+    title: 'Lini Produksi Baru Didaftarkan',
+    message: 'Lini produksi Assembling Line 1 (Gedung A - Lantai 2) telah ditambahkan ke sistem.',
+    entity_type: 'production_line',
+    entity_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    metadata: {
+      name: 'Assembling Line 1',
+      slug: 'assembling-1',
+      location: 'Gedung A - Lantai 2 (Zona Assembling & Soling)'
+    },
+    created_at: '2026-01-10T07:00:00Z'
+  }
+];
