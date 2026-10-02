@@ -11,6 +11,7 @@ import {
   ArrowLeft, 
   AlertOctagon, 
   FileText, 
+  FileUp,
   Layers, 
   Wind, 
   Hand, 
@@ -34,8 +35,9 @@ const chemical = ref(null);
 const loading = ref(true);
 const errorMessage = ref(null);
 
-// Modal PDF Viewer
+// Modal PDF Viewer (MSDS Ready & SDS Raw)
 const isPdfViewerOpen = ref(false);
+const isRawPdfViewerOpen = ref(false);
 
 const loadChemical = async () => {
   const idOrCode = route.params.id;
@@ -161,6 +163,13 @@ watch(() => route.params.id, () => {
           >
             <CheckCircle2 class="w-3 h-3" />
             <span>MSDS Terlampir</span>
+          </span>
+          <span 
+            v-if="chemical.raw_sds"
+            class="text-[11px] font-mono text-[#E9543B] bg-[#E9543B]/10 border border-[#E9543B]/30 px-2 py-0.5 rounded inline-flex items-center gap-1"
+          >
+            <FileUp class="w-3 h-3" />
+            <span>SDS Raw Vendor Tersedia</span>
           </span>
         </div>
 
@@ -351,7 +360,7 @@ watch(() => route.params.id, () => {
               Dokumen PDF Material Safety Data Sheet (MSDS)
             </h4>
             <p class="text-xs text-[#888888]">
-              Format digital resmi untuk audit keselamatan dan panduan penanganan bahan kimia vendor.
+              Format digital standar perusahaan untuk panduan penanganan bahan kimia dan audit K3.
             </p>
           </div>
         </div>
@@ -367,6 +376,46 @@ watch(() => route.params.id, () => {
           </button>
         </div>
       </div>
+
+      <!-- 6. KARTU DOKUMEN SDS MENTAH (RAW DARI VENDOR / PEMASOK) -->
+      <div v-if="chemical.raw_sds" class="bg-[#111111] border border-[#262626] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-[#1A1A1A] border border-[#262626] flex items-center justify-center text-[#E9543B] flex-shrink-0">
+            <FileUp class="w-5 h-5" />
+          </div>
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1A1A1A] border border-[#262626] text-[#E9543B]">
+                Dokumen Format Asli Vendor / Pemasok
+              </span>
+              <h4 class="text-sm font-bold text-white">
+                {{ chemical.raw_sds.title }}
+              </h4>
+            </div>
+            <p v-if="chemical.raw_sds.description" class="text-xs text-[#CCCCCC] leading-relaxed line-clamp-2">
+              {{ chemical.raw_sds.description }}
+            </p>
+            <p v-else class="text-xs text-[#888888]">
+              Berkas SDS mentah langsung dari pabrikan penyedia bahan untuk perbandingan dan verifikasi format asli.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button
+            v-if="chemical.raw_sds.pdf_url"
+            @click="isRawPdfViewerOpen = true"
+            type="button"
+            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] hover:border-[#404040] text-white text-xs font-semibold transition-colors"
+          >
+            <FileUp class="w-3.5 h-3.5 text-[#E9543B]" />
+            <span>Lihat SDS Format Raw</span>
+          </button>
+          <span v-else class="text-xs text-[#888888] italic">
+            Berkas PDF mentah belum diunggah
+          </span>
+        </div>
+      </div>
     </div>
 
     <!-- MODAL PENAMPIL DOKUMEN PDF MSDS (Dengan Fitur Pinch-to-Zoom) -->
@@ -375,6 +424,15 @@ watch(() => route.params.id, () => {
       :is-open="isPdfViewerOpen"
       :chemical="chemical"
       @close="isPdfViewerOpen = false"
+    />
+
+    <!-- MODAL PENAMPIL DOKUMEN PDF SDS MENTAH (RAW VENDOR) -->
+    <InlinePdfViewer
+      v-if="chemical?.raw_sds?.pdf_url"
+      :is-open="isRawPdfViewerOpen"
+      :pdf-url="chemical.raw_sds.pdf_url"
+      :title="`SDS Mentah (Vendor): ${chemical.raw_sds.title}`"
+      @close="isRawPdfViewerOpen = false"
     />
   </div>
 </template>

@@ -1,10 +1,28 @@
 // Mock Seed Data matching supabase-schema.sql
+export const INITIAL_RAW_SDS = [
+  {
+    id: 'a1111111-1111-4111-8111-111111111111',
+    title: 'SDS Asli Vendor - Dow Chemical PU Primer 800',
+    description: 'Dokumen lembar keselamatan mentah langsung dari pemasok Dow Chemical Ltd. Mencakup komposisi pelarut murni dan rekomendasi handling pabrik asal.',
+    pdf_url: '/sample-msds.pdf',
+    created_at: '2026-01-08T08:00:00Z'
+  },
+  {
+    id: 'a2222222-2222-4222-8222-222222222222',
+    title: 'SDS Asli Vendor - Bostik Super 88 Technical Safety Data',
+    description: 'Dokumen SDS mentah dari Bostik Asia Pacific. Berisi informasi teknis flashpoint, batas ledakan, dan toksikologi pelarut sintetis.',
+    pdf_url: '/sample-msds.pdf',
+    created_at: '2026-01-09T08:30:00Z'
+  }
+];
+
 export const INITIAL_CHEMICALS = [
   {
     id: '11111111-1111-4111-8111-111111111111',
     name: 'PU Primer 800',
     code: 'CHM-PU800',
     category: 'Primer / Pengikat',
+    raw_sds_id: 'a1111111-1111-4111-8111-111111111111',
     ghs_symbols: ['flammable', 'health_hazard', 'irritant'],
     first_aid: {
       inhalation: 'Segera bawa korban ke area terbuka dengan udara bersih. Jika napas tersengal atau henti napas, lakukan bantuan pernapasan buatan oleh tenaga terlatih.',

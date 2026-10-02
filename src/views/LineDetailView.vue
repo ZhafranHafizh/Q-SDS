@@ -405,10 +405,10 @@ watch(() => route.params.slug, () => {
           v-if="line && isAdmin"
           @click="openLabelModal"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] border border-[#262626] px-3 py-1.5 rounded-md transition-colors"
-          title="Cetak stiker QR ukuran 50 x 30 mm"
+          title="Cetak lembar QR format kertas A4"
         >
           <Printer class="w-3.5 h-3.5 text-[#E9543B]" />
-          <span>Cetak Label (50&times;30mm)</span>
+          <span>Cetak Lembar QR (A4)</span>
         </button>
 
         <!-- Refresh Data -->
@@ -573,6 +573,12 @@ watch(() => route.params.slug, () => {
                   </span>
                   <span class="text-[10px] sm:text-[11px] text-[#888888] truncate">
                     {{ chemical.category || 'Material' }}
+                  </span>
+                  <span 
+                    v-if="chemical.raw_sds"
+                    class="text-[9px] sm:text-[10px] font-mono text-[#E9543B] bg-[#E9543B]/10 border border-[#E9543B]/30 px-1.5 py-0.5 rounded"
+                  >
+                    Raw Vendor
                   </span>
                 </div>
                 <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] group-hover:text-[#E9543B] transition-colors mt-1 leading-snug flex items-center justify-between">

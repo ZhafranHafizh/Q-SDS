@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { INITIAL_CHEMICALS, INITIAL_PRODUCTION_LINES, INITIAL_NOTIFICATIONS } from './mock-seed';
+import { INITIAL_CHEMICALS, INITIAL_PRODUCTION_LINES, INITIAL_NOTIFICATIONS, INITIAL_RAW_SDS } from './mock-seed';
 
 // Baca konfigurasi dari variabel lingkungan Vite
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://xyzcompany.supabase.co';
@@ -36,7 +36,8 @@ const STORAGE_KEYS = {
   CHEMICALS: 'msds_cached_chemicals_v1',
   LINES: 'msds_cached_lines_v1',
   PIVOT: 'msds_cached_pivot_v1',
-  NOTIFICATIONS: 'msds_cached_notifications_v1'
+  NOTIFICATIONS: 'msds_cached_notifications_v1',
+  RAW_SDS: 'msds_cached_raw_sds_v1'
 };
 
 // Inisialisasi penyimpanan lokal
@@ -50,8 +51,47 @@ function initLocalStorage() {
   if (!localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS)) {
     localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify(INITIAL_NOTIFICATIONS));
   }
+  if (!localStorage.getItem(STORAGE_KEYS.RAW_SDS)) {
+    localStorage.setItem(STORAGE_KEYS.RAW_SDS, JSON.stringify(INITIAL_RAW_SDS));
+  }
 }
 initLocalStorage();
+
+export function getLocalRawSds() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.RAW_SDS);
+    return raw ? JSON.parse(raw) : INITIAL_RAW_SDS;
+  } catch (e) {
+    console.warn('Gagal membaca cache lokal raw_sds:', e);
+    return INITIAL_RAW_SDS;
+  }
+}
+
+export function saveLocalRawSds(rawItem) {
+  const list = getLocalRawSds();
+  const existingIdx = list.findIndex(r => r.id === rawItem.id);
+  if (existingIdx >= 0) {
+    list[existingIdx] = { ...list[existingIdx], ...rawItem };
+  } else {
+    list.unshift(rawItem);
+  }
+  localStorage.setItem(STORAGE_KEYS.RAW_SDS, JSON.stringify(list));
+  return rawItem;
+}
+
+export function deleteLocalRawSds(id) {
+  const list = getLocalRawSds().filter(r => r.id !== id);
+  localStorage.setItem(STORAGE_KEYS.RAW_SDS, JSON.stringify(list));
+  // Lepas relasi di chemicals jika ada
+  const chems = getLocalChemicals();
+  chems.forEach(c => {
+    if (c.raw_sds_id === id) {
+      c.raw_sds_id = null;
+      c.raw_sds = null;
+    }
+  });
+  localStorage.setItem(STORAGE_KEYS.CHEMICALS, JSON.stringify(chems));
+}
 
 export function getLocalNotifications() {
   try {
@@ -260,7 +300,7 @@ export const msdsService = {
       try {
         const { data, error } = await supabase
           .from('chemicals')
-          .select('*')
+          .select('*, raw_sds(*)')
           .order('name', { ascending: true });
 
         if (!error && data) {
@@ -272,7 +312,13 @@ export const msdsService = {
       }
     }
 
-    return { data: getLocalChemicals(), error: null, source: 'cache' };
+    const rawList = getLocalRawSds();
+    const chems = getLocalChemicals();
+    const mapped = chems.map(c => ({
+      ...c,
+      raw_sds: c.raw_sds || rawList.find(r => r.id === c.raw_sds_id) || null
+    }));
+    return { data: mapped, error: null, source: 'cache' };
   },
 
   /**
@@ -285,7 +331,7 @@ export const msdsService = {
     if (isSupabaseConfigured() && navigator.onLine) {
       try {
         const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrCode);
-        let query = supabase.from('chemicals').select('*');
+        let query = supabase.from('chemicals').select('*, raw_sds(*)');
         if (isUuid) {
           query = query.eq('id', idOrCode);
         } else {
@@ -321,6 +367,7 @@ export const msdsService = {
     // 2. Fallback Cache Lokal
     const cachedChems = getLocalChemicals();
     const cachedLines = getLocalProductionLines();
+    const cachedRaw = getLocalRawSds();
 
     const chem = cachedChems.find(c => 
       c.id === idOrCode || 
@@ -339,9 +386,12 @@ export const msdsService = {
       return false;
     });
 
+    const rawSds = chem.raw_sds || cachedRaw.find(r => r.id === chem.raw_sds_id) || null;
+
     return {
       data: {
         ...chem,
+        raw_sds: rawSds,
         production_lines: matchedLines
       },
       error: null,
@@ -404,6 +454,7 @@ export const msdsService = {
       name: chemicalPayload.name,
       code: chemicalPayload.code,
       category: chemicalPayload.category || 'Pelarut / Perekat',
+      raw_sds_id: chemicalPayload.raw_sds_id || null,
       ghs_symbols: chemicalPayload.ghs_symbols || [],
       first_aid: chemicalPayload.first_aid,
       ppe_required: chemicalPayload.ppe_required || [],
@@ -416,7 +467,7 @@ export const msdsService = {
         const { data, error } = await supabase
           .from('chemicals')
           .insert([newChemical])
-          .select()
+          .select('*, raw_sds(*)')
           .single();
 
         if (!error && data) {
@@ -446,10 +497,15 @@ export const msdsService = {
       name: chemicalPayload.name,
       code: chemicalPayload.code,
       category: chemicalPayload.category || 'Primer & Lem',
+      raw_sds_id: chemicalPayload.raw_sds_id !== undefined ? (chemicalPayload.raw_sds_id || null) : undefined,
       ghs_symbols: chemicalPayload.ghs_symbols || [],
       first_aid: chemicalPayload.first_aid,
       ppe_required: chemicalPayload.ppe_required || []
     };
+
+    if (updateFields.raw_sds_id === undefined) {
+      delete updateFields.raw_sds_id;
+    }
 
     if (newPdfFile) {
       try {
@@ -471,7 +527,7 @@ export const msdsService = {
           .from('chemicals')
           .update(updateFields)
           .eq('id', chemicalId)
-          .select()
+          .select('*, raw_sds(*)')
           .single();
 
         if (error) throw error;
@@ -517,6 +573,185 @@ export const msdsService = {
     }
 
     deleteLocalChemical(chemicalId);
+    return { success: true, error: null };
+  },
+
+  // ---------------------------------------------------------------------------
+  // MANAJEMEN DOKUMEN SDS MENTAH (RAW SDS DARI VENDOR / SUPPLIER)
+  // ---------------------------------------------------------------------------
+  /**
+   * Mengambil semua daftar berkas SDS Mentah
+   */
+  async getAllRawSds() {
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { data, error } = await supabase
+          .from('raw_sds')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!error && data) {
+          localStorage.setItem(STORAGE_KEYS.RAW_SDS, JSON.stringify(data));
+          return { data, error: null, source: 'supabase' };
+        }
+      } catch (err) {
+        console.warn('Supabase getAllRawSds fallback to cache:', err);
+      }
+    }
+
+    return { data: getLocalRawSds(), error: null, source: 'cache' };
+  },
+
+  /**
+   * Mengambil satu data SDS Mentah berdasarkan ID
+   */
+  async getRawSdsById(id) {
+    if (!id) return { data: null, error: new Error('ID Raw SDS tidak valid') };
+
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { data, error } = await supabase
+          .from('raw_sds')
+          .select('*')
+          .eq('id', id)
+          .maybeSingle();
+
+        if (!error && data) {
+          saveLocalRawSds(data);
+          return { data, error: null, source: 'supabase' };
+        }
+      } catch (err) {
+        console.warn('Supabase getRawSdsById fallback to cache:', err);
+      }
+    }
+
+    const list = getLocalRawSds();
+    const found = list.find(r => r.id === id);
+    return { data: found || null, error: found ? null : new Error('Raw SDS tidak ditemukan'), source: 'cache' };
+  },
+
+  /**
+   * Menyimpan dokumen SDS Mentah baru
+   */
+  async createRawSds(rawPayload, pdfFile = null) {
+    let pdfUrl = rawPayload.pdf_url || '/sample-msds.pdf';
+
+    if (pdfFile) {
+      try {
+        pdfUrl = await this.uploadMsdsPdf(pdfFile);
+      } catch (e) {
+        console.warn('Gagal upload berkas Raw SDS ke Supabase, menggunakan file fallback lokal:', e);
+        pdfUrl = URL.createObjectURL(pdfFile);
+      }
+    }
+
+    const newRaw = {
+      id: crypto.randomUUID ? crypto.randomUUID() : `raw-${Date.now()}`,
+      title: rawPayload.title,
+      description: rawPayload.description || '',
+      pdf_url: pdfUrl,
+      created_at: new Date().toISOString()
+    };
+
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { data, error } = await supabase
+          .from('raw_sds')
+          .insert([newRaw])
+          .select()
+          .single();
+
+        if (!error && data) {
+          saveLocalRawSds(data);
+          if (data.pdf_url) {
+            import('./pdf-cache').then(m => m.cachePdf(data.pdf_url)).catch(console.warn);
+          }
+          return { data, error: null };
+        }
+      } catch (err) {
+        console.warn('Insert Supabase raw_sds gagal, disimpan ke cache lokal:', err);
+      }
+    }
+
+    saveLocalRawSds(newRaw);
+    if (newRaw.pdf_url) {
+      import('./pdf-cache').then(m => m.cachePdf(newRaw.pdf_url)).catch(console.warn);
+    }
+    return { data: newRaw, error: null };
+  },
+
+  /**
+   * Memperbarui dokumen SDS Mentah
+   */
+  async updateRawSds(id, rawPayload, newPdfFile = null) {
+    const updateFields = {
+      title: rawPayload.title,
+      description: rawPayload.description || ''
+    };
+
+    if (newPdfFile) {
+      try {
+        const uploadedUrl = await this.uploadMsdsPdf(newPdfFile);
+        if (uploadedUrl) {
+          updateFields.pdf_url = uploadedUrl;
+        }
+      } catch (e) {
+        console.warn('Gagal upload update berkas Raw SDS ke Supabase:', e);
+        updateFields.pdf_url = URL.createObjectURL(newPdfFile);
+      }
+    } else if (rawPayload.pdf_url) {
+      updateFields.pdf_url = rawPayload.pdf_url;
+    }
+
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { data, error } = await supabase
+          .from('raw_sds')
+          .update(updateFields)
+          .eq('id', id)
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        if (data) {
+          saveLocalRawSds(data);
+          return { data, error: null };
+        }
+      } catch (err) {
+        console.warn('Update Supabase raw_sds gagal, fallback update cache lokal:', err);
+      }
+    }
+
+    const list = getLocalRawSds();
+    const existing = list.find(r => r.id === id);
+    const updated = {
+      ...(existing || {}),
+      id,
+      ...updateFields
+    };
+    saveLocalRawSds(updated);
+    return { data: updated, error: null };
+  },
+
+  /**
+   * Menghapus dokumen SDS Mentah
+   */
+  async deleteRawSds(id) {
+    if (isSupabaseConfigured() && navigator.onLine) {
+      try {
+        const { error } = await supabase
+          .from('raw_sds')
+          .delete()
+          .eq('id', id);
+
+        if (error) throw error;
+      } catch (err) {
+        console.warn('Delete Supabase raw_sds error:', err);
+      }
+    }
+
+    deleteLocalRawSds(id);
     return { success: true, error: null };
   },
 

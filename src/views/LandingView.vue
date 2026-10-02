@@ -231,9 +231,9 @@ const handleInstallClick = async () => {
           class="w-8 h-8 rounded bg-[#1A1A1A] border border-[#262626] flex items-center justify-center text-[#E9543B]">
           <QrCode class="w-4 h-4" />
         </div>
-        <h3 class="text-sm font-bold text-white">1. Scan QR Stiker Fisik</h3>
+        <h3 class="text-sm font-bold text-white">1. Scan Lembar QR Fisik</h3>
         <p class="text-xs text-[#888888] leading-relaxed">
-          Pindai stiker label 50&times;30 mm yang ditempel pada stasiun kerja lini untuk membuka katalog bahan aktif
+          Pindai lembar kode QR yang ditempel pada stasiun kerja lini untuk membuka katalog bahan aktif
           seketika.
         </p>
       </div>

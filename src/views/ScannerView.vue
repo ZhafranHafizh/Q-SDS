@@ -189,7 +189,7 @@ onUnmounted(() => {
       <div class="p-4 border-b border-[#262626] flex items-center justify-between">
         <div>
           <h1 class="text-sm font-bold text-[#FFFFFF]">Pemindai QR Code Lini</h1>
-          <p class="text-xs text-[#E5E5E5] mt-0.5">Arahkan kamera ke stiker label fisik 50&times;30mm.</p>
+          <p class="text-xs text-[#E5E5E5] mt-0.5">Arahkan kamera ke lembar kode QR lini kerja.</p>
         </div>
 
         <!-- Torch Button -->

@@ -346,6 +346,12 @@ watch(() => route.query.q, (newQ) => {
                 <span class="text-[10px] sm:text-[11px] text-[#888888] truncate">
                   {{ chemical.category || 'Material' }}
                 </span>
+                <span 
+                  v-if="chemical.raw_sds"
+                  class="text-[9px] sm:text-[10px] font-mono text-[#E9543B] bg-[#E9543B]/10 border border-[#E9543B]/30 px-1.5 py-0.5 rounded"
+                >
+                  Raw Vendor
+                </span>
               </div>
               <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] group-hover:text-[#E9543B] transition-colors mt-1 leading-snug flex items-center justify-between">
                 <span>{{ chemical.name }}</span>
