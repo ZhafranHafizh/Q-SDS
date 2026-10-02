@@ -1,5 +1,6 @@
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, watch, computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { msdsService } from '../lib/supabase';
 import { loadNotifications } from '../lib/notification-store';
 import { GHS_DATA } from '../lib/ghs-data';
@@ -20,11 +21,64 @@ import {
   Building2,
   Database,
   Pencil,
-  Trash2
+  Trash2,
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  QrCode,
+  FlaskConical,
+  ShieldCheck
 } from 'lucide-vue-next';
 
-// Tab aktif: 'lines' | 'chemicals'
-const activeTab = ref('lines');
+const route = useRoute();
+const router = useRouter();
+
+// Tab aktif: 'lines' | 'chemicals' | null (null = menu pilihan awal)
+const activeTab = ref(
+  route.query.tab === 'lines' || route.query.tab === 'chemicals' 
+    ? String(route.query.tab) 
+    : null
+);
+
+const selectTab = (tab) => {
+  activeTab.value = tab;
+  if (tab) {
+    router.push({ query: { ...route.query, tab } });
+  } else {
+    const query = { ...route.query };
+    delete query.tab;
+    router.push({ query });
+  }
+};
+
+watch(
+  () => route.query.tab,
+  (newTab) => {
+    if (newTab === 'lines' || newTab === 'chemicals') {
+      activeTab.value = newTab;
+    } else {
+      activeTab.value = null;
+    }
+  }
+);
+
+// Daftar modul administrasi (format grid ringkas & scalable untuk 10+ modul)
+const adminModules = computed(() => [
+  {
+    id: 'lines',
+    title: 'Lini Produksi & QR',
+    description: 'Master lini, lokasi pabrik & cetak label 50×30 mm',
+    badge: `${productionLines.value.length} Lini`,
+    icon: Layers
+  },
+  {
+    id: 'chemicals',
+    title: 'Katalog Bahan Kimia',
+    description: 'MSDS resmi, piktogram GHS, P3K & standar APD',
+    badge: `${chemicals.value.length} Bahan`,
+    icon: Database
+  }
+]);
 
 // State data
 const chemicals = ref([]);
@@ -342,7 +396,7 @@ onMounted(() => {
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#262626]">
       <div>
         <h1 class="text-xl font-bold text-[#FFFFFF] tracking-tight">
-          Panel Administrator
+          Administrator
         </h1>
         <p class="text-xs text-[#E5E5E5] mt-1">
           Pengelolaan master data bahan kimia, lini produksi, dan pencetakan stiker label QR.
@@ -385,33 +439,98 @@ onMounted(() => {
       </button>
     </div>
 
-    <!-- Tab Navigation (Flat Border-Driven) -->
-    <div class="flex border-b border-[#262626] gap-4">
-      <button
-        @click="activeTab = 'lines'"
-        class="pb-2.5 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors"
-        :class="activeTab === 'lines' 
-          ? 'border-[#E9543B] text-[#FFFFFF]' 
-          : 'border-transparent text-[#888888] hover:text-[#E5E5E5]'"
-      >
-        <Layers class="w-3.5 h-3.5" />
-        <span>Lini Produksi &amp; Label QR ({{ productionLines.length }})</span>
-      </button>
+    <!-- PILIHAN MENU UTAMA ADMIN (Grid Ringkas & Scalable) -->
+    <div v-if="!activeTab" class="space-y-4">
+      <!-- Section Header Ringkas -->
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#262626]">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[#888888]">
+            Menu Administrasi
+          </h2>
+          <p class="text-[11px] text-[#666666] mt-0.5">
+            Pilih modul untuk mengelola data operasional sistem.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-mono text-[#888888] px-2 py-0.5 rounded bg-[#111111] border border-[#262626]">
+            {{ adminModules.length }} Modul Aktif
+          </span>
+        </div>
+      </div>
 
-      <button
-        @click="activeTab = 'chemicals'"
-        class="pb-2.5 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors"
-        :class="activeTab === 'chemicals' 
-          ? 'border-[#E9543B] text-[#FFFFFF]' 
-          : 'border-transparent text-[#888888] hover:text-[#E5E5E5]'"
-      >
-        <Database class="w-3.5 h-3.5" />
-        <span>Katalog Bahan Kimia ({{ chemicals.length }})</span>
-      </button>
+      <!-- Grid Modul Ringkas (Scalable untuk banyak menu kedepannya) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <button
+          v-for="mod in adminModules"
+          :key="mod.id"
+          type="button"
+          @click="selectTab(mod.id)"
+          class="group relative text-left bg-[#111111] border border-[#262626] hover:border-[#E9543B] rounded-lg p-3.5 flex flex-col justify-between transition-all duration-150 hover:bg-[#161616] cursor-pointer"
+        >
+          <!-- Baris Atas: Icon & Badge Counter -->
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-8 h-8 rounded-md bg-[#1A1A1A] border border-[#262626] group-hover:border-[#E9543B]/40 flex items-center justify-center text-[#E9543B] transition-colors">
+              <component :is="mod.icon" class="w-4 h-4" />
+            </div>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1A1A1A] border border-[#262626] text-[#A3A3A3]">
+              {{ mod.badge }}
+            </span>
+          </div>
+
+          <!-- Baris Bawah: Judul & Deskripsi Ringkas -->
+          <div>
+            <h3 class="text-xs font-bold text-white group-hover:text-[#E9543B] transition-colors flex items-center justify-between">
+              <span>{{ mod.title }}</span>
+              <ChevronRight class="w-3.5 h-3.5 text-[#666666] group-hover:text-[#E9543B] group-hover:translate-x-0.5 transition-all flex-shrink-0 ml-1" />
+            </h3>
+            <p class="text-[11px] text-[#888888] mt-1 leading-snug line-clamp-1">
+              {{ mod.description }}
+            </p>
+          </div>
+        </button>
+      </div>
     </div>
 
-    <!-- TAB 1: LINI PRODUKSI & CETAK LABEL -->
-    <div v-if="activeTab === 'lines'" class="space-y-6">
+    <!-- KONTEN MODUL TERPILIH (Lini Produksi atau Katalog Bahan Kimia) -->
+    <div v-else class="space-y-6">
+      <!-- Sub Navigation Bar (Kembali ke Pilihan Menu & Quick Switch) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#262626]">
+        <button
+          @click="selectTab(null)"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#1a1a1a] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium border border-[#262626] hover:border-[#404040] transition-colors self-start"
+        >
+          <ArrowLeft class="w-3.5 h-3.5 text-[#E9543B]" />
+          <span>Kembali ke Pilihan Menu</span>
+        </button>
+
+        <!-- Quick Switch Tab Pills -->
+        <div class="flex items-center gap-2">
+          <button
+            @click="selectTab('lines')"
+            class="px-3 py-1.5 text-xs font-medium rounded-md border flex items-center gap-1.5 transition-colors"
+            :class="activeTab === 'lines' 
+              ? 'bg-[#E9543B] border-[#E9543B] text-white font-semibold' 
+              : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-[#E5E5E5] hover:bg-[#1a1a1a]'"
+          >
+            <Layers class="w-3.5 h-3.5" />
+            <span>Lini Produksi ({{ productionLines.length }})</span>
+          </button>
+
+          <button
+            @click="selectTab('chemicals')"
+            class="px-3 py-1.5 text-xs font-medium rounded-md border flex items-center gap-1.5 transition-colors"
+            :class="activeTab === 'chemicals' 
+              ? 'bg-[#E9543B] border-[#E9543B] text-white font-semibold' 
+              : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-[#E5E5E5] hover:bg-[#1a1a1a]'"
+          >
+            <Database class="w-3.5 h-3.5" />
+            <span>Katalog Bahan ({{ chemicals.length }})</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: LINI PRODUKSI & CETAK LABEL -->
+      <div v-if="activeTab === 'lines'" class="space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Form Pembuatan Lini Produksi -->
         <div class="lg:col-span-1 bg-[#111111] border border-[#262626] rounded-md p-4 space-y-4">
@@ -866,6 +985,7 @@ onMounted(() => {
           </div>
         </div>
       </div>
+    </div>
     </div>
 
     <!-- Modal Cetak Label 50x30 mm -->

@@ -55,10 +55,10 @@ onUnmounted(() => {
             <span class="hidden xs:inline">Cari Bahan</span>
           </router-link>
 
-          <!-- Tautan Cepat Dashboard Karyawan -->
+          <!-- Tautan Cepat Dashboard Karyawan (Hanya tampil di Desktop/Tablet, di mobile sudah ada di navigasi bawah) -->
           <router-link
             to="/dashboard"
-            class="text-xs font-medium text-[#E5E5E5] hover:text-white px-2.5 py-1 rounded hover:bg-[#111111] transition-colors flex items-center gap-1.5 flex-shrink-0"
+            class="text-xs font-medium text-[#E5E5E5] hover:text-white px-2.5 py-1 rounded hover:bg-[#111111] transition-colors hidden md:flex items-center gap-1.5 flex-shrink-0"
             active-class="text-white bg-[#111111] border border-[#262626]"
           >
             <Layers class="w-3.5 h-3.5 text-[#888888]" />

@@ -73,16 +73,16 @@ const handleInstallClick = async () => {
         <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#1A1A1A] border border-[#262626]">
           <span class="w-2 h-2 rounded-full bg-[#E9543B]"></span>
           <span class="text-[11px] font-mono uppercase text-[#E5E5E5] tracking-wider">
-            MSDS Information System
+            SDS Information System
           </span>
         </div>
 
         <h1 class="text-2xl sm:text-4xl font-bold text-[#FFFFFF] tracking-tight leading-tight">
-          Akses Material Safety Data Sheet di Production Line
+          Akses Safety Data Sheet (SDS) Digital di PT ADIS DIMENSION FOOTWEAR
         </h1>
 
         <p class="text-sm sm:text-base text-[#E5E5E5] leading-relaxed">
-          Sistem yang dirancang untuk mempermudah anda dalam mengakses data MSDS di dalam pabrik.
+          Sistem Quick Response Code untuk mempermudah akses SDS bahan kimia yang digunakan di area pabrik
         </p>
 
         <!-- Search Bar Entry Point: Akses Cepat ke Pencarian Bahan Kimia -->
