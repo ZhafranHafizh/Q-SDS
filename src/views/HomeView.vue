@@ -469,10 +469,10 @@ onUnmounted(() => {
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs font-semibold text-[#FFFFFF] flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-[#E9543B]"></span>
-            <span>Statistik &amp; Emergency</span>
+            <span>Statistik &amp; Klinik ADIS</span>
           </span>
           <span class="text-[11px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-2 py-0.5 rounded">
-            {{ lines.length }} Line &bull; {{ chemicals.length }} Bahan &bull; 119 / 113
+            {{ lines.length }} Line &bull; {{ chemicals.length }} Bahan &bull; 500 (Hotline)
           </span>
         </div>
 
@@ -497,8 +497,8 @@ onUnmounted(() => {
           </div>
 
           <div class="bg-[#111111] border border-[#262626] rounded-md p-3.5">
-            <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Emergency</div>
-            <div class="text-xl font-bold text-[#FFFFFF] mt-1">119 (Ambulance) / 113 (Pemadam)</div>
+            <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Hotline Klinik ADIS</div>
+            <div class="text-xl font-bold text-[#FFFFFF] mt-1">500</div>
           </div>
         </div>
       </div>
