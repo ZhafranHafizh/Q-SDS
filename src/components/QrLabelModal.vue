@@ -103,7 +103,7 @@ const handlePrint = () => {
             <FileText class="w-4 h-4" />
           </div>
           <div>
-            <h3 class="font-bold text-sm text-[#FFFFFF]">Cetak Dokumen QR Lini</h3>
+            <h3 class="font-bold text-sm text-[#FFFFFF]">Cetak Dokumen QR Bagian</h3>
             <p class="text-xs text-[#888888]">{{ line.name }} (/line/{{ line.slug }})</p>
           </div>
         </div>
@@ -160,7 +160,7 @@ const handlePrint = () => {
             <div class="p-2.5 bg-neutral-100 rounded border border-neutral-300">
               <div class="text-[13px] font-black text-black leading-tight">{{ line.name }}</div>
               <div class="text-[8px] font-mono text-neutral-800 font-bold mt-0.5">SLUG: /line/{{ line.slug }}</div>
-              <div class="text-[8px] text-neutral-700 mt-0.5">Lokasi: {{ line.location || 'Area Produksi Pabrik' }}</div>
+              <div class="text-[8px] text-neutral-700 mt-0.5">Area: {{ line.location || 'Area Produksi Pabrik' }}</div>
             </div>
 
             <!-- Big QR Section di A4 (Mudah di-scan jarak jauh dengan Watermark Logo ADF di Tengah) -->
@@ -187,7 +187,7 @@ const handlePrint = () => {
           </div>
 
           <p class="text-xs text-[#888888] mt-3 text-center max-w-sm">
-            Format cetak standar kertas A4 (210 &times; 297 mm) untuk ditempel pada stasiun kerja lini produksi.
+            Format cetak standar kertas A4 (210 &times; 297 mm) untuk ditempel pada stasiun kerja bagian produksi.
           </p>
         </div>
 
@@ -240,7 +240,7 @@ const handlePrint = () => {
             IDENTIFIER / URL: /line/{{ line.slug }}
           </div>
           <div style="font-size: 13pt; color: #222; margin-top: 2mm;">
-            LOKASI FISIK: <strong>{{ line.location || 'Area Produksi Pabrik' }}</strong>
+            AREA FISIK: <strong>{{ line.location || 'Area Produksi Pabrik' }}</strong>
           </div>
         </div>
 

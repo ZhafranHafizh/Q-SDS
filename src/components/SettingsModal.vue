@@ -147,7 +147,7 @@ onMounted(() => {
                     </span>
                   </div>
                   <p class="text-[11px] text-[#888888]">
-                    Bahan kimia baru & pembaruan lini produksi
+                    Bahan kimia baru & pembaruan bagian produksi
                   </p>
                 </div>
               </div>
@@ -203,7 +203,7 @@ onMounted(() => {
 
               <div class="grid grid-cols-3 gap-2 text-center">
                 <div class="bg-[#111111] border border-[#262626] rounded p-2">
-                  <div class="text-[10px] text-[#888888] font-mono">Lines</div>
+                  <div class="text-[10px] text-[#888888] font-mono">Bagian</div>
                   <div class="text-sm font-bold text-white mt-0.5">{{ syncStats?.totalLines ?? '-' }}</div>
                 </div>
                 <div class="bg-[#111111] border border-[#262626] rounded p-2">
@@ -211,7 +211,7 @@ onMounted(() => {
                   <div class="text-sm font-bold text-white mt-0.5">{{ syncStats?.totalChemicals ?? '-' }}</div>
                 </div>
                 <div class="bg-[#111111] border border-[#262626] rounded p-2">
-                  <div class="text-[10px] text-[#888888] font-mono">MSDS</div>
+                  <div class="text-[10px] text-[#888888] font-mono">ADIS Q-SDS</div>
                   <div class="text-sm font-bold text-white mt-0.5">{{ syncStats?.downloadedPdfs ?? '-' }}</div>
                 </div>
               </div>

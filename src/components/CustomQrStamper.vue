@@ -741,7 +741,7 @@ onUnmounted(() => {
         <div>
           <h4 class="text-sm font-bold text-white">Unggah Lembar Dokumen</h4>
           <p class="text-[11px] text-[#888888] mt-1 leading-relaxed">
-            Unggah file PDF (lembar SOP, formulir kerja) atau Gambar (PNG/JPG) untuk menempelkan QR Code lini secara kustom di posisi yang Anda inginkan.
+            Unggah file PDF (lembar SOP, formulir kerja) atau Gambar (PNG/JPG) untuk menempelkan QR Code bagian secara kustom di posisi yang Anda inginkan.
           </p>
         </div>
         <label 
@@ -807,7 +807,7 @@ onUnmounted(() => {
     <!-- BILAH AKSI BAWAH: CETAK & UNDUH HASIL -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-[#262626]">
       <div class="text-[11px] text-[#888888] flex items-center gap-1.5">
-        <span>Lini:</span>
+        <span>Bagian:</span>
         <strong class="text-white">{{ line.name }}</strong>
         <span class="text-[#666666]">(/line/{{ line.slug }})</span>
       </div>
@@ -851,7 +851,7 @@ onUnmounted(() => {
         </div>
 
         <p class="text-[#888888] text-[11px] leading-relaxed">
-          Simpan dokumen ini beserta posisi stempel QR agar dapat langsung digunakan berulang kali untuk lini mana pun.
+          Simpan dokumen ini beserta posisi stempel QR agar dapat langsung digunakan berulang kali untuk bagian mana pun.
         </p>
 
         <div>
@@ -859,7 +859,7 @@ onUnmounted(() => {
           <input 
             v-model="newTemplateName"
             type="text" 
-            placeholder="misal: SOP Lini Produksi A4 2026"
+            placeholder="misal: SOP Bagian Produksi A4 2026"
             class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#E9543B]"
             @keyup.enter="handleSaveTemplate"
           />

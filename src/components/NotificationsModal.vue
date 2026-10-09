@@ -117,7 +117,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                     </span>
                   </div>
                   <p class="text-[11px] text-[#888888]">
-                    Bahan kimia baru & pembaruan lini kerja
+                    Bahan kimia baru & pembaruan bagian kerja
                   </p>
                 </div>
               </div>
@@ -174,7 +174,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                   :class="selectedFilter === 'line' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
                 >
                   <Layers class="w-3 h-3 text-sky-400" />
-                  <span>Lini</span>
+                  <span>Bagian</span>
                 </button>
               </div>
 
@@ -210,7 +210,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 <div class="space-y-1">
                   <h4 class="text-sm font-semibold text-white">Tidak ada notifikasi</h4>
                   <p class="text-xs text-[#888888] max-w-xs mx-auto leading-relaxed">
-                    Pemberitahuan bahan kimia baru atau pembaruan lini kerja pabrik akan otomatis muncul di sini.
+                    Pemberitahuan bahan kimia baru atau pembaruan bagian kerja pabrik akan otomatis muncul di sini.
                   </p>
                 </div>
               </div>
@@ -259,7 +259,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                               : 'bg-[#101b2b] text-sky-400 border-[#1a2d47]'
                           ]"
                         >
-                          {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Lini' }}
+                          {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian' }}
                         </span>
 
                         <span 

@@ -290,10 +290,10 @@ onUnmounted(() => {
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#262626]">
       <div>
         <h1 class="text-xl font-bold text-[#FFFFFF] tracking-tight">
-          Production Lines
+          Bagian Produksi
         </h1>
         <p class="text-xs text-[#E5E5E5] mt-1">
-          Daftar production line aktif saat ini.
+          Daftar bagian produksi aktif saat ini.
         </p>
       </div>
 
@@ -308,7 +308,7 @@ onUnmounted(() => {
               v-model="rawSearch"
               @input="onSearchInput($event.target.value)"
               type="text"
-              placeholder="Cari line atau lokasi..."
+              placeholder="Cari bagian atau area..."
               class="w-full bg-[#000000] border border-[#262626] rounded-md pl-10 pr-9 py-2.5 sm:pl-9 sm:pr-8 sm:py-1.5 text-sm sm:text-xs text-[#FFFFFF] placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
             />
             <button
@@ -330,7 +330,7 @@ onUnmounted(() => {
             :class="activeFilterCount > 0 || isFilterOpen
               ? 'bg-[#1A1A1A] border-[#E9543B] text-white shadow-sm' 
               : 'bg-[#111111] hover:bg-[#222222] border-[#262626] text-[#E5E5E5] hover:text-white'"
-            title="Filter Production Lines"
+            title="Filter Bagian Produksi"
           >
             <SlidersHorizontal class="w-4 h-4 sm:w-3.5 sm:h-3.5" :class="activeFilterCount > 0 ? 'text-[#E9543B]' : 'text-[#888888]'" />
             <span class="text-xs">Filter</span>
@@ -372,7 +372,7 @@ onUnmounted(() => {
       <div class="flex items-center justify-between pb-2 border-b border-[#262626]">
         <div class="flex items-center gap-2">
           <SlidersHorizontal class="w-4 h-4 text-[#E9543B]" />
-          <h3 class="text-xs font-bold text-white tracking-tight">Filter Production Lines</h3>
+          <h3 class="text-xs font-bold text-white tracking-tight">Filter Bagian Produksi</h3>
         </div>
 
         <button
@@ -396,9 +396,9 @@ onUnmounted(() => {
           @change="currentPage = 1"
         />
 
-        <!-- 2. FILTER AREA / LOKASI (MULTI-SELECT) -->
+        <!-- 2. FILTER AREA (MULTI-SELECT) -->
         <CustomDropdown
-          label="Area / Lokasi"
+          label="Area"
           v-model="selectedAreas"
           :options="areaOptions"
           :multiple="true"
@@ -523,12 +523,12 @@ onUnmounted(() => {
       <!-- Loading State -->
       <div v-if="loading" class="py-12 text-center text-[#888888]">
         <div class="inline-block w-6 h-6 border-2 border-[#E9543B] border-t-transparent rounded-full animate-spin mb-2"></div>
-        <p class="text-xs">Memuat data production line...</p>
+        <p class="text-xs">Memuat data bagian produksi...</p>
       </div>
 
       <!-- Empty State -->
       <div v-else-if="filteredLines.length === 0" class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center text-[#888888] text-xs space-y-2.5">
-        <p>Tidak ditemukan production line yang sesuai dengan kriteria filter atau kata kunci saat ini.</p>
+        <p>Tidak ditemukan bagian produksi yang sesuai dengan kriteria filter atau kata kunci saat ini.</p>
         <button
           v-if="activeFilterCount > 0 || rawSearch"
           @click="clearSearch(); resetFilters();"
@@ -570,8 +570,8 @@ onUnmounted(() => {
 
           <div class="pt-2.5 sm:pt-3 mt-3 sm:mt-4 border-t border-[#262626] flex items-center justify-between gap-1">
             <span class="text-[10px] sm:text-[11px] text-[#888888] font-mono">
-              <span class="sm:hidden">MSDS</span>
-              <span class="hidden sm:inline">Safety Data Sheet</span>
+              <span class="sm:hidden">ADIS Q-SDS</span>
+              <span class="hidden sm:inline">ADIS Q-SDS</span>
             </span>
             <span
               class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded bg-[#1A1A1A] group-hover:bg-[#222222] border border-[#262626] group-hover:border-[#404040] text-xs font-medium text-[#E5E5E5] group-hover:text-[#FFFFFF] transition-colors flex-shrink-0"

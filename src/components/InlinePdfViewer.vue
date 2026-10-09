@@ -50,7 +50,7 @@ const resolvedPdfUrl = computed(() => {
 const displayTitle = computed(() => {
   if (props.title) return props.title;
   if (props.chemical) {
-    return `MSDS: ${props.chemical.name} (${props.chemical.code})`;
+    return `ADIS Q-SDS: ${props.chemical.name} (${props.chemical.code})`;
   }
   return 'Lembar Data Keselamatan Bahan';
 });
@@ -561,7 +561,7 @@ watch(resolvedPdfUrl, () => {
         <!-- Loading State -->
         <div v-if="isLoading" class="my-auto flex flex-col items-center justify-center p-8 text-center">
           <Loader2 class="w-8 h-8 text-[#E9543B] animate-spin mb-3" />
-          <p class="text-sm font-semibold text-white">Membuka Dokumen MSDS...</p>
+          <p class="text-sm font-semibold text-white">Membuka Dokumen ADIS Q-SDS...</p>
           <p class="text-xs text-[#888888] mt-1">Mengurai lembar keselamatan bahan</p>
         </div>
 

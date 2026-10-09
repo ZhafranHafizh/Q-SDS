@@ -70,9 +70,9 @@ watch(
 const adminModules = computed(() => [
   {
     id: 'lines',
-    title: 'Lini Produksi & QR',
-    description: 'Master lini, lokasi pabrik & cetak lembar QR (A4)',
-    badge: `${productionLines.value.length} Lini`,
+    title: 'Bagian Produksi & QR',
+    description: 'Master bagian, area pabrik & cetak lembar QR (A4)',
+    badge: `${productionLines.value.length} Bagian`,
     icon: Layers
   },
   {
@@ -494,7 +494,7 @@ const confirmDeleteLine = async () => {
     const { error } = await msdsService.deleteProductionLine(lineToDelete.value.id);
     if (error) throw error;
 
-    statusMessage.value = `Lini produksi "${lineToDelete.value.name}" berhasil dihapus.`;
+    statusMessage.value = `Bagian produksi "${lineToDelete.value.name}" berhasil dihapus.`;
     if (editingLineId.value === lineToDelete.value.id) {
       cancelEditLine();
     }
@@ -503,7 +503,7 @@ const confirmDeleteLine = async () => {
     await loadData();
   } catch (err) {
     console.error('Error deleting line:', err);
-    errorMessage.value = err.message || 'Gagal menghapus lini produksi.';
+    errorMessage.value = err.message || 'Gagal menghapus bagian produksi.';
   } finally {
     isDeletingLine.value = false;
   }
@@ -511,7 +511,7 @@ const confirmDeleteLine = async () => {
 
 const submitProductionLine = async () => {
   if (!lineForm.name || !lineForm.slug) {
-    alert('Nama lini dan slug wajib diisi.');
+    alert('Nama bagian dan slug wajib diisi.');
     return;
   }
 
@@ -529,7 +529,7 @@ const submitProductionLine = async () => {
       }, lineForm.selectedChemicalIds);
 
       if (error) throw error;
-      statusMessage.value = `Lini produksi "${data.name}" berhasil diperbarui.`;
+      statusMessage.value = `Bagian produksi "${data.name}" berhasil diperbarui.`;
       cancelEditLine();
     } else {
       // Mode Tambah Baru
@@ -540,7 +540,7 @@ const submitProductionLine = async () => {
       }, lineForm.selectedChemicalIds);
 
       if (error) throw error;
-      statusMessage.value = `Lini produksi "${data.name}" berhasil dibuat dengan ${lineForm.selectedChemicalIds.length} bahan terkait.`;
+      statusMessage.value = `Bagian produksi "${data.name}" berhasil dibuat dengan ${lineForm.selectedChemicalIds.length} bahan terkait.`;
       cancelEditLine();
     }
 
@@ -548,7 +548,7 @@ const submitProductionLine = async () => {
     loadNotifications();
   } catch (err) {
     console.error('Error submitting line:', err);
-    errorMessage.value = err.message || 'Gagal memproses lini produksi.';
+    errorMessage.value = err.message || 'Gagal memproses bagian produksi.';
   } finally {
     isSubmittingLine.value = false;
   }
@@ -573,7 +573,7 @@ onMounted(() => {
           Administrator
         </h1>
         <p class="text-xs text-[#E5E5E5] mt-1">
-          Pengelolaan master data bahan kimia, lini produksi, dan pencetakan stiker label QR.
+          Pengelolaan master data bahan kimia, bagian produksi, dan pencetakan stiker label QR.
         </p>
       </div>
 
@@ -687,7 +687,7 @@ onMounted(() => {
               : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-[#E5E5E5] hover:bg-[#1a1a1a]'"
           >
             <Layers class="w-3.5 h-3.5" />
-            <span>Lini Produksi ({{ productionLines.length }})</span>
+            <span>Bagian Produksi ({{ productionLines.length }})</span>
           </button>
 
           <button
@@ -720,11 +720,11 @@ onMounted(() => {
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-[#FFFFFF] flex items-center gap-1.5">
             <Printer class="w-4 h-4 text-[#888888]" />
-            <span>Daftar Lini &amp; Cetak Lembar QR (Kertas A4)</span>
+            <span>Daftar Bagian &amp; Cetak Lembar QR (Kertas A4)</span>
           </h2>
           <div class="flex items-center gap-2">
             <span class="text-xs text-[#888888] font-mono">
-              {{ productionLines.length }} Lini
+              {{ productionLines.length }} Bagian
             </span>
             <button 
               type="button"
@@ -732,7 +732,7 @@ onMounted(() => {
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
             >
               <PlusCircle class="w-3.5 h-3.5" />
-              <span>Tambah Lini</span>
+              <span>Tambah Bagian</span>
             </button>
           </div>
         </div>
@@ -778,7 +778,7 @@ onMounted(() => {
                 <button 
                   @click="promptDeleteLine(line)"
                   class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1A1A1A] hover:bg-red-950/80 text-neutral-400 hover:text-red-400 text-xs font-medium border border-[#262626] hover:border-red-900 transition-colors"
-                  title="Hapus Lini"
+                  title="Hapus Bagian"
                 >
                   <Trash2 class="w-3 h-3" />
                 </button>
@@ -797,8 +797,8 @@ onMounted(() => {
 
         <div v-else class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center space-y-2">
           <Layers class="w-8 h-8 mx-auto text-[#666666]" />
-          <p class="text-xs font-semibold text-white">Belum ada lini produksi yang terdaftar.</p>
-          <p class="text-[11px] text-[#888888]">Klik tombol "Tambah Lini" di atas untuk membuat lini pertama.</p>
+          <p class="text-xs font-semibold text-white">Belum ada bagian produksi yang terdaftar.</p>
+          <p class="text-[11px] text-[#888888]">Klik tombol "Tambah Bagian" di atas untuk membuat bagian pertama.</p>
         </div>
       </div>
 
@@ -1067,11 +1067,11 @@ onMounted(() => {
       </div>
     </div>
 
-    <!-- MODAL FORM LINI PRODUKSI (Hanya Ditutup via Tombol X atau Tutup) -->
+    <!-- MODAL FORM BAGIAN PRODUKSI (Hanya Ditutup via Tombol X atau Tutup) -->
     <FormModal 
       :is-open="isLineFormModalOpen"
-      :title="editingLineId ? 'Edit Lini Produksi' : 'Tambah Lini Produksi'"
-      subtitle="Kelola lini kerja produksi dan petakan bahan kimia yang aktif digunakan"
+      :title="editingLineId ? 'Edit Bagian Produksi' : 'Tambah Bagian Produksi'"
+      subtitle="Kelola bagian kerja produksi dan petakan bahan kimia yang aktif digunakan"
       :icon="Layers"
       max-width="max-w-lg"
       @close="cancelEditLine"
@@ -1079,7 +1079,7 @@ onMounted(() => {
       <form @submit.prevent="submitProductionLine" class="space-y-4 text-xs">
         <div>
           <label class="block font-medium text-[#E5E5E5] mb-1">
-            Nama Lini <span class="text-[#E9543B]">*</span>
+            Nama Bagian <span class="text-[#E9543B]">*</span>
           </label>
           <input 
             v-model="lineForm.name" 
@@ -1108,7 +1108,7 @@ onMounted(() => {
 
         <div>
           <label class="block font-medium text-[#E5E5E5] mb-1">
-            Lokasi / Area Pabrik
+            Area Pabrik
           </label>
           <input 
             v-model="lineForm.location" 
@@ -1158,7 +1158,7 @@ onMounted(() => {
             class="flex-1 py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50"
           >
             <span v-if="isSubmittingLine">Menyimpan...</span>
-            <span v-else>{{ editingLineId ? 'Simpan Perubahan Lini' : 'Simpan Lini Produksi' }}</span>
+            <span v-else>{{ editingLineId ? 'Simpan Perubahan Bagian' : 'Simpan Bagian Produksi' }}</span>
           </button>
           <button
             type="button"
@@ -1471,10 +1471,10 @@ onMounted(() => {
     <!-- Modal Konfirmasi Hapus Lini (Sleek Dark Mode) -->
     <ConfirmModal 
       :is-open="isDeleteConfirmOpen"
-      title="Hapus Lini Produksi"
-      message="Apakah Anda yakin ingin menghapus lini produksi ini? Relasi pemetaan bahan kimia pada lini ini akan dilepas."
+      title="Hapus Bagian Produksi"
+      message="Apakah Anda yakin ingin menghapus bagian produksi ini? Relasi pemetaan bahan kimia pada bagian ini akan dilepas."
       :item-name="lineToDelete ? `${lineToDelete.name} (${lineToDelete.slug})` : ''"
-      confirm-text="Hapus Lini"
+      confirm-text="Hapus Bagian"
       cancel-text="Batal"
       variant="danger"
       :is-loading="isDeletingLine"
@@ -1486,7 +1486,7 @@ onMounted(() => {
     <ConfirmModal 
       :is-open="isDeleteChemConfirmOpen"
       title="Hapus Bahan Kimia"
-      message="Apakah Anda yakin ingin menghapus bahan kimia ini dari katalog? Bahan ini akan otomatis dilepas dari seluruh lini produksi yang menggunakannya."
+      message="Apakah Anda yakin ingin menghapus bahan kimia ini dari katalog? Bahan ini akan otomatis dilepas dari seluruh bagian produksi yang menggunakannya."
       :item-name="chemToDelete ? `${chemToDelete.name} (${chemToDelete.code})` : ''"
       confirm-text="Hapus Bahan"
       cancel-text="Batal"

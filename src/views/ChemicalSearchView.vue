@@ -263,10 +263,10 @@ watch(() => route.query.q, (newQ) => {
 
       <div class="max-w-md space-y-1.5">
         <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">
-          Cari Lembar Keselamatan (MSDS)
+          Cari Lembar Keselamatan (ADIS Q-SDS)
         </h2>
         <p class="text-xs sm:text-sm text-[#888888] leading-relaxed">
-          Ketik nama bahan kimia dagang, kode produk, kategori, atau jenis APD untuk menampilkan ringkasan keselamatan dan dokumen MSDS.
+          Ketik nama bahan kimia dagang, kode produk, kategori, atau jenis APD untuk menampilkan ringkasan keselamatan dan dokumen ADIS Q-SDS.
         </p>
       </div>
 
@@ -395,11 +395,11 @@ watch(() => route.query.q, (newQ) => {
               </div>
             </div>
 
-            <!-- Lini Produksi yang Menggunakan Bahan Ini (Inline Bar) -->
+            <!-- Bagian Produksi yang Menggunakan Bahan Ini (Inline Bar) -->
             <div class="pt-2 border-t border-[#1C1C1C] flex items-center gap-1.5 flex-wrap">
               <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#888888] flex items-center gap-1 flex-shrink-0">
                 <Layers class="w-3 h-3 text-[#888888]" />
-                <span>Lini:</span>
+                <span>Bagian:</span>
               </div>
               <div class="flex flex-wrap gap-1 items-center">
                 <template v-if="getLinesForChemical(chemical.id).length > 0">
@@ -415,7 +415,7 @@ watch(() => route.query.q, (newQ) => {
                   </router-link>
                 </template>
                 <span v-else class="text-[10px] text-[#777777] italic">
-                  Belum dipetakan ke lini kerja
+                  Belum dipetakan ke bagian kerja
                 </span>
               </div>
             </div>
@@ -458,7 +458,7 @@ watch(() => route.query.q, (newQ) => {
       :is-open="isPdfViewerOpen"
       :chemical="selectedChemicalForPdf"
       :pdf-url="selectedChemicalForPdf.pdf_url || ''"
-      :title="`MSDS: ${selectedChemicalForPdf.name} (${selectedChemicalForPdf.code})`"
+      :title="`ADIS Q-SDS: ${selectedChemicalForPdf.name} (${selectedChemicalForPdf.code})`"
       @close="isPdfViewerOpen = false"
     />
   </div>

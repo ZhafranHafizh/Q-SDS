@@ -279,7 +279,7 @@ onUnmounted(() => {
                 v-else-if="option.count !== undefined" 
                 class="text-[10px] font-mono text-[#888888] bg-[#000000] border border-[#262626] px-1.5 py-0.5 rounded"
               >
-                {{ option.count }} Lini
+                {{ option.count }} Bagian
               </span>
 
               <!-- Single select checkmark -->

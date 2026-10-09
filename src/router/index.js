@@ -15,7 +15,7 @@ const routes = [
     path: '/',
     name: 'landing',
     component: LandingView,
-    meta: { title: 'Sistem Informasi MSDS' }
+    meta: { title: 'Sistem Informasi ADIS Q-SDS' }
   },
   {
     path: '/search',
@@ -40,13 +40,13 @@ const routes = [
     alias: ['/lines', '/app'],
     name: 'dashboard',
     component: HomeView,
-    meta: { title: 'Dashboard Lini Produksi' }
+    meta: { title: 'Dashboard Bagian Produksi' }
   },
   {
     path: '/line/:slug',
     name: 'line-detail',
     component: LineDetailView,
-    meta: { title: 'Detail Lini Produksi' }
+    meta: { title: 'Detail Bagian Produksi' }
   },
   {
     path: '/scanner',

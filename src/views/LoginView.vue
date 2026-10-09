@@ -60,7 +60,7 @@ const handleLogin = async () => {
             Login Administrator
           </h1>
           <p class="text-xs text-[#888888]">
-            Masuk untuk mengelola data bahan kimia, lini produksi, dan cetak label QR.
+            Masuk untuk mengelola data bahan kimia, bagian produksi, dan cetak label QR.
           </p>
         </div>
 

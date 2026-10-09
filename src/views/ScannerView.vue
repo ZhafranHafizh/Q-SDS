@@ -188,8 +188,8 @@ onUnmounted(() => {
       <!-- Card Title Bar -->
       <div class="p-4 border-b border-[#262626] flex items-center justify-between">
         <div>
-          <h1 class="text-sm font-bold text-[#FFFFFF]">Pemindai QR Code Lini</h1>
-          <p class="text-xs text-[#E5E5E5] mt-0.5">Arahkan kamera ke lembar kode QR lini kerja.</p>
+          <h1 class="text-sm font-bold text-[#FFFFFF]">Pemindai QR Code Bagian</h1>
+          <p class="text-xs text-[#E5E5E5] mt-0.5">Arahkan kamera ke lembar kode QR bagian kerja.</p>
         </div>
 
         <!-- Torch Button -->
@@ -269,7 +269,7 @@ onUnmounted(() => {
         <div class="pt-3 border-t border-[#262626]">
           <div class="text-[11px] font-mono text-[#888888] uppercase mb-2 flex items-center gap-1.5">
             <Layers class="w-3.5 h-3.5" />
-            <span>Pilihan Lini Cepat (Pengujian Langsung):</span>
+            <span>Pilihan Bagian Cepat (Pengujian Langsung):</span>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button

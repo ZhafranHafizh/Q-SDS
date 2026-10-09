@@ -166,13 +166,13 @@ const handleInstallClick = async () => {
           </div>
           <p class="text-xs text-[#888888] mt-0.5">
             <template v-if="isSyncing">
-              {{ syncMessage || 'Mengunduh seluruh data dan berkas PDF MSDS...' }}
+              {{ syncMessage || 'Mengunduh seluruh data dan berkas PDF ADIS Q-SDS...' }}
             </template>
             <template v-else-if="lastSyncTime">
               Terakhir diperbarui: {{ lastSyncTime.toLocaleDateString('id-ID', { hour: '2-digit', minute: '2-digit' }) }}
               <span v-if="syncStats" class="text-neutral-300 font-mono">
-                &bull; ({{ syncStats.totalLines }} Lini, {{ syncStats.totalChemicals }} Bahan, {{ syncStats.downloadedPdfs }} Berkas PDF)
-              </span>. Dokumen MSDS siap dibuka tanpa sinyal.
+                &bull; ({{ syncStats.totalLines }} Bagian, {{ syncStats.totalChemicals }} Bahan, {{ syncStats.downloadedPdfs }} Berkas PDF)
+              </span>. Dokumen ADIS Q-SDS siap dibuka tanpa sinyal.
             </template>
             <template v-else>
               Aplikasi secara otomatis menyinkronkan data di latar belakang saat online. Klik tombol untuk sinkronkan
@@ -202,11 +202,11 @@ const handleInstallClick = async () => {
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <h2 class="text-base font-bold text-[#FFFFFF]">
-              Aplikasi MSDSIS
+              Aplikasi ADIS Q-SDS
             </h2>
           </div>
           <p class="text-xs text-[#E5E5E5] leading-relaxed max-w-2xl">
-            Pasang aplikasi untuk akses dokumen MSDS secara offline dimanapun.
+            Pasang aplikasi untuk akses dokumen ADIS Q-SDS secara offline dimanapun.
           </p>
         </div>
       </div>
@@ -233,7 +233,7 @@ const handleInstallClick = async () => {
         </div>
         <h3 class="text-sm font-bold text-white">1. Scan Lembar QR Fisik</h3>
         <p class="text-xs text-[#888888] leading-relaxed">
-          Pindai lembar kode QR yang ditempel pada stasiun kerja lini untuk membuka katalog bahan aktif
+          Pindai lembar kode QR yang ditempel pada stasiun kerja bagian untuk membuka katalog bahan aktif
           seketika.
         </p>
       </div>
@@ -351,7 +351,7 @@ const handleInstallClick = async () => {
             <div class="flex items-start gap-2.5">
               <span
                 class="w-5 h-5 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center font-mono text-[11px] text-[#E9543B] flex-shrink-0">4</span>
-              <p>Ikon aplikasi <strong>MSDSIS</strong> akan otomatis muncul di layar utama ponsel dan siap dibuka kapan
+              <p>Ikon aplikasi <strong>ADIS Q-SDS</strong> akan otomatis muncul di layar utama ponsel dan siap dibuka kapan
                 saja.</p>
             </div>
           </div>
@@ -400,14 +400,14 @@ const handleInstallClick = async () => {
             <div class="flex items-start gap-2.5">
               <span
                 class="w-5 h-5 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center font-mono text-[11px] text-[#E9543B] flex-shrink-0">2</span>
-              <p>Klik ikon <strong>"Instal MSDSIS"</strong> (berbentuk komputer kecil dengan panah ke bawah atau simbol
+              <p>Klik ikon <strong>"Instal ADIS Q-SDS"</strong> (berbentuk komputer kecil dengan panah ke bawah atau simbol
                 ⊕).
               </p>
             </div>
             <div class="flex items-start gap-2.5">
               <span
                 class="w-5 h-5 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center font-mono text-[11px] text-[#E9543B] flex-shrink-0">3</span>
-              <p>Klik tombol <strong>"Instal"</strong> pada pop-up konfirmasi. Aplikasi MSDSIS akan terbuka di jendela
+              <p>Klik tombol <strong>"Instal"</strong> pada pop-up konfirmasi. Aplikasi Q-SDS akan terbuka di jendela
                 mandiri tanpa tab peramban.</p>
             </div>
           </div>
@@ -415,7 +415,7 @@ const handleInstallClick = async () => {
 
         <!-- Footer Modal -->
         <div class="bg-[#111111] px-4 py-3 border-t border-[#262626] flex items-center justify-between">
-          <span class="text-[11px] text-[#888888]">MSDSIS Progressive Web App</span>
+          <span class="text-[11px] text-[#888888]">ADIS Q-SDS Progressive Web App</span>
           <button @click="isInstallGuideOpen = false"
             class="px-3.5 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-xs font-medium border border-[#262626]">
             Mengerti &amp; Tutup

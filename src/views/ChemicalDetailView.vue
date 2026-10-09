@@ -116,7 +116,7 @@ watch(() => route.params.id, () => {
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
       >
         <FileText class="w-3.5 h-3.5" />
-        <span>Buka Dokumen MSDS</span>
+        <span>Buka Dokumen ADIS Q-SDS</span>
       </button>
     </div>
 
@@ -162,7 +162,7 @@ watch(() => route.params.id, () => {
             class="text-[11px] font-mono text-emerald-400 bg-emerald-950/30 border border-emerald-900/40 px-2 py-0.5 rounded inline-flex items-center gap-1"
           >
             <CheckCircle2 class="w-3 h-3" />
-            <span>MSDS Terlampir</span>
+            <span>ADIS Q-SDS Terlampir</span>
           </span>
           <span 
             v-if="chemical.raw_sds"
@@ -178,7 +178,7 @@ watch(() => route.params.id, () => {
         </h1>
 
         <p class="text-xs text-[#888888] leading-relaxed">
-          Dokumen lembar data keselamatan bahan resmi (Material Safety Data Sheet) untuk standar keselamatan kerja operasional pabrik sepatu.
+          Dokumen lembar data keselamatan bahan resmi (ADIS Q-SDS) untuk standar keselamatan kerja operasional pabrik sepatu.
         </p>
       </div>
 
@@ -315,11 +315,11 @@ watch(() => route.params.id, () => {
           <div class="flex items-center gap-2">
             <Layers class="w-4 h-4 text-[#888888]" />
             <h3 class="text-xs font-mono uppercase text-[#888888] font-semibold">
-              Lini Produksi yang Menggunakan Bahan Ini
+              Bagian Produksi yang Menggunakan Bahan Ini
             </h3>
           </div>
           <span class="text-[10px] font-mono text-[#666666]">
-            {{ chemical.production_lines?.length || 0 }} Lini Kerja
+            {{ chemical.production_lines?.length || 0 }} Bagian Kerja
           </span>
         </div>
 
@@ -345,7 +345,7 @@ watch(() => route.params.id, () => {
         </div>
 
         <div v-else class="text-xs text-[#888888] italic py-4 text-center bg-[#0d0d0d] rounded border border-[#222222]">
-          Bahan kimia ini belum dipetakan ke lini produksi aktif di lantai pabrik.
+          Bahan kimia ini belum dipetakan ke bagian produksi aktif di lantai pabrik.
         </div>
       </div>
 
@@ -357,7 +357,7 @@ watch(() => route.params.id, () => {
           </div>
           <div class="space-y-0.5">
             <h4 class="text-sm font-bold text-white">
-              Dokumen PDF Material Safety Data Sheet (MSDS)
+              Dokumen PDF ADIS Q-SDS (Safety Data Sheet)
             </h4>
             <p class="text-xs text-[#888888]">
               Format digital standar perusahaan untuk panduan penanganan bahan kimia dan audit K3.

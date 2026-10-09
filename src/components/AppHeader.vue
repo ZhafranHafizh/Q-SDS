@@ -38,10 +38,10 @@ onUnmounted(() => {
         <div class="flex items-center gap-3 sm:gap-4">
           <router-link to="/" class="flex items-center flex-shrink-0">
             <span class="text-base font-bold text-[#FFFFFF] tracking-tight">
-              MSDSIS
+              Q-SDS
             </span>
             <span class="text-xs text-[#E5E5E5] font-normal hidden md:inline ml-2.5 pl-2.5 border-l border-[#262626]">
-              MSDS Information System
+              ADIS Q-SDS Information System
             </span>
           </router-link>
 

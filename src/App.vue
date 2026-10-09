@@ -88,7 +88,7 @@ onMounted(() => {
         <div class="flex items-center gap-2">
           <span class="font-bold text-white">MSDSIS</span>
           <span>&bull;</span>
-          <span class="text-[#E5E5E5]">MSDS Information System</span>
+          <span class="text-[#E5E5E5]">ADIS Q-SDS Information System</span>
         </div>
 
         <div class="flex items-center gap-4 text-[11px] text-[#888888]">

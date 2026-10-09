@@ -64,7 +64,7 @@ const syncAllLinePdfs = async () => {
     const res = await cacheLinePdfs(line.value.chemicals, (p) => {
       syncProgressText.value = `Menyimpan ${p.current}/${p.total}...`;
     });
-    successMessage.value = `Berhasil menyimpan ${res.cached} dari ${res.total} dokumen PDF lini ini ke memori Offline perangkat! Dokumen kini siap dibuka tanpa sinyal di deadzone pabrik.`;
+    successMessage.value = `Berhasil menyimpan ${res.cached} dari ${res.total} dokumen PDF bagian ini ke memori Offline perangkat! Dokumen kini siap dibuka tanpa sinyal di deadzone pabrik.`;
   } catch (err) {
     console.warn('Sync failed:', err);
     errorMessage.value = 'Gagal menyimpan dokumen untuk akses Offline.';
@@ -134,7 +134,7 @@ const fetchLineData = async () => {
 
     if (error || !data) {
       if (!line.value) {
-        throw error || new Error('Lini produksi tidak ditemukan');
+        throw error || new Error('Bagian produksi tidak ditemukan');
       }
     } else {
       line.value = data;
@@ -142,7 +142,7 @@ const fetchLineData = async () => {
   } catch (err) {
     console.error('Error fetching line details:', err);
     if (!line.value) {
-      errorMessage.value = err.message || 'Gagal memuat data lini produksi.';
+      errorMessage.value = err.message || 'Gagal memuat data bagian produksi.';
     }
   } finally {
     loading.value = false;
@@ -176,7 +176,7 @@ const openEditLineModal = () => {
 
 const submitEditLine = async () => {
   if (!editLineForm.name || !editLineForm.slug) {
-    alert('Nama lini dan slug wajib diisi.');
+    alert('Nama bagian dan slug wajib diisi.');
     return;
   }
 
@@ -192,7 +192,7 @@ const submitEditLine = async () => {
     if (error) throw error;
 
     isEditLineModalOpen.value = false;
-    successMessage.value = `Lini produksi berhasil diperbarui.`;
+    successMessage.value = `Bagian produksi berhasil diperbarui.`;
     
     // Jika slug berubah, redirect ke URL baru
     if (editLineForm.slug !== oldSlug) {
@@ -202,7 +202,7 @@ const submitEditLine = async () => {
     }
   } catch (err) {
     console.error('Error updating line:', err);
-    alert(err.message || 'Gagal mengubah lini produksi.');
+    alert(err.message || 'Gagal mengubah bagian produksi.');
   } finally {
     isSubmittingEditLine.value = false;
   }
@@ -229,7 +229,7 @@ const confirmDeleteLine = async () => {
     router.replace('/');
   } catch (err) {
     console.error('Error deleting line:', err);
-    errorMessage.value = err.message || 'Gagal menghapus lini produksi.';
+    errorMessage.value = err.message || 'Gagal menghapus bagian produksi.';
   } finally {
     isDeletingLine.value = false;
   }
@@ -268,11 +268,11 @@ const submitLinkFromCatalog = async () => {
       await msdsService.addChemicalToLine(line.value.id, cid);
     }
     isAddChemModalOpen.value = false;
-    successMessage.value = `${selectedCatalogChemIds.value.length} bahan kimia berhasil ditambahkan ke lini ini.`;
+    successMessage.value = `${selectedCatalogChemIds.value.length} bahan kimia berhasil ditambahkan ke bagian ini.`;
     await fetchLineData();
   } catch (err) {
     console.error('Error linking chemicals:', err);
-    alert('Gagal menambahkan bahan ke lini.');
+    alert('Gagal menambahkan bahan ke bagian.');
   } finally {
     isLinkingChemical.value = false;
   }
@@ -308,7 +308,7 @@ const submitCreateAndLinkChemical = async () => {
     newChemicalForm.pdfFile = null;
 
     isAddChemModalOpen.value = false;
-    successMessage.value = `Bahan "${createdChem.name}" berhasil dibuat dan dipetakan ke lini ini.`;
+    successMessage.value = `Bahan "${createdChem.name}" berhasil dibuat dan dipetakan ke bagian ini.`;
     await fetchLineData();
   } catch (err) {
     console.error('Error creating and linking chemical:', err);
@@ -334,13 +334,13 @@ const confirmRemoveChemical = async () => {
   isUnlinkingChem.value = true;
   try {
     await msdsService.removeChemicalFromLine(line.value.id, chemToUnlink.value.id);
-    successMessage.value = `Bahan "${chemToUnlink.value.name}" dilepas dari lini ini.`;
+    successMessage.value = `Bahan "${chemToUnlink.value.name}" dilepas dari bagian ini.`;
     isUnlinkModalOpen.value = false;
     chemToUnlink.value = null;
     await fetchLineData();
   } catch (err) {
     console.error('Error removing chemical from line:', err);
-    errorMessage.value = 'Gagal melepas bahan dari lini.';
+    errorMessage.value = 'Gagal melepas bahan dari bagian.';
   } finally {
     isUnlinkingChem.value = false;
   }
@@ -365,7 +365,7 @@ watch(() => route.params.slug, () => {
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] px-3 py-1.5 rounded-md border border-[#262626] transition-colors"
         >
           <ArrowLeft class="w-3.5 h-3.5" />
-          <span>Daftar Lini</span>
+          <span>Daftar Bagian</span>
         </router-link>
 
         <router-link
@@ -373,7 +373,7 @@ watch(() => route.params.slug, () => {
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] px-3 py-1.5 rounded-md border border-[#262626] transition-colors"
         >
           <QrCode class="w-3.5 h-3.5" />
-          <span>Scan Lini Lain</span>
+          <span>Scan Bagian Lain</span>
         </router-link>
       </div>
 
@@ -383,10 +383,10 @@ watch(() => route.params.slug, () => {
           v-if="line && isAdmin"
           @click="openEditLineModal"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] border border-[#262626] px-3 py-1.5 rounded-md transition-colors"
-          title="Ubah identitas lini ini"
+          title="Ubah identitas bagian ini"
         >
           <Pencil class="w-3.5 h-3.5 text-[#888888]" />
-          <span>Edit Lini</span>
+          <span>Edit Bagian</span>
         </button>
 
         <!-- Tombol Hapus Lini (Khusus Admin) -->
@@ -394,7 +394,7 @@ watch(() => route.params.slug, () => {
           v-if="line && isAdmin"
           @click="promptDeleteLine"
           class="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-red-400 bg-[#111111] hover:bg-red-950/60 border border-[#262626] hover:border-red-900 px-3 py-1.5 rounded-md transition-colors"
-          title="Hapus lini produksi ini"
+          title="Hapus bagian produksi ini"
         >
           <Trash2 class="w-3.5 h-3.5" />
           <span>Hapus</span>
@@ -439,7 +439,7 @@ watch(() => route.params.slug, () => {
     <!-- Loading State -->
     <div v-if="loading" class="py-20 text-center text-[#888888]">
       <div class="inline-block w-6 h-6 border-2 border-[#E9543B] border-t-transparent rounded-full animate-spin mb-2"></div>
-      <p class="text-xs font-mono">Memuat data lembar keselamatan lini...</p>
+      <p class="text-xs font-mono">Memuat data lembar keselamatan bagian...</p>
     </div>
 
     <!-- Error State -->
@@ -464,7 +464,7 @@ watch(() => route.params.slug, () => {
           <div>
             <div class="flex items-center gap-2 mb-1.5">
               <span class="text-[10px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded">
-                Lini Produksi
+                Bagian Produksi
               </span>
               <span class="text-[10px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded">
                 slug: {{ line.slug }}
@@ -506,7 +506,7 @@ watch(() => route.params.slug, () => {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-sm font-semibold text-[#FFFFFF] tracking-tight">
-            Katalog Bahan Kimia di Lini Ini
+            Katalog Bahan Kimia di Bagian Ini
           </h2>
           <span class="text-xs text-[#888888]">
             Klik P3K Darurat untuk panduan instan atau kelola bahan di stasiun kerja ini.
@@ -517,10 +517,11 @@ watch(() => route.params.slug, () => {
           <!-- Tombol Sinkronisasi Offline untuk Seluruh Pekerja (Dibuat jelas dan kontras) -->
           <button 
             v-if="line.chemicals && line.chemicals.length > 0"
+            @sync="syncAllLinePdfs"
             @click="syncAllLinePdfs"
             :disabled="isSyncingPdfs"
             class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border-2 border-[#E9543B] text-white text-xs font-bold transition-all shadow-md disabled:opacity-50"
-            title="Unduh seluruh dokumen MSDS pada lini ini ke memori HP agar dapat dibuka saat deadzone tanpa sinyal"
+            title="Unduh seluruh dokumen ADIS Q-SDS pada bagian ini ke memori HP agar dapat dibuka saat deadzone tanpa sinyal"
           >
             <HardDriveDownload class="w-4 h-4 text-[#E9543B]" :class="{ 'animate-bounce': isSyncingPdfs }" />
             <span>{{ isSyncingPdfs ? syncProgressText : 'Simpan Semua Dokumen Offline' }}</span>
@@ -533,7 +534,7 @@ watch(() => route.params.slug, () => {
             class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
           >
             <Plus class="w-3.5 h-3.5" />
-            <span>Tambah Bahan ke Lini</span>
+            <span>Tambah Bahan ke Bagian</span>
           </button>
         </div>
       </div>
@@ -544,7 +545,7 @@ watch(() => route.params.slug, () => {
         class="bg-[#111111] border border-[#262626] rounded-md p-6 text-center text-[#888888] text-xs space-y-3"
       >
         <Info class="w-6 h-6 mx-auto text-[#888888]" />
-        <p class="font-medium text-[#FFFFFF]">Belum ada bahan kimia yang dipetakan pada lini ini.</p>
+        <p class="font-medium text-[#FFFFFF]">Belum ada bahan kimia yang dipetakan pada bagian ini.</p>
         <button 
           v-if="isAdmin"
           @click="openAddChemicalModal"
@@ -592,7 +593,7 @@ watch(() => route.params.slug, () => {
                 v-if="isAdmin"
                 @click.stop="promptRemoveChemical(chemical)"
                 class="p-1 rounded bg-[#1A1A1A] hover:bg-red-950 text-neutral-400 hover:text-red-400 border border-[#262626] hover:border-red-900 transition-colors opacity-80 group-hover:opacity-100 flex-shrink-0"
-                title="Lepaskan bahan dari lini ini"
+                title="Lepaskan bahan dari bagian ini"
               >
                 <Trash2 class="w-3.5 h-3.5" />
               </button>
@@ -665,7 +666,7 @@ watch(() => route.params.slug, () => {
         <!-- Header Modal -->
         <div class="bg-[#111111] px-4 py-3 border-b border-[#262626] flex items-center justify-between">
           <div>
-            <h3 class="font-bold text-sm text-[#FFFFFF]">Tambah Bahan ke Lini: {{ line.name }}</h3>
+            <h3 class="font-bold text-sm text-[#FFFFFF]">Tambah Bahan ke Bagian: {{ line.name }}</h3>
             <p class="text-xs text-[#888888]">Pilih dari katalog yang ada atau daftarkan bahan kimia baru.</p>
           </div>
           <button 
@@ -698,7 +699,7 @@ watch(() => route.params.slug, () => {
 
         <!-- Body Tab 1: Pilih dari Katalog -->
         <div v-if="addChemTab === 'catalog'" class="p-4 space-y-4">
-          <p class="text-xs text-[#888888]">Centang bahan yang aktif digunakan di lini kerja ini:</p>
+          <p class="text-xs text-[#888888]">Centang bahan yang aktif digunakan di bagian kerja ini:</p>
           <div class="max-h-64 overflow-y-auto space-y-2 p-2 bg-[#000000] rounded-md border border-[#262626]">
             <label 
               v-for="chem in allCatalogChemicals" 
@@ -745,7 +746,7 @@ watch(() => route.params.slug, () => {
               class="px-4 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors disabled:opacity-50"
             >
               <span v-if="isLinkingChemical">Menghubungkan...</span>
-              <span v-else>Tambahkan ke Lini Ini ({{ selectedCatalogChemIds.length }})</span>
+              <span v-else>Tambahkan ke Bagian Ini ({{ selectedCatalogChemIds.length }})</span>
             </button>
           </div>
         </div>
@@ -794,7 +795,7 @@ watch(() => route.params.slug, () => {
           <!-- Upload PDF -->
           <div>
             <label class="block font-medium text-[#E5E5E5] mb-1">
-              Berkas PDF Dokumen MSDS
+              Berkas PDF Dokumen ADIS Q-SDS
             </label>
             <div class="border border-dashed border-[#262626] hover:border-[#404040] rounded-md p-2.5 text-center bg-[#000000]">
               <input 
@@ -890,7 +891,7 @@ watch(() => route.params.slug, () => {
               class="px-4 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors disabled:opacity-50"
             >
               <span v-if="isCreatingChem">Menyimpan...</span>
-              <span v-else>Simpan &amp; Pasang ke Lini</span>
+              <span v-else>Simpan &amp; Pasang ke Bagian</span>
             </button>
           </div>
         </div>
@@ -907,7 +908,7 @@ watch(() => route.params.slug, () => {
     >
       <div class="bg-[#111111] border border-[#262626] rounded-md w-full max-w-md overflow-hidden text-[#E5E5E5]">
         <div class="bg-[#111111] px-4 py-3 border-b border-[#262626] flex items-center justify-between">
-          <h3 class="font-bold text-sm text-[#FFFFFF]">Edit Lini Produksi</h3>
+          <h3 class="font-bold text-sm text-[#FFFFFF]">Edit Bagian Produksi</h3>
           <button 
             @click="isEditLineModalOpen = false"
             class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#888888] hover:text-[#FFFFFF] border border-[#262626] transition-colors"
@@ -919,7 +920,7 @@ watch(() => route.params.slug, () => {
         <form @submit.prevent="submitEditLine" class="p-4 space-y-3 text-xs">
           <div>
             <label class="block font-medium text-[#E5E5E5] mb-1">
-              Nama Lini <span class="text-[#E9543B]">*</span>
+              Nama Bagian <span class="text-[#E9543B]">*</span>
             </label>
             <input 
               v-model="editLineForm.name" 
@@ -946,7 +947,7 @@ watch(() => route.params.slug, () => {
 
           <div>
             <label class="block font-medium text-[#E5E5E5] mb-1">
-              Lokasi / Area Pabrik
+              Area Pabrik
             </label>
             <input 
               v-model="editLineForm.location" 
@@ -987,7 +988,7 @@ watch(() => route.params.slug, () => {
     <InlinePdfViewer 
       v-if="selectedChemicalForPdf"
       :pdf-url="selectedChemicalForPdf.pdf_url" 
-      :title="`MSDS: ${selectedChemicalForPdf.name} (${selectedChemicalForPdf.code})`" 
+      :title="`ADIS Q-SDS: ${selectedChemicalForPdf.name} (${selectedChemicalForPdf.code})`" 
       :is-open="isPdfViewerOpen" 
       @close="isPdfViewerOpen = false" 
     />
@@ -1002,10 +1003,10 @@ watch(() => route.params.slug, () => {
     <!-- Modal Konfirmasi Hapus Lini (Sleek Dark Mode) -->
     <ConfirmModal 
       :is-open="isDeleteLineModalOpen"
-      title="Hapus Lini Produksi"
-      message="Apakah Anda yakin ingin menghapus lini produksi ini? Data stasiun kerja dan relasi bahan kimianya akan dihapus dari sistem."
+      title="Hapus Bagian Produksi"
+      message="Apakah Anda yakin ingin menghapus bagian produksi ini? Data stasiun kerja dan relasi bahan kimianya akan dihapus dari sistem."
       :item-name="line ? `${line.name} (${line.slug})` : ''"
-      confirm-text="Hapus Lini"
+      confirm-text="Hapus Bagian"
       cancel-text="Batal"
       variant="danger"
       :is-loading="isDeletingLine"
@@ -1016,8 +1017,8 @@ watch(() => route.params.slug, () => {
     <!-- Modal Konfirmasi Lepas Bahan dari Lini (Sleek Dark Mode) -->
     <ConfirmModal 
       :is-open="isUnlinkModalOpen"
-      title="Lepas Bahan dari Lini"
-      message="Apakah Anda yakin ingin melepaskan bahan ini dari lini kerja? Dokumen keselamatan dan data bahan di katalog master tetap aman tersimpan."
+      title="Lepas Bahan dari Bagian"
+      message="Apakah Anda yakin ingin melepaskan bahan ini dari bagian kerja? Dokumen keselamatan dan data bahan di katalog master tetap aman tersimpan."
       :item-name="chemToUnlink ? `${chemToUnlink.name} (${chemToUnlink.code})` : ''"
       confirm-text="Lepaskan Bahan"
       cancel-text="Batal"

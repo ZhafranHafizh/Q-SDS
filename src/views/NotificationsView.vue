@@ -85,7 +85,7 @@ onMounted(() => {
           </h1>
         </div>
         <p class="text-xs sm:text-sm text-[#888888]">
-          Informasi real-time bahan kimia baru yang ditambahkan dan pembaruan lini kerja pabrik.
+          Informasi real-time bahan kimia baru yang ditambahkan dan pembaruan bagian kerja pabrik.
         </p>
       </div>
 
@@ -140,7 +140,7 @@ onMounted(() => {
           :class="selectedFilter === 'line' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
         >
           <Layers class="w-3.5 h-3.5 text-sky-400" />
-          <span>Perubahan Lini</span>
+          <span>Perubahan Bagian</span>
         </button>
       </div>
 
@@ -166,7 +166,7 @@ onMounted(() => {
       <div class="space-y-1">
         <h3 class="text-sm font-semibold text-white">Belum Ada Notifikasi</h3>
         <p class="text-xs text-[#888888] max-w-sm mx-auto leading-relaxed">
-          Semua catatan pembaruan bahan kimia dan alokasi lini produksi pabrik akan secara instan tercatat di sini.
+          Semua catatan pembaruan bahan kimia dan alokasi bagian produksi pabrik akan secara instan tercatat di sini.
         </p>
       </div>
     </div>
@@ -216,7 +216,7 @@ onMounted(() => {
                       : 'bg-[#101b2b] text-sky-400 border-[#1a2d47]'
                   ]"
                 >
-                  {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Lini' }}
+                  {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian' }}
                 </span>
 
                 <span 
@@ -267,7 +267,7 @@ onMounted(() => {
                     class="w-3 h-3 text-[#E9543B]" 
                   />
                   <Layers v-else class="w-3 h-3 text-sky-400" />
-                  <span>{{ notif.entity_type === 'chemical' ? 'Lihat MSDS' : 'Buka Lini' }}</span>
+                  <span>{{ notif.entity_type === 'chemical' ? 'Lihat ADIS Q-SDS' : 'Buka Bagian' }}</span>
                   <ChevronRight class="w-3 h-3 text-[#888888] group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>

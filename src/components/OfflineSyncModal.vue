@@ -141,14 +141,14 @@ const handleClose = () => {
           <div class="space-y-1.5">
             <h4 class="font-bold text-base text-white">Siap Diakses di Deadzone!</h4>
             <p class="text-xs text-[#E5E5E5] leading-relaxed">
-              Seluruh master lini produksi, data bahan kimia, dan dokumen PDF keselamatan resmi vendor telah tersimpan di memori lokal ponsel Anda.
+              Seluruh master bagian produksi, data bahan kimia, dan dokumen PDF keselamatan resmi vendor telah tersimpan di memori lokal ponsel Anda.
             </p>
           </div>
 
           <!-- Ringkasan Hasil Sinkronisasi -->
           <div class="bg-[#000000] border border-[#262626] rounded-md p-3 text-left space-y-1.5 font-mono text-[11px]">
             <div class="flex items-center justify-between text-[#888888]">
-              <span>Master Lini:</span>
+              <span>Master Bagian:</span>
               <span class="text-white font-bold">{{ syncSummary?.totalLines || 0 }} Stasiun Kerja</span>
             </div>
             <div class="flex items-center justify-between text-[#888888]">
@@ -176,7 +176,7 @@ const handleClose = () => {
         <!-- 4. Kondisi Awal (Belum Mulai) -->
         <div v-else class="space-y-4">
           <p class="text-xs text-[#E5E5E5] leading-relaxed">
-            Lantai pabrik memiliki titik area tanpa sinyal (*deadzone*). Untuk memastikan pekerja dapat langsung membaca lembar keselamatan (MSDS) dan instruksi P3K darurat saat terjadi insiden, silakan unduh seluruh dokumen sekarang saat masih terhubung ke jaringan internet.
+            Lantai pabrik memiliki titik area tanpa sinyal (*deadzone*). Untuk memastikan pekerja dapat langsung membaca lembar keselamatan (ADIS Q-SDS) dan instruksi P3K darurat saat terjadi insiden, silakan unduh seluruh dokumen sekarang saat masih terhubung ke jaringan internet.
           </p>
 
           <div class="bg-[#000000] border border-[#262626] rounded-md p-3 space-y-2">
