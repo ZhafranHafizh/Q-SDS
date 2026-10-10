@@ -75,6 +75,7 @@ export const INITIAL_PRODUCTION_LINES = [
     slug: 'assembling-1',
     location: 'Gedung A - Lantai 2 (Zona Assembling & Soling)',
     created_at: '2026-01-10T07:00:00Z',
+    updated_at: '2026-01-10T07:00:00Z',
     chemical_ids: [
       '11111111-1111-4111-8111-111111111111',
       '22222222-2222-4222-8222-222222222222',
@@ -87,6 +88,7 @@ export const INITIAL_PRODUCTION_LINES = [
     slug: 'finishing-b',
     location: 'Gedung B - Lantai 1 (Zona Final Cleaning & Packing)',
     created_at: '2026-01-10T07:15:00Z',
+    updated_at: '2026-01-10T07:15:00Z',
     chemical_ids: [
       '22222222-2222-4222-8222-222222222222',
       '11111111-1111-4111-8111-111111111111'

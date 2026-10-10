@@ -17,7 +17,8 @@ import {
   X,
   SlidersHorizontal,
   RotateCcw,
-  Filter
+  Filter,
+  Clock
 } from 'lucide-vue-next';
 import { isAdmin } from '../lib/auth';
 import { GHS_DATA, getGhsInfo } from '../lib/ghs-data';
@@ -262,6 +263,58 @@ const toggleStats = () => {
   try {
     localStorage.setItem('msds_stats_expanded', String(isStatsExpanded.value));
   } catch (e) {}
+};
+
+// Format Waktu Terakhir Diedit / Diperbarui Lini Produksi
+const getLineLastEditedTimestamp = (line) => {
+  if (!line) return null;
+  let latest = line.updated_at || line.created_at || null;
+
+  // Jika line memiliki daftar bahan, periksa apakah ada bahan dengan tanggal revisi lebih baru
+  if (Array.isArray(line.chemicals) && line.chemicals.length > 0) {
+    line.chemicals.forEach(c => {
+      const chemTime = c.updated_at || c.created_at;
+      if (chemTime) {
+        if (!latest || new Date(chemTime).getTime() > new Date(latest).getTime()) {
+          latest = chemTime;
+        }
+      }
+    });
+  }
+  return latest;
+};
+
+const formatLineLastEdited = (line) => {
+  const ts = getLineLastEditedTimestamp(line);
+  if (!ts) return '-';
+  const date = new Date(ts);
+  if (isNaN(date.getTime())) return '-';
+
+  const datePart = new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  }).format(date);
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${datePart}, ${hh}:${mm}`;
+};
+
+const getLineLastEditedTooltip = (line) => {
+  const ts = getLineLastEditedTimestamp(line);
+  if (!ts) return '';
+  const date = new Date(ts);
+  if (isNaN(date.getTime())) return '';
+
+  const dateStr = new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(date);
+
+  return `Terakhir diperbarui: ${dateStr}`;
 };
 
 onMounted(() => {
@@ -569,8 +622,14 @@ onUnmounted(() => {
           </div>
 
           <div class="pt-2.5 sm:pt-3 mt-3 sm:mt-4 border-t border-[#D0D7DE] flex items-center justify-between gap-1">
-            <span class="text-[10px] sm:text-[11px] text-[#656D76] font-mono">
-              <span>Q-SDS</span>
+            <span 
+              class="text-[10px] sm:text-[11px] text-[#656D76] font-mono flex items-center gap-1 truncate"
+              :title="getLineLastEditedTooltip(line)"
+            >
+              <Clock class="w-3 h-3 text-[#656D76] flex-shrink-0" />
+              <span class="truncate">
+                <span class="hidden sm:inline">Diperbarui </span>{{ formatLineLastEdited(line) }}
+              </span>
             </span>
             <span
               class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded bg-[#F6F8FA] group-hover:bg-[#EAEFF2] border border-[#D0D7DE] group-hover:border-[#8C959F] text-xs font-medium text-[#1F2328] transition-colors flex-shrink-0"

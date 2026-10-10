@@ -763,12 +763,14 @@ export const msdsService = {
     const allChemicals = getLocalChemicals();
     const mappedChems = (chemicalIds || []).map(id => allChemicals.find(c => c.id === id)).filter(Boolean);
 
+    const nowIso = new Date().toISOString();
     const newLine = {
       id: lineId,
       name: linePayload.name,
       slug: linePayload.slug,
       location: linePayload.location || 'Area Pabrik',
-      created_at: new Date().toISOString(),
+      created_at: nowIso,
+      updated_at: nowIso,
       chemical_ids: chemicalIds,
       chemicals: mappedChems
     };
@@ -782,7 +784,9 @@ export const msdsService = {
             id: lineId,
             name: linePayload.name,
             slug: linePayload.slug,
-            location: linePayload.location
+            location: linePayload.location,
+            created_at: nowIso,
+            updated_at: nowIso
           }])
           .select()
           .single();
@@ -828,13 +832,15 @@ export const msdsService = {
 
     if (isSupabaseConfigured() && navigator.onLine) {
       try {
+        const nowIso = new Date().toISOString();
         // 1. Update data pokok lini
         const { data: updatedLine, error: updateError } = await supabase
           .from('production_lines')
           .update({
             name: linePayload.name,
             slug: linePayload.slug,
-            location: linePayload.location
+            location: linePayload.location,
+            updated_at: nowIso
           })
           .eq('id', lineId)
           .select()
@@ -893,7 +899,8 @@ export const msdsService = {
       slug: linePayload.slug,
       location: linePayload.location,
       chemical_ids: activeChemIds,
-      chemicals: mappedChems
+      chemicals: mappedChems,
+      updated_at: new Date().toISOString()
     };
 
     saveLocalProductionLine(updated);
@@ -964,7 +971,11 @@ export const msdsService = {
         }
       }
 
+      line.updated_at = new Date().toISOString();
       saveLocalProductionLine(line);
+      if (isSupabaseConfigured() && navigator.onLine) {
+        supabase.from('production_lines').update({ updated_at: line.updated_at }).eq('id', lineId).catch(() => {});
+      }
     }
     return { success: true };
   },
@@ -996,7 +1007,11 @@ export const msdsService = {
       if (Array.isArray(line.chemicals)) {
         line.chemicals = line.chemicals.filter(c => c.id !== chemicalId);
       }
+      line.updated_at = new Date().toISOString();
       saveLocalProductionLine(line);
+      if (isSupabaseConfigured() && navigator.onLine) {
+        supabase.from('production_lines').update({ updated_at: line.updated_at }).eq('id', lineId).catch(() => {});
+      }
     }
     return { success: true };
   },
