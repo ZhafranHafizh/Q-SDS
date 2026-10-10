@@ -2,8 +2,8 @@
 import { ref, reactive, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { msdsService, getLocalProductionLines, getLocalChemicals } from '../lib/supabase';
-import { GHS_DATA } from '../lib/ghs-data';
-import { PPE_DATA } from '../lib/ppe-data';
+import { GHS_DATA, addCustomGhs, deleteCustomGhs, registerKnownGhsKeys } from '../lib/ghs-data';
+import { PPE_DATA, addCustomPpe, deleteCustomPpe, registerKnownPpeKeys } from '../lib/ppe-data';
 import GhsBadge from '../components/GhsBadge.vue';
 import PpeBadge from '../components/PpeBadge.vue';
 import FirstAidModal from '../components/FirstAidModal.vue';
@@ -97,6 +97,46 @@ const newChemicalForm = reactive({
   pdfFile: null
 });
 const isCreatingChem = ref(false);
+
+// State Tambah Piktogram GHS Kustom (Line Detail)
+const isAddingCustomGhs = ref(false);
+const newCustomGhs = reactive({ name: '', code: 'GHS' });
+const handleAddCustomGhs = () => {
+  if (!newCustomGhs.name.trim()) return;
+  const created = addCustomGhs({ name: newCustomGhs.name, code: newCustomGhs.code });
+  if (created && !newChemicalForm.ghs_symbols.includes(created.key)) {
+    newChemicalForm.ghs_symbols.push(created.key);
+  }
+  newCustomGhs.name = '';
+  newCustomGhs.code = 'GHS';
+  isAddingCustomGhs.value = false;
+};
+const handleRemoveCustomGhs = (key) => {
+  if (confirm(`Hapus opsi piktogram "${GHS_DATA[key]?.name || key}"?`)) {
+    deleteCustomGhs(key);
+    newChemicalForm.ghs_symbols = newChemicalForm.ghs_symbols.filter(k => k !== key);
+  }
+};
+
+// State Tambah APD Kustom (Line Detail)
+const isAddingCustomPpe = ref(false);
+const newCustomPpe = reactive({ name: '', category: '' });
+const handleAddCustomPpe = () => {
+  if (!newCustomPpe.name.trim()) return;
+  const created = addCustomPpe({ name: newCustomPpe.name, category: newCustomPpe.category });
+  if (created && !newChemicalForm.ppe_required.includes(created.key)) {
+    newChemicalForm.ppe_required.push(created.key);
+  }
+  newCustomPpe.name = '';
+  newCustomPpe.category = '';
+  isAddingCustomPpe.value = false;
+};
+const handleRemoveCustomPpe = (key) => {
+  if (confirm(`Hapus opsi APD "${PPE_DATA[key]?.name || key}"?`)) {
+    deleteCustomPpe(key);
+    newChemicalForm.ppe_required = newChemicalForm.ppe_required.filter(k => k !== key);
+  }
+};
 
 // Modal Edit Lini
 const isEditLineModalOpen = ref(false);
@@ -815,45 +855,157 @@ watch(() => route.params.slug, () => {
 
           <!-- GHS Selection -->
           <div>
-            <label class="block font-medium text-[#1F2328] mb-1">
-              Piktogram Bahaya GHS
-            </label>
-            <div class="grid grid-cols-2 gap-1 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE]">
-              <label 
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-medium text-[#1F2328]">
+                Piktogram Bahaya GHS
+              </label>
+              <button 
+                type="button" 
+                @click="isAddingCustomGhs = !isAddingCustomGhs"
+                class="text-[11px] text-[#24338A] hover:underline font-mono font-medium inline-flex items-center gap-1"
+              >
+                <Plus class="w-3 h-3" />
+                <span>{{ isAddingCustomGhs ? 'Tutup' : '+ Tambah' }}</span>
+              </button>
+            </div>
+
+            <!-- Form Tambah Piktogram Kustom Baru (Inline) -->
+            <div v-if="isAddingCustomGhs" class="mb-2 p-2 bg-[#FFFFFF] border border-[#24338A] rounded-md space-y-1.5 text-xs shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[#1F2328] text-[11px]">Tambah Piktogram Baru</span>
+                <button type="button" @click="isAddingCustomGhs = false" class="text-[#656D76] hover:text-[#1F2328] text-xs font-mono">✕</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input 
+                  v-model="newCustomGhs.name" 
+                  type="text" 
+                  placeholder="Nama piktogram..."
+                  class="bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
+                  @keydown.enter.prevent="handleAddCustomGhs"
+                />
+                <input 
+                  v-model="newCustomGhs.code" 
+                  type="text" 
+                  placeholder="Kode GHS..."
+                  class="bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
+                  @keydown.enter.prevent="handleAddCustomGhs"
+                />
+              </div>
+              <div class="flex justify-end gap-1 pt-0.5">
+                <button 
+                  type="button" 
+                  @click="handleAddCustomGhs"
+                  :disabled="!newCustomGhs.name.trim()"
+                  class="px-2 py-0.5 bg-[#24338A] hover:bg-[#1B2773] text-white rounded text-[11px] font-semibold disabled:opacity-50"
+                >
+                  Simpan & Centang
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE] max-h-36 overflow-y-auto">
+              <div 
                 v-for="(val, key) in GHS_DATA" 
                 :key="key"
-                class="flex items-center gap-1.5 p-1 rounded hover:bg-[#FFFFFF] cursor-pointer text-[11px]"
+                class="group flex items-center justify-between p-1 rounded hover:bg-[#FFFFFF] text-[11px] transition-colors"
               >
-                <input 
-                  type="checkbox" 
-                  :value="key" 
-                  v-model="newChemicalForm.ghs_symbols"
-                  class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF]"
-                />
-                <span class="text-[#1F2328] truncate">{{ val.name }}</span>
-              </label>
+                <label class="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1">
+                  <input 
+                    type="checkbox" 
+                    :value="key" 
+                    v-model="newChemicalForm.ghs_symbols"
+                    class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF] flex-shrink-0"
+                  />
+                  <span class="text-[#1F2328] truncate">{{ val.name }}</span>
+                </label>
+                <button 
+                  v-if="val.isCustom" 
+                  type="button" 
+                  @click.stop="handleRemoveCustomGhs(key)"
+                  class="opacity-0 group-hover:opacity-100 text-[#656D76] hover:text-red-600 p-0.5 rounded text-[10px] ml-1"
+                  title="Hapus opsi piktogram kustom ini"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           </div>
 
           <!-- APD Selection -->
           <div>
-            <label class="block font-medium text-[#1F2328] mb-1">
-              Alat Pelindung Diri (APD)
-            </label>
-            <div class="grid grid-cols-2 gap-1 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE] max-h-28 overflow-y-auto">
-              <label 
+            <div class="flex items-center justify-between mb-1">
+              <label class="block font-medium text-[#1F2328]">
+                Alat Pelindung Diri (APD)
+              </label>
+              <button 
+                type="button" 
+                @click="isAddingCustomPpe = !isAddingCustomPpe"
+                class="text-[11px] text-[#24338A] hover:underline font-mono font-medium inline-flex items-center gap-1"
+              >
+                <Plus class="w-3 h-3" />
+                <span>{{ isAddingCustomPpe ? 'Tutup' : '+ Tambah' }}</span>
+              </button>
+            </div>
+
+            <!-- Form Tambah APD Kustom Baru (Inline) -->
+            <div v-if="isAddingCustomPpe" class="mb-2 p-2 bg-[#FFFFFF] border border-[#24338A] rounded-md space-y-1.5 text-xs shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[#1F2328] text-[11px]">Tambah APD Baru</span>
+                <button type="button" @click="isAddingCustomPpe = false" class="text-[#656D76] hover:text-[#1F2328] text-xs font-mono">✕</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input 
+                  v-model="newCustomPpe.name" 
+                  type="text" 
+                  placeholder="Nama APD..."
+                  class="bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
+                  @keydown.enter.prevent="handleAddCustomPpe"
+                />
+                <input 
+                  v-model="newCustomPpe.category" 
+                  type="text" 
+                  placeholder="Kategori/standar..."
+                  class="bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
+                  @keydown.enter.prevent="handleAddCustomPpe"
+                />
+              </div>
+              <div class="flex justify-end gap-1 pt-0.5">
+                <button 
+                  type="button" 
+                  @click="handleAddCustomPpe"
+                  :disabled="!newCustomPpe.name.trim()"
+                  class="px-2 py-0.5 bg-[#24338A] hover:bg-[#1B2773] text-white rounded text-[11px] font-semibold disabled:opacity-50"
+                >
+                  Simpan & Centang
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE] max-h-36 overflow-y-auto">
+              <div 
                 v-for="(val, key) in PPE_DATA" 
                 :key="key"
-                class="flex items-center gap-1.5 p-1 rounded hover:bg-[#FFFFFF] cursor-pointer text-[11px]"
+                class="group flex items-center justify-between p-1 rounded hover:bg-[#FFFFFF] text-[11px] transition-colors"
               >
-                <input 
-                  type="checkbox" 
-                  :value="key" 
-                  v-model="newChemicalForm.ppe_required"
-                  class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF]"
-                />
-                <span class="text-[#1F2328] truncate">{{ val.name }}</span>
-              </label>
+                <label class="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1">
+                  <input 
+                    type="checkbox" 
+                    :value="key" 
+                    v-model="newChemicalForm.ppe_required"
+                    class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF] flex-shrink-0"
+                  />
+                  <span class="text-[#1F2328] truncate">{{ val.name }}</span>
+                </label>
+                <button 
+                  v-if="val.isCustom" 
+                  type="button" 
+                  @click.stop="handleRemoveCustomPpe(key)"
+                  class="opacity-0 group-hover:opacity-100 text-[#656D76] hover:text-red-600 p-0.5 rounded text-[10px] ml-1"
+                  title="Hapus opsi APD kustom ini"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           </div>
 

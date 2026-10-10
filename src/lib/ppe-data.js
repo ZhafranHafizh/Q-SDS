@@ -1,5 +1,7 @@
-// PPE (Personal Protective Equipment / APD) Master Data - Flat & Clean (Nike Palette / GitHub Dark)
-export const PPE_DATA = {
+// PPE (Personal Protective Equipment / APD) Master Data - GitHub Light / ADF Blue Standard
+import { reactive } from 'vue';
+
+const DEFAULT_PPE_DATA = {
   respirator_organic_vapor: {
     key: 'respirator_organic_vapor',
     name: 'Respirator Uap Organik',
@@ -83,14 +85,107 @@ export const PPE_DATA = {
   }
 };
 
-export function getPpeInfo(key) {
-  return PPE_DATA[key] || {
+const STORAGE_KEY_PPE = 'qsds_custom_ppe';
+
+function loadSavedCustomPpe() {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_PPE);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    console.error('Gagal membaca custom APD dari penyimpanan lokal:', e);
+    return {};
+  }
+}
+
+// Reactive store untuk seluruh opsi APD (bawaan + kustom)
+export const PPE_DATA = reactive({
+  ...DEFAULT_PPE_DATA,
+  ...loadSavedCustomPpe()
+});
+
+/**
+ * Tambah opsi APD kustom baru
+ */
+export function addCustomPpe({ name, standard, category, description }) {
+  if (!name || !name.trim()) return null;
+  const cleanName = name.trim();
+
+  const baseKey = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 24);
+  const key = PPE_DATA[baseKey] && !PPE_DATA[baseKey].isCustom
+    ? `custom_${baseKey}_${Date.now().toString(36)}`
+    : (baseKey || `custom_ppe_${Date.now().toString(36)}`);
+
+  const newItem = {
     key,
-    name: key.replace(/_/g, ' ').toUpperCase(),
+    name: cleanName,
+    standard: (standard && standard.trim()) ? standard.trim() : 'Standar Pabrik',
+    category: (category && category.trim()) ? category.trim() : 'Proteksi Kerja',
+    icon: 'Shield',
+    description: (description && description.trim()) ? description.trim() : `Wajib digunakan saat mengoperasikan bahan ${cleanName}`,
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
+    isCustom: true
+  };
+
+  PPE_DATA[key] = newItem;
+
+  try {
+    const customList = loadSavedCustomPpe();
+    customList[key] = newItem;
+    localStorage.setItem(STORAGE_KEY_PPE, JSON.stringify(customList));
+  } catch (e) {
+    console.error('Gagal menyimpan custom APD:', e);
+  }
+
+  return newItem;
+}
+
+/**
+ * Hapus opsi APD kustom
+ */
+export function deleteCustomPpe(key) {
+  if (!PPE_DATA[key] || !PPE_DATA[key].isCustom) return false;
+  delete PPE_DATA[key];
+  try {
+    const customList = loadSavedCustomPpe();
+    delete customList[key];
+    localStorage.setItem(STORAGE_KEY_PPE, JSON.stringify(customList));
+  } catch (e) {
+    console.error('Gagal menghapus custom APD:', e);
+  }
+  return true;
+}
+
+/**
+ * Ambil metadata APD berdasarkan key
+ */
+export function getPpeInfo(key) {
+  if (!key) return null;
+  if (PPE_DATA[key]) return PPE_DATA[key];
+
+  const readable = String(key).replace(/^custom_/, '').replace(/_/g, ' ');
+  return {
+    key,
+    name: readable.charAt(0).toUpperCase() + readable.slice(1),
     standard: 'Standar APD Lini',
     category: 'Proteksi Diri',
     icon: 'Shield',
     description: 'Wajib digunakan saat mengoperasikan bahan kimia di area lini.',
     badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   };
+}
+
+/**
+ * Sinkronisasi otomatis untuk mengenali key APD yang tersimpan di data bahan
+ */
+export function registerKnownPpeKeys(keys) {
+  if (!Array.isArray(keys)) return;
+  keys.forEach(k => {
+    if (k && !PPE_DATA[k]) {
+      addCustomPpe({
+        name: k.replace(/^custom_/, '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+        standard: 'Standar APD Lini'
+      });
+    }
+  });
 }
