@@ -58,27 +58,27 @@ onUnmounted(() => {
 <template>
   <div 
     v-if="isOpen" 
-    class="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-3 sm:p-4"
+    class="fixed inset-0 z-50 overflow-y-auto bg-black/40 flex items-center justify-center p-3 sm:p-4"
     @click.self="!isLoading && emit('close')"
   >
     <div 
-      class="bg-[#111111] border border-[#262626] rounded-md w-full max-w-md overflow-hidden text-[#E5E5E5] shadow-2xl flex flex-col"
+      class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md w-full max-w-md overflow-hidden text-[#1F2328] shadow-lg flex flex-col"
       role="dialog"
       aria-modal="true"
     >
       <!-- Header Modal -->
-      <div class="bg-[#111111] px-4 py-3 border-b border-[#262626] flex items-center justify-between">
+      <div class="bg-[#FFFFFF] px-4 py-3 border-b border-[#D0D7DE] flex items-center justify-between">
         <div class="flex items-center gap-2">
           <div 
             class="w-6 h-6 rounded flex items-center justify-center border"
             :class="variant === 'danger' 
-              ? 'bg-red-950/40 border-red-900/60 text-[#E9543B]' 
-              : 'bg-[#1A1A1A] border-[#262626] text-[#E5E5E5]'"
+              ? 'bg-red-50 border-red-200 text-red-600' 
+              : 'bg-[#F6F8FA] border-[#D0D7DE] text-[#24338A]'"
           >
             <Trash2 v-if="variant === 'danger'" class="w-3.5 h-3.5" />
             <AlertTriangle v-else class="w-3.5 h-3.5" />
           </div>
-          <h3 class="font-bold text-sm text-[#FFFFFF] tracking-tight">
+          <h3 class="font-bold text-sm text-[#1F2328] tracking-tight">
             {{ title }}
           </h3>
         </div>
@@ -86,7 +86,7 @@ onUnmounted(() => {
         <button 
           v-if="!isLoading"
           @click="emit('close')"
-          class="p-1 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#888888] hover:text-[#FFFFFF] border border-[#262626] transition-colors"
+          class="p-1 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors"
           aria-label="Tutup"
         >
           <X class="w-3.5 h-3.5" />
@@ -95,29 +95,29 @@ onUnmounted(() => {
 
       <!-- Body Modal -->
       <div class="p-4 space-y-3 text-xs">
-        <p class="text-[#E5E5E5] leading-relaxed">
+        <p class="text-[#1F2328] leading-relaxed">
           {{ message }}
         </p>
 
         <!-- Badge Highlight Nama Item (jika ada) -->
         <div 
           v-if="itemName" 
-          class="bg-[#000000] border border-[#262626] rounded-md px-3 py-2 flex items-center justify-between"
+          class="bg-[#F6F8FA] border border-[#D0D7DE] rounded-md px-3 py-2 flex items-center justify-between"
         >
-          <span class="text-[#888888] font-mono text-[11px]">Objek Terpilih:</span>
-          <span class="font-bold text-white text-xs font-mono truncate max-w-[240px]">
+          <span class="text-[#656D76] font-mono text-[11px]">Objek Terpilih:</span>
+          <span class="font-bold text-[#1F2328] text-xs font-mono truncate max-w-[240px]">
             {{ itemName }}
           </span>
         </div>
       </div>
 
       <!-- Footer Aksi -->
-      <div class="bg-[#111111] px-4 py-3 border-t border-[#262626] flex items-center justify-end gap-2">
+      <div class="bg-[#FFFFFF] px-4 py-3 border-t border-[#D0D7DE] flex items-center justify-end gap-2">
         <button 
           type="button"
           :disabled="isLoading"
           @click="emit('close')"
-          class="px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium border border-[#262626] transition-colors disabled:opacity-50"
+          class="px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] transition-colors disabled:opacity-50"
         >
           {{ cancelText }}
         </button>
@@ -128,8 +128,8 @@ onUnmounted(() => {
           @click="emit('confirm')"
           class="px-3.5 py-1.5 rounded-md text-white text-xs font-semibold transition-colors disabled:opacity-50 flex items-center gap-1.5"
           :class="variant === 'danger' 
-            ? 'bg-[#E9543B] hover:bg-[#D8432A]' 
-            : 'bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626]'"
+            ? 'bg-[#CF222E] hover:bg-[#A40E26]' 
+            : 'bg-[#24338A] hover:bg-[#1B2773]'"
         >
           <span v-if="isLoading">Memproses...</span>
           <span v-else>{{ confirmText }}</span>

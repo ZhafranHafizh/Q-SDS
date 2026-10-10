@@ -7,7 +7,7 @@ export const PPE_DATA = {
     category: 'Pernapasan',
     icon: 'ShieldAlert',
     description: 'Masker respirator dengan filter uap hidrokarbon dan pelarut lem.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   respirator_full_face: {
     key: 'respirator_full_face',
@@ -16,7 +16,7 @@ export const PPE_DATA = {
     category: 'Pernapasan & Wajah',
     icon: 'Shield',
     description: 'Respirator wajah penuh khusus penanganan konsentrat pengeras.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   chemical_res_gloves: {
     key: 'chemical_res_gloves',
@@ -25,7 +25,7 @@ export const PPE_DATA = {
     category: 'Tangan',
     icon: 'Hand',
     description: 'Melindungi kulit tangan dari penetrasi primer pelarut organik dan lem sintetis.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   butyl_gloves: {
     key: 'butyl_gloves',
@@ -34,7 +34,7 @@ export const PPE_DATA = {
     category: 'Tangan',
     icon: 'HandMetal',
     description: 'Proteksi tingkat tinggi terhadap senyawa isosianat aktif.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   safety_goggles: {
     key: 'safety_goggles',
@@ -43,7 +43,7 @@ export const PPE_DATA = {
     category: 'Mata',
     icon: 'Glasses',
     description: 'Kacamata pelindung tertutup dari cipratan cairan kimia.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   face_shield: {
     key: 'face_shield',
@@ -52,7 +52,7 @@ export const PPE_DATA = {
     category: 'Wajah',
     icon: 'Eye',
     description: 'Pelindung wajah saat penuangan atau pencampuran cairan kimia.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   protective_apron: {
     key: 'protective_apron',
@@ -61,7 +61,7 @@ export const PPE_DATA = {
     category: 'Tubuh',
     icon: 'Shirt',
     description: 'Celemek pelindung tubuh dari percikan saat aplikasi primer dan lem.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   chemical_suit: {
     key: 'chemical_suit',
@@ -70,7 +70,7 @@ export const PPE_DATA = {
     category: 'Tubuh',
     icon: 'ShieldCheck',
     description: 'Baju pelindung khusus saat penanganan tumpahan bahan.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   },
   antistatic_shoes: {
     key: 'antistatic_shoes',
@@ -79,7 +79,7 @@ export const PPE_DATA = {
     category: 'Kaki',
     icon: 'Footprints',
     description: 'Mencegah muatan listrik statis pemicu percikan uap mudah menyala.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   }
 };
 
@@ -91,6 +91,6 @@ export function getPpeInfo(key) {
     category: 'Proteksi Diri',
     icon: 'Shield',
     description: 'Wajib digunakan saat mengoperasikan bahan kimia di area lini.',
-    badgeClass: 'bg-[#1A1A1A] text-[#E5E5E5] border border-[#262626]'
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]'
   };
 }

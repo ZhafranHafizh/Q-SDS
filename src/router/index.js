@@ -104,7 +104,7 @@ router.beforeEach((to, from, next) => {
 
 router.afterEach((to) => {
   if (to.meta && to.meta.title) {
-    document.title = `${to.meta.title} | MSDSIS`;
+    document.title = `${to.meta.title} | ADIS Q-SDS`;
   }
 });
 

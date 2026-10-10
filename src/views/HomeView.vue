@@ -287,12 +287,12 @@ onUnmounted(() => {
 <template>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <!-- Top Action & Search Bar (Flat, Crisp, Data-First) -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#262626]">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#D0D7DE]">
       <div>
-        <h1 class="text-xl font-bold text-[#FFFFFF] tracking-tight">
+        <h1 class="text-xl font-bold text-[#1F2328] tracking-tight">
           Bagian Produksi
         </h1>
-        <p class="text-xs text-[#E5E5E5] mt-1">
+        <p class="text-xs text-[#656D76] mt-1">
           Daftar bagian produksi aktif saat ini.
         </p>
       </div>
@@ -303,19 +303,19 @@ onUnmounted(() => {
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <!-- Search Input dengan Debounce & Reset -->
           <div class="relative flex-1 sm:w-[260px] md:w-[280px]">
-            <Search class="w-4 h-4 text-[#888888] absolute left-3.5 sm:left-3 top-1/2 -translate-y-1/2" />
+            <Search class="w-4 h-4 text-[#656D76] absolute left-3.5 sm:left-3 top-1/2 -translate-y-1/2" />
             <input
               v-model="rawSearch"
               @input="onSearchInput($event.target.value)"
               type="text"
               placeholder="Cari bagian atau area..."
-              class="w-full bg-[#000000] border border-[#262626] rounded-md pl-10 pr-9 py-2.5 sm:pl-9 sm:pr-8 sm:py-1.5 text-sm sm:text-xs text-[#FFFFFF] placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md pl-10 pr-9 py-2.5 sm:pl-9 sm:pr-8 sm:py-1.5 text-sm sm:text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
             />
             <button
               v-if="rawSearch"
               @click="clearSearch"
               type="button"
-              class="absolute right-3 sm:right-2.5 top-1/2 -translate-y-1/2 text-[#888888] hover:text-[#FFFFFF] transition-colors p-1"
+              class="absolute right-3 sm:right-2.5 top-1/2 -translate-y-1/2 text-[#656D76] hover:text-[#1F2328] transition-colors p-1"
               title="Hapus pencarian"
             >
               <X class="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -328,25 +328,25 @@ onUnmounted(() => {
             @click="isFilterOpen = !isFilterOpen"
             class="h-[42px] sm:h-[30px] px-3 sm:px-2.5 rounded-md flex items-center justify-center gap-1.5 transition-colors border text-xs font-medium flex-shrink-0"
             :class="activeFilterCount > 0 || isFilterOpen
-              ? 'bg-[#1A1A1A] border-[#E9543B] text-white shadow-sm' 
-              : 'bg-[#111111] hover:bg-[#222222] border-[#262626] text-[#E5E5E5] hover:text-white'"
+              ? 'bg-[#EEF2FF] border-[#24338A] text-[#24338A] shadow-sm' 
+              : 'bg-[#F6F8FA] hover:bg-[#EAEFF2] border-[#D0D7DE] text-[#1F2328]'"
             title="Filter Bagian Produksi"
           >
-            <SlidersHorizontal class="w-4 h-4 sm:w-3.5 sm:h-3.5" :class="activeFilterCount > 0 ? 'text-[#E9543B]' : 'text-[#888888]'" />
+            <SlidersHorizontal class="w-4 h-4 sm:w-3.5 sm:h-3.5" :class="activeFilterCount > 0 ? 'text-[#24338A]' : 'text-[#656D76]'" />
             <span class="text-xs">Filter</span>
             <span 
               v-if="activeFilterCount > 0" 
-              class="w-4 h-4 rounded-full bg-[#E9543B] text-white text-[10px] font-bold flex items-center justify-center ml-0.5"
+              class="w-4 h-4 rounded-full bg-[#24338A] text-white text-[10px] font-bold flex items-center justify-center ml-0.5"
             >
               {{ activeFilterCount }}
             </span>
           </button>
         </div>
 
-        <!-- Quick Scan QR Primary Button (Hanya tampil di desktop/tablet, mobile sudah ada di bottom nav) -->
+        <!-- Quick Scan QR Primary Button (ADF Blue) -->
         <router-link
           to="/scanner"
-          class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-[#FFFFFF] text-xs font-semibold transition-colors flex-shrink-0"
+          class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-[#FFFFFF] text-xs font-semibold transition-colors flex-shrink-0"
         >
           <QrCode class="w-3.5 h-3.5" />
           <span>Scan QR</span>
@@ -356,9 +356,9 @@ onUnmounted(() => {
         <router-link
           v-if="isAdmin"
           to="/admin"
-          class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] border border-[#262626] text-xs font-medium transition-colors flex-shrink-0"
+          class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border border-[#D0D7DE] text-xs font-medium transition-colors flex-shrink-0"
         >
-          <Printer class="w-3.5 h-3.5" />
+          <Printer class="w-3.5 h-3.5 text-[#24338A]" />
           <span>Cetak Label</span>
         </router-link>
       </div>
@@ -367,19 +367,19 @@ onUnmounted(() => {
     <!-- Panel Filter Popover (Nama, Area, Hazards) -->
     <div 
       v-if="isFilterOpen"
-      class="bg-[#111111] border border-[#262626] rounded-md p-4 space-y-4 shadow-xl"
+      class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-4 space-y-4 shadow-md"
     >
-      <div class="flex items-center justify-between pb-2 border-b border-[#262626]">
+      <div class="flex items-center justify-between pb-2 border-b border-[#D0D7DE]">
         <div class="flex items-center gap-2">
-          <SlidersHorizontal class="w-4 h-4 text-[#E9543B]" />
-          <h3 class="text-xs font-bold text-white tracking-tight">Filter Bagian Produksi</h3>
+          <SlidersHorizontal class="w-4 h-4 text-[#24338A]" />
+          <h3 class="text-xs font-bold text-[#1F2328] tracking-tight">Filter Bagian Produksi</h3>
         </div>
 
         <button
           v-if="activeFilterCount > 0"
           type="button"
           @click="resetFilters"
-          class="text-[11px] text-[#888888] hover:text-[#E9543B] transition-colors flex items-center gap-1 font-mono"
+          class="text-[11px] text-[#656D76] hover:text-[#24338A] transition-colors flex items-center gap-1 font-mono"
         >
           <RotateCcw class="w-3 h-3" />
           <span>Reset Filter</span>
@@ -422,83 +422,83 @@ onUnmounted(() => {
 
     <!-- Active Filter Tags / Badges -->
     <div v-if="activeFilterCount > 0" class="flex items-center gap-1.5 flex-wrap text-xs">
-      <span class="text-[10px] text-[#888888] font-mono mr-1">Filter Aktif:</span>
+      <span class="text-[10px] text-[#656D76] font-mono mr-1">Filter Aktif:</span>
 
       <span 
         v-if="sortOption !== 'default'" 
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161616] border border-[#262626] text-[11px] text-[#E5E5E5]"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F6F8FA] border border-[#D0D7DE] text-[11px] text-[#1F2328]"
       >
         <span>Urut: {{ getSortLabel(sortOption) }}</span>
-        <button @click="sortOption = 'default'; currentPage = 1" class="text-[#888888] hover:text-white" title="Hapus"><X class="w-3 h-3" /></button>
+        <button @click="sortOption = 'default'; currentPage = 1" class="text-[#656D76] hover:text-[#1F2328]" title="Hapus"><X class="w-3 h-3" /></button>
       </span>
 
       <span 
         v-for="area in selectedAreas" 
         :key="area"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161616] border border-[#262626] text-[11px] text-[#E5E5E5]"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F6F8FA] border border-[#D0D7DE] text-[11px] text-[#1F2328]"
       >
         <span>Area: {{ area }}</span>
-        <button @click="removeArea(area)" class="text-[#888888] hover:text-white" title="Hapus"><X class="w-3 h-3" /></button>
+        <button @click="removeArea(area)" class="text-[#656D76] hover:text-[#1F2328]" title="Hapus"><X class="w-3 h-3" /></button>
       </span>
 
       <span 
         v-for="hKey in selectedHazards" 
         :key="hKey"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#161616] border border-[#262626] text-[11px] text-[#E5E5E5]"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F6F8FA] border border-[#D0D7DE] text-[11px] text-[#1F2328]"
       >
         <span>{{ GHS_DATA[hKey]?.symbol }} {{ GHS_DATA[hKey]?.name || hKey }}</span>
-        <button @click="removeHazard(hKey)" class="text-[#888888] hover:text-white" title="Hapus"><X class="w-3 h-3" /></button>
+        <button @click="removeHazard(hKey)" class="text-[#656D76] hover:text-[#1F2328]" title="Hapus"><X class="w-3 h-3" /></button>
       </span>
 
       <button 
         @click="resetFilters" 
-        class="text-[11px] text-[#888888] hover:text-[#E9543B] font-mono transition-colors ml-1"
+        class="text-[11px] text-[#656D76] hover:text-[#24338A] font-mono transition-colors ml-1"
       >
         Reset Semua
       </button>
     </div>
 
     <!-- Metrik Operasional Ringkas (Collapsible) -->
-    <div class="border border-[#262626] bg-[#111111] rounded-md overflow-hidden transition-colors">
+    <div class="border border-[#D0D7DE] bg-[#FFFFFF] rounded-md overflow-hidden transition-colors shadow-sm">
       <button
         type="button"
         @click="toggleStats"
-        class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#161616] transition-colors focus:outline-none"
+        class="w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-[#F6F8FA] transition-colors focus:outline-none"
         :aria-expanded="isStatsExpanded"
       >
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-semibold text-[#FFFFFF] flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#E9543B]"></span>
+          <span class="text-xs font-semibold text-[#1F2328] flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#24338A]"></span>
             <span>Statistik &amp; Klinik ADIS</span>
           </span>
-          <span class="text-[11px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-2 py-0.5 rounded">
+          <span class="text-[11px] font-mono text-[#656D76] bg-[#F6F8FA] border border-[#D0D7DE] px-2 py-0.5 rounded">
             {{ lines.length }} Line &bull; {{ chemicals.length }} Bahan &bull; 500 (Hotline)
           </span>
         </div>
 
-        <div class="flex items-center gap-1.5 text-xs text-[#888888] flex-shrink-0 ml-2">
+        <div class="flex items-center gap-1.5 text-xs text-[#656D76] flex-shrink-0 ml-2">
           <span class="text-[11px]">{{ isStatsExpanded ? 'Sembunyikan' : 'Tampilkan' }}</span>
-          <ChevronUp v-if="isStatsExpanded" class="w-3.5 h-3.5 text-[#888888]" />
-          <ChevronDown v-else class="w-3.5 h-3.5 text-[#888888]" />
+          <ChevronUp v-if="isStatsExpanded" class="w-3.5 h-3.5 text-[#656D76]" />
+          <ChevronDown v-else class="w-3.5 h-3.5 text-[#656D76]" />
         </div>
       </button>
 
       <!-- Panel Konten Kartu (Ditampilkan saat expanded) -->
-      <div v-show="isStatsExpanded" class="p-3 border-t border-[#262626] bg-[#0c0c0c]">
+      <div v-show="isStatsExpanded" class="p-3 border-t border-[#D0D7DE] bg-[#F6F8FA]">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-[#111111] border border-[#262626] rounded-md p-3.5">
-            <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Production Lines Aktif</div>
-            <div class="text-xl font-bold text-[#FFFFFF] mt-1">{{ lines.length }}</div>
+          <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-3.5">
+            <div class="text-[11px] font-mono text-[#656D76] uppercase tracking-wider">Bagian Produksi Aktif</div>
+            <div class="text-xl font-bold text-[#1F2328] mt-1">{{ lines.length }}</div>
           </div>
 
-          <div class="bg-[#111111] border border-[#262626] rounded-md p-3.5">
-            <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Total Bahan Kimia</div>
-            <div class="text-xl font-bold text-[#FFFFFF] mt-1">{{ chemicals.length }} Bahan</div>
+          <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-3.5">
+            <div class="text-[11px] font-mono text-[#656D76] uppercase tracking-wider">Total Bahan Kimia</div>
+            <div class="text-xl font-bold text-[#1F2328] mt-1">{{ chemicals.length }} Bahan</div>
           </div>
 
-          <div class="bg-[#111111] border border-[#262626] rounded-md p-3.5">
-            <div class="text-[11px] font-mono text-[#888888] uppercase tracking-wider">Hotline Klinik ADIS</div>
-            <div class="text-xl font-bold text-[#FFFFFF] mt-1">500</div>
+          <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-3.5">
+            <div class="text-[11px] font-mono text-[#656D76] uppercase tracking-wider">Hotline Klinik ADIS</div>
+            <div class="text-xl font-bold text-[#1F2328] mt-1">500</div>
           </div>
         </div>
       </div>
@@ -507,12 +507,12 @@ onUnmounted(() => {
     <!-- Daftar Kartu Lini Produksi -->
     <div class="space-y-3">
       <div class="flex items-center justify-between">
-        <h2 id="production-lines-list" class="text-sm font-semibold text-[#FFFFFF] tracking-tight">
-          Production Lines
+        <h2 id="production-lines-list" class="text-sm font-semibold text-[#1F2328] tracking-tight">
+          Bagian Produksi
         </h2>
-        <span class="text-xs text-[#888888] font-mono">
+        <span class="text-xs text-[#656D76] font-mono">
           <template v-if="filteredLines.length > ITEMS_PER_PAGE">
-            Menampilkan {{ ((currentPage - 1) * ITEMS_PER_PAGE) + 1 }}-{{ Math.min(currentPage * ITEMS_PER_PAGE, filteredLines.length) }} dari {{ filteredLines.length }} line
+            Menampilkan {{ ((currentPage - 1) * ITEMS_PER_PAGE) + 1 }}-{{ Math.min(currentPage * ITEMS_PER_PAGE, filteredLines.length) }} dari {{ filteredLines.length }} bagian
           </template>
           <template v-else>
             {{ filteredLines.length }} data ditampilkan
@@ -521,21 +521,21 @@ onUnmounted(() => {
       </div>
 
       <!-- Loading State -->
-      <div v-if="loading" class="py-12 text-center text-[#888888]">
-        <div class="inline-block w-6 h-6 border-2 border-[#E9543B] border-t-transparent rounded-full animate-spin mb-2"></div>
+      <div v-if="loading" class="py-12 text-center text-[#656D76]">
+        <div class="inline-block w-6 h-6 border-2 border-[#24338A] border-t-transparent rounded-full animate-spin mb-2"></div>
         <p class="text-xs">Memuat data bagian produksi...</p>
       </div>
 
       <!-- Empty State -->
-      <div v-else-if="filteredLines.length === 0" class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center text-[#888888] text-xs space-y-2.5">
+      <div v-else-if="filteredLines.length === 0" class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-8 text-center text-[#656D76] text-xs space-y-2.5 shadow-sm">
         <p>Tidak ditemukan bagian produksi yang sesuai dengan kriteria filter atau kata kunci saat ini.</p>
         <button
           v-if="activeFilterCount > 0 || rawSearch"
           @click="clearSearch(); resetFilters();"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border border-[#262626] text-xs font-medium transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border border-[#D0D7DE] text-xs font-medium transition-colors"
         >
-          <RotateCcw class="w-3.5 h-3.5 text-[#E9543B]" />
+          <RotateCcw class="w-3.5 h-3.5 text-[#24338A]" />
           <span>Reset Filter &amp; Pencarian</span>
         </button>
       </div>
@@ -546,35 +546,34 @@ onUnmounted(() => {
           v-for="line in paginatedLines"
           :key="line.id"
           :to="`/line/${line.slug}`"
-          class="group bg-[#111111] hover:bg-[#161616] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-all cursor-pointer text-left block"
+          class="group bg-[#FFFFFF] hover:border-[#8C959F] border border-[#D0D7DE] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-all cursor-pointer text-left block shadow-sm"
         >
           <div>
             <div class="flex items-center justify-between gap-1 mb-2">
-              <span class="text-[9px] sm:text-[10px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded truncate max-w-[70px] sm:max-w-[100px]">
+              <span class="text-[9px] sm:text-[10px] font-mono text-[#656D76] bg-[#F6F8FA] border border-[#D0D7DE] px-1.5 py-0.5 rounded truncate max-w-[70px] sm:max-w-[100px]">
                 {{ line.slug }}
               </span>
-              <span class="text-[10px] sm:text-[11px] text-[#E5E5E5] flex items-center gap-1 font-mono flex-shrink-0">
-                <Layers class="w-3 h-3 text-[#888888]" />
+              <span class="text-[10px] sm:text-[11px] text-[#656D76] flex items-center gap-1 font-mono flex-shrink-0">
+                <Layers class="w-3 h-3 text-[#656D76]" />
                 <span>{{ line.chemicals ? line.chemicals.length : (line.chemical_ids ? line.chemical_ids.length : 0) }}<span class="hidden sm:inline"> Bahan</span></span>
               </span>
             </div>
 
-            <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] line-clamp-1 transition-colors">
+            <h3 class="text-sm sm:text-base font-bold text-[#1F2328] line-clamp-1 transition-colors group-hover:text-[#24338A]">
               {{ line.name }}
             </h3>
 
-            <p class="text-[11px] sm:text-xs text-[#888888] sm:text-[#E5E5E5] mt-1 line-clamp-1">
+            <p class="text-[11px] sm:text-xs text-[#656D76] mt-1 line-clamp-1">
               {{ line.location || 'Area Produksi' }}
             </p>
           </div>
 
-          <div class="pt-2.5 sm:pt-3 mt-3 sm:mt-4 border-t border-[#262626] flex items-center justify-between gap-1">
-            <span class="text-[10px] sm:text-[11px] text-[#888888] font-mono">
-              <span class="sm:hidden">ADIS Q-SDS</span>
-              <span class="hidden sm:inline">ADIS Q-SDS</span>
+          <div class="pt-2.5 sm:pt-3 mt-3 sm:mt-4 border-t border-[#D0D7DE] flex items-center justify-between gap-1">
+            <span class="text-[10px] sm:text-[11px] text-[#656D76] font-mono">
+              <span>Q-SDS</span>
             </span>
             <span
-              class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded bg-[#1A1A1A] group-hover:bg-[#222222] border border-[#262626] group-hover:border-[#404040] text-xs font-medium text-[#E5E5E5] group-hover:text-[#FFFFFF] transition-colors flex-shrink-0"
+              class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded bg-[#F6F8FA] group-hover:bg-[#EAEFF2] border border-[#D0D7DE] group-hover:border-[#8C959F] text-xs font-medium text-[#1F2328] transition-colors flex-shrink-0"
             >
               <span>Buka</span>
               <ArrowRight class="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -586,10 +585,10 @@ onUnmounted(() => {
       <!-- Pagination Controls (Per 12 Production Lines) -->
       <div 
         v-if="filteredLines.length > ITEMS_PER_PAGE" 
-        class="pt-4 border-t border-[#262626] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
+        class="pt-4 border-t border-[#D0D7DE] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
       >
-        <div class="text-[11px] font-mono text-[#888888]">
-          Halaman <span class="text-white font-semibold">{{ currentPage }}</span> dari <span class="text-white font-semibold">{{ totalPages }}</span>
+        <div class="text-[11px] font-mono text-[#656D76]">
+          Halaman <span class="text-[#1F2328] font-semibold">{{ currentPage }}</span> dari <span class="text-[#1F2328] font-semibold">{{ totalPages }}</span>
         </div>
 
         <div class="flex items-center gap-1.5">
@@ -598,7 +597,7 @@ onUnmounted(() => {
             type="button"
             @click="setPage(currentPage - 1)"
             :disabled="currentPage === 1"
-            class="px-2.5 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border border-[#262626] disabled:opacity-40 disabled:hover:bg-[#111111] disabled:hover:text-[#E5E5E5] disabled:cursor-not-allowed transition-colors flex items-center gap-1 text-xs"
+            class="px-2.5 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border border-[#D0D7DE] disabled:opacity-40 disabled:hover:bg-[#F6F8FA] disabled:hover:text-[#1F2328] disabled:cursor-not-allowed transition-colors flex items-center gap-1 text-xs"
             title="Halaman Sebelumnya"
           >
             <ChevronLeft class="w-3.5 h-3.5" />
@@ -615,10 +614,10 @@ onUnmounted(() => {
               :disabled="typeof p !== 'number'"
               class="min-w-[32px] h-8 px-2 rounded-md text-xs font-mono transition-colors flex items-center justify-center border"
               :class="p === currentPage 
-                ? 'bg-[#E9543B] border-[#E9543B] text-white font-bold' 
+                ? 'bg-[#24338A] border-[#24338A] text-white font-bold' 
                 : typeof p === 'number'
-                  ? 'bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border-[#262626]'
-                  : 'bg-transparent border-transparent text-[#666666] cursor-default'"
+                  ? 'bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border-[#D0D7DE]'
+                  : 'bg-transparent border-transparent text-[#656D76] cursor-default'"
             >
               {{ p }}
             </button>
@@ -629,7 +628,7 @@ onUnmounted(() => {
             type="button"
             @click="setPage(currentPage + 1)"
             :disabled="currentPage === totalPages"
-            class="px-2.5 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border border-[#262626] disabled:opacity-40 disabled:hover:bg-[#111111] disabled:hover:text-[#E5E5E5] disabled:cursor-not-allowed transition-colors flex items-center gap-1 text-xs"
+            class="px-2.5 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border border-[#D0D7DE] disabled:opacity-40 disabled:hover:bg-[#F6F8FA] disabled:hover:text-[#1F2328] disabled:cursor-not-allowed transition-colors flex items-center gap-1 text-xs"
             title="Halaman Selanjutnya"
           >
             <span class="hidden sm:inline">Selanjutnya</span>

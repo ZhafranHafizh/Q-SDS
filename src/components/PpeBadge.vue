@@ -42,7 +42,7 @@ const iconComponent = computed(() => iconMap[props.ppeKey] || Shield);
 
 <template>
   <div 
-    class="inline-flex items-center rounded bg-[#1A1A1A] border border-[#262626] select-none"
+    class="inline-flex items-center rounded bg-[#F6F8FA] border border-[#D0D7DE] select-none"
     :class="[
       size === 'small' || size === 'compact' 
         ? 'gap-1 px-1.5 py-0.5 text-[10px]' 
@@ -52,11 +52,11 @@ const iconComponent = computed(() => iconMap[props.ppeKey] || Shield);
   >
     <component 
       :is="iconComponent" 
-      class="flex-shrink-0 text-[#888888]" 
+      class="flex-shrink-0 text-[#24338A]" 
       :class="size === 'small' || size === 'compact' ? 'w-3 h-3' : 'w-3.5 h-3.5'"
     />
     <span 
-      class="text-[#E5E5E5] font-medium truncate"
+      class="text-[#1F2328] font-medium truncate"
       :class="size === 'small' || size === 'compact' ? 'max-w-[130px] sm:max-w-[160px]' : 'max-w-[180px]'"
     >
       {{ info.name }}

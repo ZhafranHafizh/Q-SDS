@@ -90,24 +90,24 @@ onMounted(() => {
     <Transition name="settings-slide-up">
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 overflow-y-auto bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4"
+        class="fixed inset-0 z-50 overflow-y-auto bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
         @click.self="emit('close')"
       >
         <div
-          class="settings-modal-card bg-[#111111] border border-[#262626] rounded-t-xl sm:rounded-lg w-full max-w-md overflow-hidden text-[#E5E5E5] shadow-2xl flex flex-col max-h-[90vh]"
+          class="settings-modal-card bg-[#FFFFFF] border border-[#D0D7DE] rounded-t-xl sm:rounded-lg w-full max-w-md overflow-hidden text-[#1F2328] shadow-lg flex flex-col max-h-[90vh]"
           @click.stop
         >
           <!-- Header Modal -->
-          <div class="px-4 py-3.5 border-b border-[#262626] flex items-center justify-between bg-[#111111] flex-shrink-0">
+          <div class="px-4 py-3.5 border-b border-[#D0D7DE] flex items-center justify-between bg-[#FFFFFF] flex-shrink-0">
             <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded bg-[#1A1A1A] border border-[#262626] flex items-center justify-center text-[#E9543B]">
+              <div class="w-7 h-7 rounded bg-[#F6F8FA] border border-[#D0D7DE] flex items-center justify-center text-[#24338A]">
                 <Settings class="w-4 h-4" />
               </div>
               <div>
-                <h3 class="font-bold text-sm text-[#FFFFFF] tracking-tight">
+                <h3 class="font-bold text-sm text-[#1F2328] tracking-tight">
                   Pengaturan
                 </h3>
-                <p class="text-[11px] text-[#888888]">
+                <p class="text-[11px] text-[#656D76]">
                   Konfigurasi sinkronisasi & data offline
                 </p>
               </div>
@@ -115,7 +115,7 @@ onMounted(() => {
 
             <button
               @click="emit('close')"
-              class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#888888] hover:text-[#FFFFFF] border border-[#262626] transition-colors"
+              class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors"
               title="Tutup"
             >
               <X class="w-4 h-4" />
@@ -128,59 +128,59 @@ onMounted(() => {
             <button
               type="button"
               @click="openNotificationsFromSettings"
-              class="w-full p-3.5 rounded-lg bg-[#000000] hover:bg-[#161616] border border-[#262626] hover:border-[#404040] transition-colors flex items-center justify-between text-left group"
+              class="w-full p-3.5 rounded-lg bg-[#FFFFFF] hover:bg-[#F6F8FA] border border-[#D0D7DE] hover:border-[#8C959F] transition-colors flex items-center justify-between text-left group shadow-xs"
             >
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-md bg-[#161616] border border-[#262626] flex items-center justify-center text-[#E9543B]">
+                <div class="w-8 h-8 rounded-md bg-[#F6F8FA] border border-[#D0D7DE] flex items-center justify-center text-[#24338A]">
                   <Bell class="w-4 h-4" />
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold text-white group-hover:text-[#E9543B] transition-colors">
+                    <span class="text-xs font-semibold text-[#1F2328] group-hover:text-[#24338A] transition-colors">
                       Menu Notifikasi
                     </span>
                     <span
                       v-if="unreadCount > 0"
-                      class="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#E9543B] text-white"
+                      class="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-red-50 text-red-600 border border-red-200"
                     >
                       {{ unreadCount }} Baru
                     </span>
                   </div>
-                  <p class="text-[11px] text-[#888888]">
+                  <p class="text-[11px] text-[#656D76]">
                     Bahan kimia baru & pembaruan bagian produksi
                   </p>
                 </div>
               </div>
 
-              <ChevronRight class="w-4 h-4 text-[#888888] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+              <ChevronRight class="w-4 h-4 text-[#656D76] group-hover:text-[#1F2328] group-hover:translate-x-0.5 transition-all" />
             </button>
 
             <!-- ITEM 1: TOGGLE SINKRONISASI OTOMATIS -->
-            <div class="p-3.5 rounded-lg bg-[#000000] border border-[#262626] space-y-3">
+            <div class="p-3.5 rounded-lg bg-[#F6F8FA] border border-[#D0D7DE] space-y-3">
               <div class="flex items-center justify-between gap-3">
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold text-[#FFFFFF]">Sinkronisasi Otomatis</span>
+                    <span class="text-xs font-semibold text-[#1F2328]">Sinkronisasi Otomatis</span>
                     <span
                       class="text-[9px] font-mono px-1.5 py-0.2 rounded border"
-                      :class="isAutoSyncEnabled ? 'bg-emerald-950/60 text-emerald-400 border-emerald-900/60' : 'bg-neutral-900 text-neutral-400 border-neutral-800'"
+                      :class="isAutoSyncEnabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold' : 'bg-neutral-100 text-neutral-600 border-neutral-200'"
                     >
                       {{ isAutoSyncEnabled ? 'Aktif' : 'Nonaktif' }}
                     </span>
                   </div>
-                  <p class="text-[11px] text-[#888888] leading-relaxed">
+                  <p class="text-[11px] text-[#656D76] leading-relaxed">
                     Simpan data ke perangkat secara otomatis.
                   </p>
                 </div>
 
-                <!-- Toggle Switch (Nike Orange when active) -->
+                <!-- Toggle Switch -->
                 <button
                   type="button"
                   role="switch"
                   :aria-checked="isAutoSyncEnabled"
                   @click="handleToggleAutoSync"
                   class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none"
-                  :class="isAutoSyncEnabled ? 'bg-[#E9543B]' : 'bg-[#262626]'"
+                  :class="isAutoSyncEnabled ? 'bg-[#24338A]' : 'bg-[#D0D7DE]'"
                 >
                   <span
                     aria-hidden="true"
@@ -192,27 +192,27 @@ onMounted(() => {
             </div>
 
             <!-- ITEM 2: STATUS DATA OFFLINE & MANUAL SYNC -->
-            <div class="p-3.5 rounded-lg bg-[#161616] border border-[#262626] space-y-3">
+            <div class="p-3.5 rounded-lg bg-[#F6F8FA] border border-[#D0D7DE] space-y-3">
               <div class="flex items-center justify-between text-xs">
-                <span class="text-[#888888] font-mono uppercase text-[10px]">Data Offline di Perangkat</span>
+                <span class="text-[#656D76] font-mono uppercase text-[10px]">Data Offline di Perangkat</span>
                 <div class="flex items-center gap-1.5 text-[11px]">
-                  <span class="w-2 h-2 rounded-full" :class="isOnline ? 'bg-emerald-400' : 'bg-neutral-500'"></span>
-                  <span class="text-[#E5E5E5] font-mono">{{ isOnline ? 'Online' : 'Offline' }}</span>
+                  <span class="w-2 h-2 rounded-full" :class="isOnline ? 'bg-emerald-500' : 'bg-neutral-400'"></span>
+                  <span class="text-[#1F2328] font-mono font-medium">{{ isOnline ? 'Online' : 'Offline' }}</span>
                 </div>
               </div>
 
               <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-[#111111] border border-[#262626] rounded p-2">
-                  <div class="text-[10px] text-[#888888] font-mono">Bagian</div>
-                  <div class="text-sm font-bold text-white mt-0.5">{{ syncStats?.totalLines ?? '-' }}</div>
+                <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded p-2 shadow-xs">
+                  <div class="text-[10px] text-[#656D76] font-mono">Bagian</div>
+                  <div class="text-sm font-bold text-[#1F2328] mt-0.5">{{ syncStats?.totalLines ?? '-' }}</div>
                 </div>
-                <div class="bg-[#111111] border border-[#262626] rounded p-2">
-                  <div class="text-[10px] text-[#888888] font-mono">Bahan</div>
-                  <div class="text-sm font-bold text-white mt-0.5">{{ syncStats?.totalChemicals ?? '-' }}</div>
+                <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded p-2 shadow-xs">
+                  <div class="text-[10px] text-[#656D76] font-mono">Bahan</div>
+                  <div class="text-sm font-bold text-[#1F2328] mt-0.5">{{ syncStats?.totalChemicals ?? '-' }}</div>
                 </div>
-                <div class="bg-[#111111] border border-[#262626] rounded p-2">
-                  <div class="text-[10px] text-[#888888] font-mono">ADIS Q-SDS</div>
-                  <div class="text-sm font-bold text-white mt-0.5">{{ syncStats?.downloadedPdfs ?? '-' }}</div>
+                <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded p-2 shadow-xs">
+                  <div class="text-[10px] text-[#656D76] font-mono">ADIS Q-SDS</div>
+                  <div class="text-sm font-bold text-[#1F2328] mt-0.5">{{ syncStats?.downloadedPdfs ?? '-' }}</div>
                 </div>
               </div>
 
@@ -221,17 +221,17 @@ onMounted(() => {
                 type="button"
                 @click="handleManualSync"
                 :disabled="isSyncing || !isOnline"
-                class="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-md bg-[#111111] hover:bg-[#222222] border border-[#262626] hover:border-[#404040] text-xs font-semibold text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                class="w-full inline-flex items-center justify-center gap-2 py-2 px-3 rounded-md bg-[#FFFFFF] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-xs font-semibold text-[#1F2328] transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
               >
-                <RefreshCw v-if="isSyncing" class="w-3.5 h-3.5 text-[#E9543B] animate-spin" />
-                <CloudDownload v-else class="w-3.5 h-3.5 text-[#E9543B]" />
+                <RefreshCw v-if="isSyncing" class="w-3.5 h-3.5 text-[#24338A] animate-spin" />
+                <CloudDownload v-else class="w-3.5 h-3.5 text-[#24338A]" />
                 <span>{{ isSyncing ? 'Sedang Menyinkronkan...' : 'Sinkronkan Manual Sekarang' }}</span>
               </button>
             </div>
 
             <!-- INFO TAMBAHAN -->
-            <div class="flex items-start gap-2 text-[11px] text-[#888888] bg-[#0c0c0c] p-2.5 rounded border border-[#262626]">
-              <Info class="w-3.5 h-3.5 text-[#888888] flex-shrink-0 mt-0.5" />
+            <div class="flex items-start gap-2 text-[11px] text-[#656D76] bg-[#FFFFFF] p-2.5 rounded border border-[#D0D7DE]">
+              <Info class="w-3.5 h-3.5 text-[#656D76] flex-shrink-0 mt-0.5" />
               <p class="leading-relaxed">
                 Jika dimatikan, dokumen baru hanya akan diunduh saat Anda menekan tombol sinkronisasi secara manual.
               </p>

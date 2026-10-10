@@ -567,19 +567,19 @@ onMounted(() => {
 <template>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <!-- Header Admin (GitHub Settings Style) -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#262626]">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#D0D7DE]">
       <div>
-        <h1 class="text-xl font-bold text-[#FFFFFF] tracking-tight">
+        <h1 class="text-xl font-bold text-[#1F2328] tracking-tight">
           Administrator
         </h1>
-        <p class="text-xs text-[#E5E5E5] mt-1">
+        <p class="text-xs text-[#656D76] mt-1">
           Pengelolaan master data bahan kimia, bagian produksi, dan pencetakan stiker label QR.
         </p>
       </div>
 
       <button 
         @click="loadData"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium border border-[#262626] transition-colors self-start sm:self-auto"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] transition-colors self-start sm:self-auto shadow-xs"
       >
         <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
         <span>Segarkan Data</span>
@@ -589,26 +589,26 @@ onMounted(() => {
     <!-- Feedback Message Banner (Flat, No Glow) -->
     <div 
       v-if="statusMessage" 
-      class="bg-[#111111] border border-emerald-600 text-emerald-400 text-xs p-3 rounded-md flex items-center justify-between"
+      class="bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs p-3 rounded-md flex items-center justify-between"
     >
       <div class="flex items-center gap-2">
-        <CheckCircle2 class="w-4 h-4 flex-shrink-0" />
+        <CheckCircle2 class="w-4 h-4 text-emerald-600 flex-shrink-0" />
         <span>{{ statusMessage }}</span>
       </div>
-      <button @click="statusMessage = null" class="text-emerald-400 hover:text-white text-xs underline font-mono">
+      <button @click="statusMessage = null" class="text-emerald-700 hover:text-emerald-900 text-xs underline font-mono">
         Tutup
       </button>
     </div>
 
     <div 
       v-if="errorMessage" 
-      class="bg-[#111111] border border-[#E9543B] text-[#FFFFFF] text-xs p-3 rounded-md flex items-center justify-between"
+      class="bg-red-50 border border-red-300 text-red-800 text-xs p-3 rounded-md flex items-center justify-between"
     >
       <div class="flex items-center gap-2">
-        <AlertCircle class="w-4 h-4 text-[#E9543B] flex-shrink-0" />
+        <AlertCircle class="w-4 h-4 text-red-600 flex-shrink-0" />
         <span>{{ errorMessage }}</span>
       </div>
-      <button @click="errorMessage = null" class="text-[#888888] hover:text-white text-xs underline font-mono">
+      <button @click="errorMessage = null" class="text-red-700 hover:text-red-900 text-xs underline font-mono">
         Tutup
       </button>
     </div>
@@ -616,17 +616,17 @@ onMounted(() => {
     <!-- PILIHAN MENU UTAMA ADMIN (Grid Ringkas & Scalable) -->
     <div v-if="!activeTab" class="space-y-4">
       <!-- Section Header Ringkas -->
-      <div class="flex items-center justify-between pb-2.5 border-b border-[#262626]">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[#D0D7DE]">
         <div>
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-[#888888]">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[#656D76]">
             Menu Administrasi
           </h2>
-          <p class="text-[11px] text-[#666666] mt-0.5">
+          <p class="text-[11px] text-[#656D76] mt-0.5">
             Pilih modul untuk mengelola data operasional sistem.
           </p>
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-[11px] font-mono text-[#888888] px-2 py-0.5 rounded bg-[#111111] border border-[#262626]">
+          <span class="text-[11px] font-mono text-[#656D76] px-2 py-0.5 rounded bg-[#F6F8FA] border border-[#D0D7DE]">
             {{ adminModules.length }} Modul Aktif
           </span>
         </div>
@@ -639,25 +639,25 @@ onMounted(() => {
           :key="mod.id"
           type="button"
           @click="selectTab(mod.id)"
-          class="group relative text-left bg-[#111111] border border-[#262626] hover:border-[#E9543B] rounded-lg p-3.5 flex flex-col justify-between transition-all duration-150 hover:bg-[#161616] cursor-pointer"
+          class="group relative text-left bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#24338A] rounded-lg p-3.5 flex flex-col justify-between transition-all duration-150 hover:bg-[#F6F8FA] cursor-pointer shadow-xs"
         >
           <!-- Baris Atas: Icon & Badge Counter -->
           <div class="flex items-center justify-between mb-3">
-            <div class="w-8 h-8 rounded-md bg-[#1A1A1A] border border-[#262626] group-hover:border-[#E9543B]/40 flex items-center justify-center text-[#E9543B] transition-colors">
+            <div class="w-8 h-8 rounded-md bg-[#F6F8FA] border border-[#D0D7DE] group-hover:border-[#24338A] flex items-center justify-center text-[#24338A] transition-colors">
               <component :is="mod.icon" class="w-4 h-4" />
             </div>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1A1A1A] border border-[#262626] text-[#A3A3A3]">
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F6F8FA] border border-[#D0D7DE] text-[#656D76]">
               {{ mod.badge }}
             </span>
           </div>
 
           <!-- Baris Bawah: Judul & Deskripsi Ringkas -->
           <div>
-            <h3 class="text-xs font-bold text-white group-hover:text-[#E9543B] transition-colors flex items-center justify-between">
+            <h3 class="text-xs font-bold text-[#1F2328] group-hover:text-[#24338A] transition-colors flex items-center justify-between">
               <span>{{ mod.title }}</span>
-              <ChevronRight class="w-3.5 h-3.5 text-[#666666] group-hover:text-[#E9543B] group-hover:translate-x-0.5 transition-all flex-shrink-0 ml-1" />
+              <ChevronRight class="w-3.5 h-3.5 text-[#656D76] group-hover:text-[#24338A] group-hover:translate-x-0.5 transition-all flex-shrink-0 ml-1" />
             </h3>
-            <p class="text-[11px] text-[#888888] mt-1 leading-snug line-clamp-1">
+            <p class="text-[11px] text-[#656D76] mt-1 leading-snug line-clamp-1">
               {{ mod.description }}
             </p>
           </div>
@@ -668,12 +668,12 @@ onMounted(() => {
     <!-- KONTEN MODUL TERPILIH (Lini Produksi atau Katalog Bahan Kimia) -->
     <div v-else class="space-y-6">
       <!-- Sub Navigation Bar (Kembali ke Pilihan Menu & Quick Switch) -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#262626]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#D0D7DE]">
         <button
           @click="selectTab(null)"
-          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#1a1a1a] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium border border-[#262626] hover:border-[#404040] transition-colors self-start"
+          class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] hover:border-[#8C959F] transition-colors self-start shadow-xs"
         >
-          <ArrowLeft class="w-3.5 h-3.5 text-[#E9543B]" />
+          <ArrowLeft class="w-3.5 h-3.5 text-[#24338A]" />
           <span>Kembali ke Pilihan Menu</span>
         </button>
 
@@ -683,8 +683,8 @@ onMounted(() => {
             @click="selectTab('lines')"
             class="px-3 py-1.5 text-xs font-medium rounded-md border flex items-center gap-1.5 transition-colors"
             :class="activeTab === 'lines' 
-              ? 'bg-[#E9543B] border-[#E9543B] text-white font-semibold' 
-              : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-[#E5E5E5] hover:bg-[#1a1a1a]'"
+              ? 'bg-[#24338A] border-[#24338A] text-white font-semibold shadow-xs' 
+              : 'bg-[#FFFFFF] border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] hover:bg-[#F6F8FA]'"
           >
             <Layers class="w-3.5 h-3.5" />
             <span>Bagian Produksi ({{ productionLines.length }})</span>
@@ -694,8 +694,8 @@ onMounted(() => {
             @click="selectTab('chemicals')"
             class="px-3 py-1.5 text-xs font-medium rounded-md border flex items-center gap-1.5 transition-colors"
             :class="activeTab === 'chemicals' 
-              ? 'bg-[#E9543B] border-[#E9543B] text-white font-semibold' 
-              : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-[#E5E5E5] hover:bg-[#1a1a1a]'"
+              ? 'bg-[#24338A] border-[#24338A] text-white font-semibold shadow-xs' 
+              : 'bg-[#FFFFFF] border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] hover:bg-[#F6F8FA]'"
           >
             <Database class="w-3.5 h-3.5" />
             <span>Katalog Bahan ({{ chemicals.length }})</span>
@@ -705,8 +705,8 @@ onMounted(() => {
             @click="selectTab('raw-sds')"
             class="px-3 py-1.5 text-xs font-medium rounded-md border flex items-center gap-1.5 transition-colors"
             :class="activeTab === 'raw-sds' 
-              ? 'bg-[#E9543B] border-[#E9543B] text-white font-semibold' 
-              : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-[#E5E5E5] hover:bg-[#1a1a1a]'"
+              ? 'bg-[#24338A] border-[#24338A] text-white font-semibold shadow-xs' 
+              : 'bg-[#FFFFFF] border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] hover:bg-[#F6F8FA]'"
           >
             <FileUp class="w-3.5 h-3.5" />
             <span>SDS Mentah / Vendor ({{ rawSdsList.length }})</span>
@@ -718,18 +718,18 @@ onMounted(() => {
       <div v-if="activeTab === 'lines'" class="space-y-4">
         <!-- Header Daftar & Tombol Tambah -->
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-[#FFFFFF] flex items-center gap-1.5">
-            <Printer class="w-4 h-4 text-[#888888]" />
+          <h2 class="text-sm font-bold text-[#1F2328] flex items-center gap-1.5">
+            <Printer class="w-4 h-4 text-[#656D76]" />
             <span>Daftar Bagian &amp; Cetak Lembar QR (Kertas A4)</span>
           </h2>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-[#888888] font-mono">
+            <span class="text-xs text-[#656D76] font-mono">
               {{ productionLines.length }} Bagian
             </span>
             <button 
               type="button"
               @click="cancelEditLine(); isLineFormModalOpen = true"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold transition-colors shadow-xs"
             >
               <PlusCircle class="w-3.5 h-3.5" />
               <span>Tambah Bagian</span>
@@ -742,52 +742,52 @@ onMounted(() => {
           <div 
             v-for="line in productionLines" 
             :key="line.id"
-            class="bg-[#111111] border border-[#262626] hover:border-[#383838] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3"
+            class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3 shadow-xs"
           >
             <div class="space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded">
+                <span class="text-[10px] font-mono text-[#656D76] bg-[#F6F8FA] border border-[#D0D7DE] px-1.5 py-0.5 rounded">
                   /line/{{ line.slug }}
                 </span>
-                <span class="text-[10px] font-mono text-[#E5E5E5] px-1.5 py-0.5 rounded bg-[#181818] border border-[#262626]">
+                <span class="text-[10px] font-mono text-[#1F2328] px-1.5 py-0.5 rounded bg-[#F6F8FA] border border-[#D0D7DE]">
                   {{ (line.chemical_ids || []).length }} zat aktif
                 </span>
               </div>
-              <h3 class="text-sm font-bold text-white leading-snug">{{ line.name }}</h3>
-              <p class="text-xs text-[#888888] flex items-center gap-1.5 truncate">
-                <MapPin class="w-3.5 h-3.5 text-[#666666] flex-shrink-0" />
+              <h3 class="text-sm font-bold text-[#1F2328] leading-snug">{{ line.name }}</h3>
+              <p class="text-xs text-[#656D76] flex items-center gap-1.5 truncate">
+                <MapPin class="w-3.5 h-3.5 text-[#656D76] flex-shrink-0" />
                 <span class="truncate">{{ line.location || 'Area Produksi' }}</span>
               </p>
             </div>
 
-            <div class="pt-2.5 border-t border-[#1C1C1C] flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="pt-2.5 border-t border-[#D0D7DE] flex items-center justify-between gap-1.5 flex-wrap">
               <router-link 
                 :to="`/line/${line.slug}`"
-                class="px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium border border-[#262626] transition-colors"
+                class="px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] transition-colors"
               >
                 Detail
               </router-link>
               <div class="flex items-center gap-1">
                 <button 
                   @click="editLine(line)"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium border border-[#262626] transition-colors"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] transition-colors"
                 >
-                  <Pencil class="w-3 h-3 text-[#888888]" />
+                  <Pencil class="w-3 h-3 text-[#656D76]" />
                   <span>Edit</span>
                 </button>
                 <button 
                   @click="promptDeleteLine(line)"
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1A1A1A] hover:bg-red-950/80 text-neutral-400 hover:text-red-400 text-xs font-medium border border-[#262626] hover:border-red-900 transition-colors"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-red-50 text-[#656D76] hover:text-red-600 text-xs font-medium border border-[#D0D7DE] hover:border-red-300 transition-colors"
                   title="Hapus Bagian"
                 >
                   <Trash2 class="w-3 h-3" />
                 </button>
                 <button 
                   @click="openPrintModal(line)"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#FFFFFF] text-xs font-semibold border border-[#262626] transition-colors"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#24338A] text-xs font-semibold border border-[#D0D7DE] hover:border-[#24338A] transition-colors"
                   title="Cetak Dokumen QR Kertas A4"
                 >
-                  <Printer class="w-3 h-3 text-[#E9543B]" />
+                  <Printer class="w-3 h-3 text-[#24338A]" />
                   <span>Cetak (A4)</span>
                 </button>
               </div>
@@ -795,10 +795,10 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-else class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center space-y-2">
-          <Layers class="w-8 h-8 mx-auto text-[#666666]" />
-          <p class="text-xs font-semibold text-white">Belum ada bagian produksi yang terdaftar.</p>
-          <p class="text-[11px] text-[#888888]">Klik tombol "Tambah Bagian" di atas untuk membuat bagian pertama.</p>
+        <div v-else class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-8 text-center space-y-2">
+          <Layers class="w-8 h-8 mx-auto text-[#656D76]" />
+          <p class="text-xs font-semibold text-[#1F2328]">Belum ada bagian produksi yang terdaftar.</p>
+          <p class="text-[11px] text-[#656D76]">Klik tombol "Tambah Bagian" di atas untuk membuat bagian pertama.</p>
         </div>
       </div>
 
@@ -806,16 +806,16 @@ onMounted(() => {
     <div v-if="activeTab === 'chemicals'" class="space-y-4">
       <!-- Header Daftar & Tombol Tambah -->
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-[#FFFFFF] flex items-center gap-1.5">
-          <Database class="w-4 h-4 text-[#888888]" />
+        <h2 class="text-sm font-bold text-[#1F2328] flex items-center gap-1.5">
+          <Database class="w-4 h-4 text-[#656D76]" />
           <span>Katalog Bahan Kimia Terdaftar</span>
         </h2>
         <div class="flex items-center gap-2">
-          <span class="text-xs text-[#888888] font-mono">{{ chemicals.length }} Bahan</span>
+          <span class="text-xs text-[#656D76] font-mono">{{ chemicals.length }} Bahan</span>
           <button 
             type="button"
             @click="cancelEditChemical(); isChemFormModalOpen = true"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold transition-colors shadow-xs"
           >
             <PlusCircle class="w-3.5 h-3.5" />
             <span>Tambah Bahan</span>
@@ -828,28 +828,28 @@ onMounted(() => {
         <div 
           v-for="chem in chemicals" 
           :key="chem.id"
-          class="bg-[#111111] border border-[#262626] hover:border-[#383838] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3"
+          class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3 shadow-xs"
         >
           <div class="space-y-2">
             <!-- Header Baris Atas: Kode & Kategori -->
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
-              <span class="text-[10px] font-mono font-bold text-[#E9543B] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded uppercase">
+              <span class="text-[10px] font-mono font-bold text-[#24338A] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded uppercase">
                 {{ chem.code }}
               </span>
-              <span class="text-[11px] text-[#888888] truncate max-w-[150px]">
+              <span class="text-[11px] text-[#656D76] truncate max-w-[150px]">
                 {{ chem.category || 'Bahan Kimia' }}
               </span>
             </div>
 
             <!-- Nama Bahan Kimia -->
-            <h3 class="text-sm font-bold text-white leading-snug line-clamp-2" :title="chem.name">
+            <h3 class="text-sm font-bold text-[#1F2328] leading-snug line-clamp-2" :title="chem.name">
               {{ chem.name }}
             </h3>
 
             <!-- Tautan SDS Raw Vendor (jika ada) -->
             <div v-if="chem.raw_sds_id || chem.raw_sds" class="pt-0.5">
               <span 
-                class="text-[10px] font-mono text-[#E9543B] bg-[#E9543B]/10 border border-[#E9543B]/30 px-1.5 py-0.5 rounded inline-flex items-center gap-1 max-w-full"
+                class="text-[10px] font-mono text-[#24338A] bg-[#F6F8FA] border border-[#D0D7DE] px-1.5 py-0.5 rounded inline-flex items-center gap-1 max-w-full font-medium"
                 :title="`Tertaut ke SDS Raw: ${chem.raw_sds?.title || getRawSdsTitle(chem.raw_sds_id)}`"
               >
                 <FileUp class="w-2.5 h-2.5 flex-shrink-0" />
@@ -878,27 +878,27 @@ onMounted(() => {
           </div>
 
           <!-- Tombol Aksi di Bawah Kartu -->
-          <div class="pt-2.5 border-t border-[#1C1C1C] flex items-center justify-between gap-1.5 flex-wrap">
+          <div class="pt-2.5 border-t border-[#D0D7DE] flex items-center justify-between gap-1.5 flex-wrap">
             <!-- Berkas PDF -->
             <div class="flex items-center gap-1">
               <a 
                 v-if="chem.pdf_url" 
                 :href="chem.pdf_url" 
                 target="_blank"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-[11px] font-mono border border-[#262626] transition-colors"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-[11px] font-mono border border-[#D0D7DE] transition-colors"
                 title="Buka Dokumen PDF Ready"
               >
-                <FileText class="w-3 h-3 text-[#888888]" />
+                <FileText class="w-3 h-3 text-[#656D76]" />
                 <span>PDF Ready</span>
               </a>
               <button 
                 v-if="getRawSdsPdf(chem)" 
                 type="button"
                 @click="openPdfPreview(getRawSdsPdf(chem), `Dokumen Raw Asal: ${chem.raw_sds?.title || getRawSdsTitle(chem.raw_sds_id)}`)"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E9543B] hover:text-white text-[11px] font-mono border border-[#E9543B]/40 hover:border-[#E9543B] transition-colors"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-[#24338A] text-[11px] font-mono border border-blue-200 transition-colors font-medium"
                 title="Buka Dokumen PDF Raw"
               >
-                <FileUp class="w-3 h-3 text-[#E9543B]" />
+                <FileUp class="w-3 h-3 text-[#24338A]" />
                 <span>PDF Raw</span>
               </button>
             </div>
@@ -907,15 +907,15 @@ onMounted(() => {
             <div class="flex items-center gap-1">
               <button 
                 @click="editChemical(chem)"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-[11px] font-mono border border-[#262626] transition-colors"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-[11px] font-mono border border-[#D0D7DE] transition-colors"
                 title="Edit Bahan"
               >
-                <Pencil class="w-3 h-3 text-[#888888]" />
+                <Pencil class="w-3 h-3 text-[#656D76]" />
                 <span>Edit</span>
               </button>
               <button 
                 @click="promptDeleteChemical(chem)"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1A1A1A] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 text-[11px] font-mono border border-[#262626] hover:border-red-900 transition-colors"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F6F8FA] hover:bg-red-50 text-[#656D76] hover:text-red-600 text-[11px] font-mono border border-[#D0D7DE] hover:border-red-300 transition-colors"
                 title="Hapus Bahan"
               >
                 <Trash2 class="w-3 h-3" />
@@ -926,10 +926,10 @@ onMounted(() => {
         </div>
       </div>
 
-      <div v-else class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center space-y-2">
-        <Database class="w-8 h-8 mx-auto text-[#666666]" />
-        <p class="text-xs font-semibold text-white">Belum ada bahan kimia yang terdaftar.</p>
-        <p class="text-[11px] text-[#888888]">Klik tombol "Tambah Bahan" di atas untuk menambahkan bahan pertama.</p>
+      <div v-else class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-8 text-center space-y-2">
+        <Database class="w-8 h-8 mx-auto text-[#656D76]" />
+        <p class="text-xs font-semibold text-[#1F2328]">Belum ada bahan kimia yang terdaftar.</p>
+        <p class="text-[11px] text-[#656D76]">Klik tombol "Tambah Bahan" di atas untuk menambahkan bahan pertama.</p>
       </div>
     </div>
 
@@ -938,22 +938,22 @@ onMounted(() => {
         <!-- Header Daftar & Tombol Tambah -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-bold text-[#FFFFFF] flex items-center gap-1.5">
-              <FileUp class="w-4 h-4 text-[#888888]" />
+            <h2 class="text-sm font-bold text-[#1F2328] flex items-center gap-1.5">
+              <FileUp class="w-4 h-4 text-[#656D76]" />
               <span>Arsip Dokumen SDS Mentah (Vendor / Pemasok)</span>
             </h2>
-            <p class="text-xs text-[#888888] mt-0.5">
+            <p class="text-xs text-[#656D76] mt-0.5">
               Dokumen asli dari supplier untuk referensi silang katalog SDS Ready perusahaan.
             </p>
           </div>
           <div class="flex items-center gap-2 self-start sm:self-auto">
-            <span class="text-xs text-[#888888] font-mono">
+            <span class="text-xs text-[#656D76] font-mono">
               {{ filteredRawSdsList.length }} / {{ rawSdsList.length }} Dokumen
             </span>
             <button 
               type="button"
               @click="cancelEditRawSds(); isRawSdsFormModalOpen = true"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold transition-colors shadow-xs"
             >
               <PlusCircle class="w-3.5 h-3.5" />
               <span>Tambah SDS Mentah</span>
@@ -963,17 +963,17 @@ onMounted(() => {
 
         <!-- Bilah Pencarian Raw SDS -->
         <div class="relative">
-          <Search class="w-3.5 h-3.5 text-[#888888] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search class="w-3.5 h-3.5 text-[#656D76] absolute left-3 top-1/2 -translate-y-1/2" />
           <input 
             v-model="rawSearchQuery"
             type="text"
             placeholder="Cari dokumen SDS mentah berdasarkan judul atau deskripsi..."
-            class="w-full bg-[#111111] border border-[#262626] rounded-md pl-9 pr-3 py-1.5 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md pl-9 pr-3 py-1.5 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
           />
           <button 
             v-if="rawSearchQuery" 
             @click="rawSearchQuery = ''"
-            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#888888] hover:text-white font-mono"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#656D76] hover:text-[#1F2328] font-mono"
           >
             ✕
           </button>
@@ -984,69 +984,69 @@ onMounted(() => {
           <div 
             v-for="raw in filteredRawSdsList" 
             :key="raw.id"
-            class="bg-[#111111] border border-[#262626] hover:border-[#383838] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3"
+            class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3 shadow-xs"
           >
             <div class="space-y-2">
               <div class="flex items-center gap-2 flex-wrap justify-between">
-                <span class="text-[10px] font-mono text-[#E9543B] bg-[#E9543B]/10 border border-[#E9543B]/30 px-1.5 py-0.5 rounded">
+                <span class="text-[10px] font-mono text-[#24338A] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded font-medium">
                   Raw Vendor
                 </span>
-                <span v-if="raw.pdf_url" class="text-[10px] font-mono text-emerald-400 bg-emerald-950/30 border border-emerald-900/40 px-1.5 py-0.5 rounded inline-flex items-center gap-1">
-                  <CheckCircle2 class="w-2.5 h-2.5" />
+                <span v-if="raw.pdf_url" class="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded inline-flex items-center gap-1 font-medium">
+                  <CheckCircle2 class="w-2.5 h-2.5 text-emerald-600" />
                   <span>PDF Tersimpan</span>
                 </span>
               </div>
 
-              <h3 class="text-sm font-bold text-white leading-snug line-clamp-2" :title="raw.title">
+              <h3 class="text-sm font-bold text-[#1F2328] leading-snug line-clamp-2" :title="raw.title">
                 {{ raw.title }}
               </h3>
 
-              <p v-if="raw.description" class="text-xs text-[#CCCCCC] leading-relaxed line-clamp-2" :title="raw.description">
+              <p v-if="raw.description" class="text-xs text-[#1F2328] leading-relaxed line-clamp-2" :title="raw.description">
                 {{ raw.description }}
               </p>
-              <p v-else class="text-xs text-[#666666] italic">
+              <p v-else class="text-xs text-[#656D76] italic">
                 Tidak ada catatan tambahan untuk dokumen ini.
               </p>
 
               <!-- Bahan Terkait Tag -->
-              <div class="pt-1 text-[11px] text-[#888888] font-mono flex items-center justify-between gap-1">
+              <div class="pt-1 text-[11px] text-[#656D76] font-mono flex items-center justify-between gap-1">
                 <span>Bahan Terkait:</span>
-                <span v-if="getLinkedChemicalsCount(raw.id) > 0" class="text-white font-medium truncate max-w-[160px]">
+                <span v-if="getLinkedChemicalsCount(raw.id) > 0" class="text-[#1F2328] font-medium truncate max-w-[160px]">
                   {{ getLinkedChemicalsCount(raw.id) }} zat
                 </span>
-                <span v-else class="text-[#666666] italic">Belum ditautkan</span>
+                <span v-else class="text-[#656D76] italic">Belum ditautkan</span>
               </div>
             </div>
 
             <!-- Tombol Aksi Footer -->
-            <div class="pt-2.5 border-t border-[#1C1C1C] flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="pt-2.5 border-t border-[#D0D7DE] flex items-center justify-between gap-1.5 flex-wrap">
               <button 
                 v-if="raw.pdf_url"
                 type="button"
                 @click="openPdfPreview(raw.pdf_url, raw.title)"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E9543B] hover:text-white text-xs font-mono border border-[#E9543B]/40 hover:border-[#E9543B] transition-colors"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-[#24338A] text-xs font-mono border border-blue-200 transition-colors font-medium"
                 title="Buka Dokumen PDF Raw"
               >
-                <FileUp class="w-3 h-3 text-[#E9543B]" />
+                <FileUp class="w-3 h-3 text-[#24338A]" />
                 <span>Lihat PDF</span>
               </button>
-              <span v-else class="text-[10px] text-[#666666] italic">Tanpa PDF</span>
+              <span v-else class="text-[10px] text-[#656D76] italic">Tanpa PDF</span>
 
               <div class="flex items-center gap-1">
                 <button 
                   type="button"
                   @click="editRawSds(raw)"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-xs font-mono border border-[#262626] transition-colors"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-mono border border-[#D0D7DE] transition-colors"
                   title="Ubah dokumen SDS mentah ini"
                 >
-                  <Pencil class="w-3 h-3 text-[#888888]" />
+                  <Pencil class="w-3 h-3 text-[#656D76]" />
                   <span>Edit</span>
                 </button>
 
                 <button 
                   type="button"
                   @click="promptDeleteRawSds(raw)"
-                  class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1A1A1A] hover:bg-red-950/60 text-neutral-400 hover:text-red-400 text-xs font-mono border border-[#262626] hover:border-red-900 transition-colors"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-red-50 text-[#656D76] hover:text-red-600 text-xs font-mono border border-[#D0D7DE] hover:border-red-300 transition-colors"
                   title="Hapus dokumen SDS mentah ini"
                 >
                   <Trash2 class="w-3 h-3" />
@@ -1057,10 +1057,10 @@ onMounted(() => {
         </div>
 
         <!-- Empty State -->
-        <div v-else class="bg-[#111111] border border-[#262626] rounded-md p-8 text-center space-y-2">
-          <FileUp class="w-8 h-8 mx-auto text-[#666666]" />
-          <p class="text-xs font-semibold text-white">Tidak ada dokumen SDS mentah yang cocok.</p>
-          <p class="text-[11px] text-[#888888]">
+        <div v-else class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-8 text-center space-y-2">
+          <FileUp class="w-8 h-8 mx-auto text-[#656D76]" />
+          <p class="text-xs font-semibold text-[#1F2328]">Tidak ada dokumen SDS mentah yang cocok.</p>
+          <p class="text-[11px] text-[#656D76]">
             {{ rawSearchQuery ? 'Coba gunakan kata kunci pencarian yang berbeda.' : 'Klik tombol "Tambah SDS Mentah" di atas untuk mengunggah dokumen SDS mentah pertama dari vendor.' }}
           </p>
         </div>
@@ -1078,8 +1078,8 @@ onMounted(() => {
     >
       <form @submit.prevent="submitProductionLine" class="space-y-4 text-xs">
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
-            Nama Bagian <span class="text-[#E9543B]">*</span>
+          <label class="block font-medium text-[#1F2328] mb-1">
+            Nama Bagian <span class="text-[#24338A]">*</span>
           </label>
           <input 
             v-model="lineForm.name" 
@@ -1087,75 +1087,75 @@ onMounted(() => {
             type="text" 
             required 
             placeholder="misal: Assembling Line 2"
-            class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-2 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
           />
         </div>
 
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
-            URL Slug <span class="text-[#E9543B]">*</span>
+          <label class="block font-medium text-[#1F2328] mb-1">
+            URL Slug <span class="text-[#24338A]">*</span>
           </label>
-          <div class="flex items-center bg-[#000000] border border-[#262626] rounded-md px-2.5 py-1.5 text-xs font-mono text-[#888888]">
+          <div class="flex items-center bg-[#F6F8FA] border border-[#D0D7DE] rounded-md px-2.5 py-1.5 text-xs font-mono text-[#656D76]">
             <span>/line/</span>
             <input 
               v-model="lineForm.slug" 
               type="text" 
               required 
-              class="bg-transparent text-white font-mono flex-1 focus:outline-none ml-1"
+              class="bg-transparent text-[#1F2328] font-mono flex-1 focus:outline-none ml-1"
             />
           </div>
         </div>
 
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
+          <label class="block font-medium text-[#1F2328] mb-1">
             Area Pabrik
           </label>
           <input 
             v-model="lineForm.location" 
             type="text" 
             placeholder="misal: Gedung A - Lantai 2"
-            class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-2 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
           />
         </div>
 
         <!-- Pemetaan Checklist Bahan Kimia -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block font-medium text-[#E5E5E5]">
+            <label class="block font-medium text-[#1F2328]">
               Petakan Bahan Kimia Aktif
             </label>
-            <span class="text-[10px] font-mono text-[#888888]">
+            <span class="text-[10px] font-mono text-[#656D76]">
               {{ lineForm.selectedChemicalIds.length }} Terpilih
             </span>
           </div>
-          <div class="max-h-48 overflow-y-auto space-y-1.5 p-2.5 bg-[#000000] rounded-md border border-[#262626]">
+          <div class="max-h-48 overflow-y-auto space-y-1.5 p-2.5 bg-[#F6F8FA] rounded-md border border-[#D0D7DE]">
             <label 
               v-for="chem in chemicals" 
               :key="chem.id"
-              class="flex items-center gap-2 p-1.5 rounded hover:bg-[#111111] cursor-pointer select-none text-xs"
+              class="flex items-center gap-2 p-1.5 rounded hover:bg-[#FFFFFF] cursor-pointer select-none text-xs transition-colors"
             >
               <input 
                 type="checkbox" 
                 :value="chem.id" 
                 v-model="lineForm.selectedChemicalIds"
-                class="rounded border-[#262626] text-[#E9543B] focus:ring-[#E9543B] bg-[#000000]"
+                class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF]"
               />
               <div class="flex-1 truncate">
-                <span class="font-medium text-white">{{ chem.name }}</span>
-                <span class="text-[10px] text-[#888888] font-mono ml-1.5">({{ chem.code }})</span>
+                <span class="font-medium text-[#1F2328]">{{ chem.name }}</span>
+                <span class="text-[10px] text-[#656D76] font-mono ml-1.5">({{ chem.code }})</span>
               </div>
             </label>
-            <div v-if="chemicals.length === 0" class="text-xs text-[#888888] text-center py-2">
+            <div v-if="chemicals.length === 0" class="text-xs text-[#656D76] text-center py-2">
               Belum ada master bahan kimia.
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-3 border-t border-[#262626]">
+        <div class="flex items-center gap-2 pt-3 border-t border-[#D0D7DE]">
           <button
             type="submit"
             :disabled="isSubmittingLine"
-            class="flex-1 py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50"
+            class="flex-1 py-2 bg-[#24338A] hover:bg-[#1B2773] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50 shadow-xs"
           >
             <span v-if="isSubmittingLine">Menyimpan...</span>
             <span v-else>{{ editingLineId ? 'Simpan Perubahan Bagian' : 'Simpan Bagian Produksi' }}</span>
@@ -1163,7 +1163,7 @@ onMounted(() => {
           <button
             type="button"
             @click="cancelEditLine"
-            class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-xs font-medium rounded-md border border-[#262626] transition-colors"
+            class="px-4 py-2 bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium rounded-md border border-[#D0D7DE] transition-colors"
           >
             Tutup
           </button>
@@ -1182,40 +1182,40 @@ onMounted(() => {
     >
       <form @submit.prevent="submitChemical" class="space-y-4 text-xs">
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
-            Nama Bahan Kimia <span class="text-[#E9543B]">*</span>
+          <label class="block font-medium text-[#1F2328] mb-1">
+            Nama Bahan Kimia <span class="text-[#24338A]">*</span>
           </label>
           <input 
             v-model="chemicalForm.name" 
             type="text" 
             required 
             placeholder="misal: PU Primer 800"
-            class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-2 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
           />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-medium text-[#E5E5E5] mb-1">
-              Kode Material <span class="text-[#E9543B]">*</span>
+            <label class="block font-medium text-[#1F2328] mb-1">
+              Kode Material <span class="text-[#24338A]">*</span>
             </label>
             <input 
               v-model="chemicalForm.code" 
               type="text" 
               required 
               placeholder="CHM-PU800"
-              class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-2 text-xs font-mono uppercase text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs font-mono uppercase text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
             />
           </div>
           <div>
-            <label class="block font-medium text-[#E5E5E5] mb-1">
+            <label class="block font-medium text-[#1F2328] mb-1">
               Kategori
             </label>
             <input 
               v-model="chemicalForm.category" 
               type="text" 
               placeholder="Primer / Lem"
-              class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-2 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
             />
           </div>
         </div>
@@ -1223,37 +1223,37 @@ onMounted(() => {
         <!-- Tautan Dokumen SDS Mentah (Vendor Asal) -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block font-medium text-[#E5E5E5]">
+            <label class="block font-medium text-[#1F2328]">
               Tautan SDS Mentah (Raw Vendor)
             </label>
             <button
               type="button"
               @click="isChemFormModalOpen = false; selectTab('raw-sds'); isRawSdsFormModalOpen = true;"
-              class="text-[11px] text-[#E9543B] hover:underline font-mono"
+              class="text-[11px] text-[#24338A] hover:underline font-mono font-medium"
             >
               + Upload SDS Raw Baru
             </button>
           </div>
           <select 
             v-model="chemicalForm.raw_sds_id"
-            class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:border-[#E9543B] transition-colors"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A] transition-colors"
           >
             <option :value="null">-- Tidak Ada Tautan Dokumen Mentah --</option>
             <option v-for="raw in rawSdsList" :key="raw.id" :value="raw.id">
               {{ raw.title }} {{ raw.pdf_url ? '(PDF Ada)' : '' }}
             </option>
           </select>
-          <p class="text-[10px] text-[#888888] mt-1">
+          <p class="text-[10px] text-[#656D76] mt-1">
             Tautkan file SDS asli dari pemasok agar pengguna dapat memeriksa berkas format asal vendor.
           </p>
         </div>
 
         <!-- Upload Dokumen PDF Ready -->
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
+          <label class="block font-medium text-[#1F2328] mb-1">
             Berkas PDF Lembar Keselamatan Resmi (SDS Ready)
           </label>
-          <div class="border border-dashed border-[#262626] hover:border-[#404040] rounded-md p-3 text-center transition-colors bg-[#000000]">
+          <div class="border border-dashed border-[#D0D7DE] hover:border-[#8C959F] rounded-md p-3 text-center transition-colors bg-[#F6F8FA]">
             <input 
               type="file" 
               accept="application/pdf" 
@@ -1262,109 +1262,109 @@ onMounted(() => {
               @change="handlePdfFileSelect" 
             />
             <label for="pdf-upload" class="cursor-pointer block">
-              <FileUp class="w-5 h-5 mx-auto text-[#888888] mb-1" />
-              <span class="block text-xs font-medium text-white truncate max-w-full">
+              <FileUp class="w-5 h-5 mx-auto text-[#656D76] mb-1" />
+              <span class="block text-xs font-medium text-[#1F2328] truncate max-w-full">
                 {{ chemicalForm.pdfFile ? chemicalForm.pdfFile.name : (editingChemicalId ? 'Ganti Berkas PDF Ready (Opsional)' : 'Pilih Berkas PDF Ready') }}
               </span>
             </label>
           </div>
-          <span v-if="editingChemicalId" class="text-[10px] text-[#888888] block mt-1">
+          <span v-if="editingChemicalId" class="text-[10px] text-[#656D76] block mt-1">
             Kosongkan jika tidak ingin mengganti dokumen PDF saat ini.
           </span>
         </div>
 
         <!-- GHS Hazards Selection -->
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
+          <label class="block font-medium text-[#1F2328] mb-1">
             Piktogram Bahaya GHS
           </label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 bg-[#000000] rounded-md border border-[#262626]">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE]">
             <label 
               v-for="(val, key) in GHS_DATA" 
               :key="key"
-              class="flex items-center gap-1.5 p-1 rounded hover:bg-[#111111] cursor-pointer text-[11px]"
+              class="flex items-center gap-1.5 p-1 rounded hover:bg-[#FFFFFF] cursor-pointer text-[11px] transition-colors"
             >
               <input 
                 type="checkbox" 
                 :value="key" 
                 v-model="chemicalForm.ghs_symbols"
-                class="rounded border-[#262626] text-[#E9543B] focus:ring-[#E9543B] bg-[#000000]"
+                class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF]"
               />
-              <span class="text-[#E5E5E5] truncate">{{ val.name }}</span>
+              <span class="text-[#1F2328] truncate">{{ val.name }}</span>
             </label>
           </div>
         </div>
 
         <!-- APD Selection -->
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
+          <label class="block font-medium text-[#1F2328] mb-1">
             Alat Pelindung Diri (APD)
           </label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 bg-[#000000] rounded-md border border-[#262626] max-h-36 overflow-y-auto">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE] max-h-36 overflow-y-auto">
             <label 
               v-for="(val, key) in PPE_DATA" 
               :key="key"
-              class="flex items-center gap-1.5 p-1 rounded hover:bg-[#111111] cursor-pointer text-[11px]"
+              class="flex items-center gap-1.5 p-1 rounded hover:bg-[#FFFFFF] cursor-pointer text-[11px] transition-colors"
             >
               <input 
                 type="checkbox" 
                 :value="key" 
                 v-model="chemicalForm.ppe_required"
-                class="rounded border-[#262626] text-[#E9543B] focus:ring-[#E9543B] bg-[#000000]"
+                class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF]"
               />
-              <span class="text-[#E5E5E5] truncate">{{ val.name }}</span>
+              <span class="text-[#1F2328] truncate">{{ val.name }}</span>
             </label>
           </div>
         </div>
 
         <!-- First Aid Details -->
-        <div class="space-y-2 pt-2 border-t border-[#262626]">
-          <label class="block font-medium text-[#E5E5E5]">
+        <div class="space-y-2 pt-2 border-t border-[#D0D7DE]">
+          <label class="block font-medium text-[#1F2328]">
             Petunjuk Tanggap Darurat P3K
           </label>
           <div>
-            <span class="text-[10px] text-[#888888] font-mono mb-0.5 block">1. Tindakan Inhalasi (Pernapasan):</span>
+            <span class="text-[10px] text-[#656D76] font-mono mb-0.5 block">1. Tindakan Inhalasi (Pernapasan):</span>
             <textarea 
               v-model="chemicalForm.first_aid.inhalation"
               rows="2" 
               placeholder="Inhalasi..."
-              class="w-full bg-[#000000] border border-[#262626] rounded-md p-2 text-xs text-white focus:outline-none focus:border-[#E9543B]"
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A]"
             ></textarea>
           </div>
           <div>
-            <span class="text-[10px] text-[#888888] font-mono mb-0.5 block">2. Kontak Kulit:</span>
+            <span class="text-[10px] text-[#656D76] font-mono mb-0.5 block">2. Kontak Kulit:</span>
             <textarea 
               v-model="chemicalForm.first_aid.skin"
               rows="2" 
               placeholder="Kontak Kulit..."
-              class="w-full bg-[#000000] border border-[#262626] rounded-md p-2 text-xs text-white focus:outline-none focus:border-[#E9543B]"
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A]"
             ></textarea>
           </div>
           <div>
-            <span class="text-[10px] text-[#888888] font-mono mb-0.5 block">3. Kontak Mata:</span>
+            <span class="text-[10px] text-[#656D76] font-mono mb-0.5 block">3. Kontak Mata:</span>
             <textarea 
               v-model="chemicalForm.first_aid.eyes"
               rows="2" 
               placeholder="Kontak Mata..."
-              class="w-full bg-[#000000] border border-[#262626] rounded-md p-2 text-xs text-white focus:outline-none focus:border-[#E9543B]"
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A]"
             ></textarea>
           </div>
           <div>
-            <span class="text-[10px] text-[#888888] font-mono mb-0.5 block">4. Tertelan (Ingestion):</span>
+            <span class="text-[10px] text-[#656D76] font-mono mb-0.5 block">4. Tertelan (Ingestion):</span>
             <textarea 
               v-model="chemicalForm.first_aid.ingestion"
               rows="2" 
               placeholder="Tertelan..."
-              class="w-full bg-[#000000] border border-[#262626] rounded-md p-2 text-xs text-white focus:outline-none focus:border-[#E9543B]"
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A]"
             ></textarea>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pt-3 border-t border-[#262626]">
+        <div class="flex items-center gap-2 pt-3 border-t border-[#D0D7DE]">
           <button
             type="submit"
             :disabled="isSubmittingChemical"
-            class="flex-1 py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50"
+            class="flex-1 py-2 bg-[#24338A] hover:bg-[#1B2773] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50 shadow-xs"
           >
             <span v-if="isSubmittingChemical">Menyimpan...</span>
             <span v-else>{{ editingChemicalId ? 'Simpan Perubahan Bahan' : 'Simpan Master Bahan' }}</span>
@@ -1372,7 +1372,7 @@ onMounted(() => {
           <button
             type="button"
             @click="cancelEditChemical"
-            class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-xs font-medium rounded-md border border-[#262626] transition-colors"
+            class="px-4 py-2 bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium rounded-md border border-[#D0D7DE] transition-colors"
           >
             Tutup
           </button>
@@ -1391,36 +1391,36 @@ onMounted(() => {
     >
       <form @submit.prevent="submitRawSds" class="space-y-4 text-xs">
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
-            Judul Dokumen SDS Mentah <span class="text-[#E9543B]">*</span>
+          <label class="block font-medium text-[#1F2328] mb-1">
+            Judul Dokumen SDS Mentah <span class="text-[#24338A]">*</span>
           </label>
           <input 
             v-model="rawSdsForm.title" 
             type="text" 
             required 
             placeholder="misal: SDS Asli Dow Corning Adhesive 2024"
-            class="w-full bg-[#000000] border border-[#262626] rounded-md px-3 py-2 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
           />
         </div>
 
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
+          <label class="block font-medium text-[#1F2328] mb-1">
             Deskripsi / Catatan Vendor (Free Text)
           </label>
           <textarea 
             v-model="rawSdsForm.description"
             rows="4" 
             placeholder="Nama distributor, pabrikan asal, batch spesifik, masa berlaku dokumen, atau catatan khusus dari supplier..."
-            class="w-full bg-[#000000] border border-[#262626] rounded-md p-2.5 text-xs text-white placeholder-[#888888] focus:outline-none focus:border-[#E9543B] transition-colors leading-relaxed"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-2.5 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors leading-relaxed"
           ></textarea>
         </div>
 
         <!-- Upload Berkas PDF Raw -->
         <div>
-          <label class="block font-medium text-[#E5E5E5] mb-1">
-            Berkas PDF Asli dari Pemasok <span v-if="!editingRawSdsId" class="text-[#E9543B]">*</span>
+          <label class="block font-medium text-[#1F2328] mb-1">
+            Berkas PDF Asli dari Pemasok <span v-if="!editingRawSdsId" class="text-[#24338A]">*</span>
           </label>
-          <div class="border border-dashed border-[#262626] hover:border-[#404040] rounded-md p-3 text-center transition-colors bg-[#000000]">
+          <div class="border border-dashed border-[#D0D7DE] hover:border-[#8C959F] rounded-md p-3 text-center transition-colors bg-[#F6F8FA]">
             <input 
               type="file" 
               accept="application/pdf" 
@@ -1429,22 +1429,22 @@ onMounted(() => {
               @change="handleRawPdfFileSelect" 
             />
             <label for="raw-pdf-upload" class="cursor-pointer block">
-              <FileUp class="w-5 h-5 mx-auto text-[#888888] mb-1" />
-              <span class="block text-xs font-medium text-white truncate max-w-full">
+              <FileUp class="w-5 h-5 mx-auto text-[#656D76] mb-1" />
+              <span class="block text-xs font-medium text-[#1F2328] truncate max-w-full">
                 {{ rawSdsForm.pdfFile ? rawSdsForm.pdfFile.name : (editingRawSdsId ? 'Ganti Berkas PDF Raw (Opsional)' : 'Pilih Berkas PDF Mentah') }}
               </span>
             </label>
           </div>
-          <span v-if="editingRawSdsId" class="text-[10px] text-[#888888] block mt-1">
+          <span v-if="editingRawSdsId" class="text-[10px] text-[#656D76] block mt-1">
             Kosongkan jika tidak ingin mengganti berkas PDF yang sudah ada.
           </span>
         </div>
 
-        <div class="flex items-center gap-2 pt-3 border-t border-[#262626]">
+        <div class="flex items-center gap-2 pt-3 border-t border-[#D0D7DE]">
           <button
             type="submit"
             :disabled="isSubmittingRawSds"
-            class="flex-1 py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50"
+            class="flex-1 py-2 bg-[#24338A] hover:bg-[#1B2773] text-white font-semibold text-xs rounded-md transition-colors disabled:opacity-50 shadow-xs"
           >
             <span v-if="isSubmittingRawSds">Menyimpan...</span>
             <span v-else>{{ editingRawSdsId ? 'Simpan Perubahan SDS Mentah' : 'Simpan SDS Mentah' }}</span>
@@ -1452,7 +1452,7 @@ onMounted(() => {
           <button
             type="button"
             @click="cancelEditRawSds"
-            class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white text-xs font-medium rounded-md border border-[#262626] transition-colors"
+            class="px-4 py-2 bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium rounded-md border border-[#D0D7DE] transition-colors"
           >
             Tutup
           </button>

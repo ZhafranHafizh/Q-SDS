@@ -31,37 +31,35 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 bg-[#000000] border-b border-[#262626]">
+  <header class="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#D0D7DE]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-14 gap-3">
-        <!-- Brand Sisi Kiri: MSDSIS + Subtitle + Navigasi Web App -->
+        <!-- Brand Sisi Kiri: Logo ADF + Q-SDS + Navigasi Web App -->
         <div class="flex items-center gap-3 sm:gap-4">
-          <router-link to="/" class="flex items-center flex-shrink-0">
-            <span class="text-base font-bold text-[#FFFFFF] tracking-tight">
+          <router-link to="/" class="flex items-center gap-2 flex-shrink-0">
+            <img src="/ADFlogo.png" alt="ADF" class="h-6 w-auto object-contain" />
+            <span class="text-base font-bold text-[#1F2328] tracking-tight">
               Q-SDS
-            </span>
-            <span class="text-xs text-[#E5E5E5] font-normal hidden md:inline ml-2.5 pl-2.5 border-l border-[#262626]">
-              ADIS Q-SDS Information System
             </span>
           </router-link>
 
           <!-- Tautan Cepat Cari Bahan -->
           <router-link
             to="/search"
-            class="text-xs font-medium text-[#E5E5E5] hover:text-white px-2.5 py-1 rounded hover:bg-[#111111] transition-colors flex items-center gap-1.5 flex-shrink-0"
-            active-class="text-white bg-[#111111] border border-[#262626]"
+            class="text-xs font-medium text-[#656D76] hover:text-[#1F2328] px-2.5 py-1 rounded-md hover:bg-[#F6F8FA] transition-colors flex items-center gap-1.5 flex-shrink-0 border border-transparent"
+            active-class="text-[#1F2328] bg-[#F6F8FA] border-[#D0D7DE]"
           >
-            <Search class="w-3.5 h-3.5 text-[#888888]" />
+            <Search class="w-3.5 h-3.5 text-[#656D76]" />
             <span class="hidden xs:inline">Cari Bahan</span>
           </router-link>
 
-          <!-- Tautan Cepat Dashboard Karyawan (Hanya tampil di Desktop/Tablet, di mobile sudah ada di navigasi bawah) -->
+          <!-- Tautan Cepat Dashboard Karyawan -->
           <router-link
             to="/dashboard"
-            class="text-xs font-medium text-[#E5E5E5] hover:text-white px-2.5 py-1 rounded hover:bg-[#111111] transition-colors hidden md:flex items-center gap-1.5 flex-shrink-0"
-            active-class="text-white bg-[#111111] border border-[#262626]"
+            class="text-xs font-medium text-[#656D76] hover:text-[#1F2328] px-2.5 py-1 rounded-md hover:bg-[#F6F8FA] transition-colors hidden md:flex items-center gap-1.5 flex-shrink-0 border border-transparent"
+            active-class="text-[#1F2328] bg-[#F6F8FA] border-[#D0D7DE]"
           >
-            <Layers class="w-3.5 h-3.5 text-[#888888]" />
+            <Layers class="w-3.5 h-3.5 text-[#656D76]" />
             <span>Dashboard</span>
           </router-link>
         </div>
@@ -72,15 +70,15 @@ onUnmounted(() => {
           <button
             type="button"
             @click="toggleNotificationsPanel()"
-            class="relative p-2 rounded-md bg-[#111111] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-white transition-colors"
-            :class="{ 'border-[#E9543B]/60 text-white bg-[#1a1412]': unreadCount > 0 }"
+            class="relative p-2 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-[#1F2328] transition-colors"
+            :class="{ 'border-[#24338A] bg-[#EEF2FF] text-[#24338A]': unreadCount > 0 }"
             title="Menu Notifikasi Sistem"
           >
-            <Bell class="w-3.5 h-3.5" :class="{ 'text-[#E9543B]': unreadCount > 0 }" />
+            <Bell class="w-3.5 h-3.5" :class="{ 'text-[#24338A]': unreadCount > 0 }" />
             <!-- Badge Jumlah Belum Dibaca -->
             <span
               v-if="unreadCount > 0"
-              class="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-[#E9543B] text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#000000] font-mono leading-none"
+              class="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-[#24338A] text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[#FFFFFF] font-mono leading-none"
             >
               {{ unreadCount > 99 ? '99+' : unreadCount }}
             </span>
@@ -88,22 +86,22 @@ onUnmounted(() => {
 
           <!-- Indikator Status Jaringan & Sinkronisasi Offline Minimalis -->
           <div 
-            class="flex items-center gap-2 px-2.5 py-1 rounded border border-[#262626] bg-[#111111] transition-all cursor-pointer select-none"
+            class="flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#D0D7DE] bg-[#F6F8FA] hover:bg-[#EAEFF2] transition-all cursor-pointer select-none text-[#1F2328]"
             :title="isSyncing ? syncMessage : (isOnline ? 'Terhubung. Klik untuk menyinkronkan ulang data offline.' : 'Status: Offline (Mode Offline Aktif)')"
             @click="isOnline && triggerSeamlessSync({ force: true })"
           >
             <!-- Sedang Sinkronisasi Latar Belakang -->
             <template v-if="isSyncing">
-              <RefreshCw class="w-3 h-3 text-[#E9543B] animate-spin flex-shrink-0" />
-              <span class="text-[10px] text-white font-mono hidden sm:inline truncate max-w-[130px]">
+              <RefreshCw class="w-3 h-3 text-[#24338A] animate-spin flex-shrink-0" />
+              <span class="text-[10px] text-[#1F2328] font-mono hidden sm:inline truncate max-w-[130px]">
                 {{ syncMessage }}
               </span>
             </template>
 
             <!-- Baru Saja Selesai Sinkronisasi -->
             <template v-else-if="syncStatus === 'completed'">
-              <CheckCircle2 class="w-3 h-3 text-emerald-400 flex-shrink-0" />
-              <span class="text-[10px] text-emerald-400 font-mono hidden sm:inline">
+              <CheckCircle2 class="w-3 h-3 text-emerald-600 flex-shrink-0" />
+              <span class="text-[10px] text-emerald-700 font-mono hidden sm:inline">
                 Siap Offline
               </span>
             </template>
@@ -112,18 +110,18 @@ onUnmounted(() => {
             <template v-else>
               <span 
                 class="w-2 h-2 rounded-full flex-shrink-0"
-                :class="isOnline ? 'bg-emerald-500' : 'bg-neutral-500'"
+                :class="isOnline ? 'bg-emerald-500' : 'bg-neutral-400'"
               ></span>
-              <span class="text-[11px] text-[#E5E5E5] font-mono hidden xs:inline">
+              <span class="text-[11px] text-[#1F2328] font-mono hidden xs:inline">
                 {{ isOnline ? 'Online' : 'Offline' }}
               </span>
             </template>
           </div>
 
-          <!-- Tombol Aksi Utama: Scan QR (Hanya Tampil di Layar Sedang/Besar, di Mobile Sudah Ada di Navigasi Bawah) -->
+          <!-- Tombol Aksi Utama: Scan QR (ADF Blue) -->
           <router-link 
             to="/scanner" 
-            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-[#FFFFFF] bg-[#E9543B] hover:bg-[#D8432A] transition-colors"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-[#24338A] hover:bg-[#1B2773] transition-colors"
           >
             <QrCode class="w-3.5 h-3.5" />
             <span>Scan QR</span>
@@ -133,16 +131,16 @@ onUnmounted(() => {
           <template v-if="isAdmin">
             <router-link 
               to="/admin" 
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] border border-[#262626] transition-colors"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-[#1F2328] bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] transition-colors"
               title="Panel Administrator"
             >
-              <Settings class="w-3.5 h-3.5 text-[#E9543B]" />
+              <Settings class="w-3.5 h-3.5 text-[#24338A]" />
               <span class="hidden sm:inline">Admin</span>
             </router-link>
 
             <button
               @click="handleLogout"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-neutral-400 hover:text-white bg-[#111111] hover:bg-[#222222] border border-[#262626] transition-colors"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[#656D76] hover:text-[#1F2328] bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] transition-colors"
               title="Keluar dari sesi admin"
             >
               <LogOut class="w-3.5 h-3.5" />
@@ -154,7 +152,7 @@ onUnmounted(() => {
           <template v-else>
             <router-link 
               to="/login" 
-              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[#888888] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] border border-[#262626] transition-colors"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-[#656D76] hover:text-[#1F2328] bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] transition-colors"
               title="Login Administrator"
             >
               <Lock class="w-3.5 h-3.5" />

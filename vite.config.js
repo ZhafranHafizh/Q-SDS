@@ -11,11 +11,11 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'ghs/*.svg', 'sample-msds.pdf', 'pdf.worker.min.mjs'],
       manifest: {
-        name: 'MSDSIS - MSDS Information System',
-        short_name: 'MSDSIS',
-        description: 'MSDS Information System Berbasis QR Code',
-        theme_color: '#000000',
-        background_color: '#000000',
+        name: 'Q-SDS - Sistem Informasi Keselamatan Bahan Kimia',
+        short_name: 'Q-SDS',
+        description: 'Sistem Informasi Keselamatan Bahan Kimia Berbasis QR Code',
+        theme_color: '#FFFFFF',
+        background_color: '#F6F8FA',
         display: 'standalone',
         orientation: 'portrait-primary',
         icons: [

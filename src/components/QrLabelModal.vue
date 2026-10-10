@@ -88,36 +88,36 @@ const handlePrint = () => {
 <template>
   <!-- MODAL DIALOG PREVIEW DI LAYAR (Diberi kelas no-print agar tidak pernah dicetak) -->
   <div v-if="isOpen"
-    class="fixed inset-0 z-50 overflow-y-auto bg-black/85 flex items-center justify-center p-3 sm:p-4 no-print"
+    class="fixed inset-0 z-50 overflow-y-auto bg-black/40 flex items-center justify-center p-3 sm:p-4 no-print"
     @click.self="emit('close')">
     <div
-      class="bg-[#111111] border border-[#262626] rounded-md w-full overflow-hidden text-[#E5E5E5] shadow-2xl flex flex-col max-h-[92vh] transition-all"
+      class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md w-full overflow-hidden text-[#1F2328] shadow-lg flex flex-col max-h-[92vh] transition-all"
       :class="activePrintTab === 'custom' ? 'max-w-3xl' : 'max-w-lg'">
-      <!-- Modal Header (Flat GitHub Dark) -->
-      <div class="bg-[#111111] px-4 py-3 border-b border-[#262626] flex items-center justify-between no-print">
+      <!-- Modal Header (Flat GitHub Light) -->
+      <div class="bg-[#FFFFFF] px-4 py-3 border-b border-[#D0D7DE] flex items-center justify-between no-print">
         <div class="flex items-center gap-2.5">
           <div
-            class="w-8 h-8 rounded-md bg-[#1A1A1A] border border-[#262626] flex items-center justify-center text-[#E9543B]">
+            class="w-8 h-8 rounded-md bg-[#F6F8FA] border border-[#D0D7DE] flex items-center justify-center text-[#24338A]">
             <FileText class="w-4 h-4" />
           </div>
           <div>
-            <h3 class="font-bold text-sm text-[#FFFFFF]">Cetak Dokumen QR Bagian</h3>
-            <p class="text-xs text-[#888888]">{{ line.name }} (/line/{{ line.slug }})</p>
+            <h3 class="font-bold text-sm text-[#1F2328]">Cetak Dokumen QR Bagian</h3>
+            <p class="text-xs text-[#656D76]">{{ line.name }} (/line/{{ line.slug }})</p>
           </div>
         </div>
         <button @click="emit('close')"
-          class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#888888] hover:text-[#FFFFFF] border border-[#262626] transition-colors">
+          class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors">
           <X class="w-4 h-4" />
         </button>
       </div>
 
       <!-- Segmented Mode Switcher (Default System Template vs Custom e-Meterai Stamper) -->
-      <div class="px-3 sm:px-4 py-2 bg-[#141414] border-b border-[#262626] flex items-center gap-2 no-print">
+      <div class="px-3 sm:px-4 py-2 bg-[#F6F8FA] border-b border-[#D0D7DE] flex items-center gap-2 no-print">
         <button type="button" @click="activePrintTab = 'default'"
           class="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border"
           :class="activePrintTab === 'default'
-            ? 'bg-[#E9543B] border-[#E9543B] text-white shadow-sm'
-            : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-white hover:bg-[#1A1A1A]'">
+            ? 'bg-[#24338A] border-[#24338A] text-white shadow-xs'
+            : 'bg-[#FFFFFF] border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] hover:bg-[#F6F8FA]'">
           <Printer class="w-3.5 h-3.5" />
           <span>Template Default Sistem</span>
         </button>
@@ -125,8 +125,8 @@ const handlePrint = () => {
         <button type="button" @click="activePrintTab = 'custom'"
           class="flex-1 py-1.5 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border"
           :class="activePrintTab === 'custom'
-            ? 'bg-[#E9543B] border-[#E9543B] text-white shadow-sm'
-            : 'bg-[#111111] border-[#262626] text-[#888888] hover:text-white hover:bg-[#1A1A1A]'">
+            ? 'bg-[#24338A] border-[#24338A] text-white shadow-xs'
+            : 'bg-[#FFFFFF] border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] hover:bg-[#F6F8FA]'">
           <Move class="w-3.5 h-3.5" />
           <span>Custom Template QR</span>
         </button>
@@ -135,16 +135,16 @@ const handlePrint = () => {
       <!-- TAB 1: TEMPLATE DEFAULT SISTEM (KERTAS A4) -->
       <template v-if="activePrintTab === 'default'">
         <!-- Preview Body (Scrollable A4 Preview) -->
-        <div class="p-4 sm:p-5 flex flex-col items-center justify-center bg-[#000000] no-print overflow-y-auto">
-          <div class="text-[11px] text-[#888888] mb-2.5 font-mono flex items-center gap-2">
+        <div class="p-4 sm:p-5 flex flex-col items-center justify-center bg-[#F6F8FA] no-print overflow-y-auto">
+          <div class="text-[11px] text-[#656D76] mb-2.5 font-mono flex items-center gap-2">
             <span>Pratinjau Lembar Dokumen Kertas A4:</span>
-            <span class="px-1.5 py-0.5 rounded bg-[#1A1A1A] border border-[#262626] text-[10px] text-emerald-400">Siap
+            <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] text-emerald-700 font-semibold">Siap
               Cetak</span>
           </div>
 
           <!-- A4 Scaled Preview Container -->
           <div
-            class="bg-white text-black p-4 rounded shadow border border-[#262626] flex flex-col select-none overflow-hidden space-y-3"
+            class="bg-white text-black p-4 rounded shadow-sm border border-[#D0D7DE] flex flex-col select-none overflow-hidden space-y-3"
             style="width: 330px; font-size: 10px;">
             <!-- Detail Lini Prominent Box -->
             <div class="p-2.5 bg-neutral-100 rounded border border-neutral-300">
@@ -173,20 +173,20 @@ const handlePrint = () => {
             </div>
           </div>
 
-          <p class="text-xs text-[#888888] mt-3 text-center max-w-sm">
+          <p class="text-xs text-[#656D76] mt-3 text-center max-w-sm">
             Format cetak standar kertas A4 (210 &times; 297 mm) untuk ditempel pada stasiun kerja bagian produksi.
           </p>
         </div>
 
         <!-- Modal Footer Action -->
-        <div class="bg-[#111111] px-4 py-3 border-t border-[#262626] flex items-center justify-between no-print">
+        <div class="bg-[#FFFFFF] px-4 py-3 border-t border-[#D0D7DE] flex items-center justify-between no-print">
           <button @click="emit('close')"
-            class="px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] text-xs font-medium border border-[#262626] transition-colors">
+            class="px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] transition-colors">
             Tutup
           </button>
 
           <button @click="handlePrint"
-            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white font-semibold text-xs transition-colors shadow-sm">
+            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white font-semibold text-xs transition-colors shadow-xs">
             <Printer class="w-3.5 h-3.5" />
             <span>Cetak Kertas A4</span>
           </button>
@@ -195,7 +195,7 @@ const handlePrint = () => {
 
       <!-- TAB 2: CETAK LEMBAR CUSTOM (E-METERAI STYLE) -->
       <template v-else>
-        <div class="p-3 sm:p-4 overflow-y-auto flex-1">
+        <div class="p-3 sm:p-4 overflow-y-auto flex-1 bg-[#FFFFFF]">
           <CustomQrStamper :line="line" :target-url="targetUrl" @close="emit('close')" />
         </div>
       </template>

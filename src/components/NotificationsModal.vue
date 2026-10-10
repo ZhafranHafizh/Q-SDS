@@ -85,38 +85,38 @@ watch(() => isNotificationOpen.value, (newVal) => {
     <Transition name="notif-backdrop">
       <div
         v-if="isNotificationOpen"
-        class="fixed inset-0 z-50 overflow-hidden bg-black/80 flex justify-end items-end sm:items-stretch"
+        class="fixed inset-0 z-50 overflow-hidden bg-black/40 flex justify-end items-end sm:items-stretch"
         @click.self="closePanel"
       >
         <Transition name="notif-slide">
           <div
             v-if="isNotificationOpen"
-            class="notif-card bg-[#111111] border-t sm:border-t-0 sm:border-l border-[#262626] w-full sm:max-w-md h-[88vh] sm:h-full flex flex-col text-[#E5E5E5] shadow-2xl overflow-hidden rounded-t-xl sm:rounded-none"
+            class="notif-card bg-[#FFFFFF] border-t sm:border-t-0 sm:border-l border-[#D0D7DE] w-full sm:max-w-md h-[88vh] sm:h-full flex flex-col text-[#1F2328] shadow-xl overflow-hidden rounded-t-xl sm:rounded-none"
             @click.stop
           >
             <!-- Header Notifikasi -->
-            <div class="px-4 py-3.5 border-b border-[#262626] flex items-center justify-between bg-[#111111] flex-shrink-0">
+            <div class="px-4 py-3.5 border-b border-[#D0D7DE] flex items-center justify-between bg-[#FFFFFF] flex-shrink-0">
               <div class="flex items-center gap-2.5">
-                <div class="relative w-8 h-8 rounded-lg bg-[#1A1A1A] border border-[#262626] flex items-center justify-center text-[#E9543B]">
+                <div class="relative w-8 h-8 rounded-lg bg-[#F6F8FA] border border-[#D0D7DE] flex items-center justify-center text-[#24338A]">
                   <Bell class="w-4 h-4" />
                   <span 
                     v-if="unreadCount > 0"
-                    class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[#E9543B] rounded-full border-2 border-[#111111]"
+                    class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-600 rounded-full border-2 border-white"
                   />
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
-                    <h3 class="font-bold text-sm text-[#FFFFFF] tracking-tight">
+                    <h3 class="font-bold text-sm text-[#1F2328] tracking-tight">
                       Notifikasi
                     </h3>
                     <span 
                       v-if="unreadCount > 0"
-                      class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-[#E9543B]/20 text-[#E9543B] border border-[#E9543B]/40 font-semibold"
+                      class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 font-semibold"
                     >
                       {{ unreadCount }} baru
                     </span>
                   </div>
-                  <p class="text-[11px] text-[#888888]">
+                  <p class="text-[11px] text-[#656D76]">
                     Bahan kimia baru & pembaruan bagian kerja
                   </p>
                 </div>
@@ -128,7 +128,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                   type="button"
                   @click="loadNotifications"
                   :disabled="isLoading"
-                  class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#888888] hover:text-[#FFFFFF] border border-[#262626] transition-colors disabled:opacity-50"
+                  class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors disabled:opacity-50"
                   title="Segarkan notifikasi"
                 >
                   <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
@@ -138,7 +138,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 <button
                   type="button"
                   @click="closePanel"
-                  class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#888888] hover:text-[#FFFFFF] border border-[#262626] transition-colors"
+                  class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors"
                   title="Tutup Notifikasi"
                 >
                   <X class="w-4 h-4" />
@@ -147,14 +147,14 @@ watch(() => isNotificationOpen.value, (newVal) => {
             </div>
 
             <!-- Filter Tabs & Aksi Mark All as Read -->
-            <div class="px-4 py-2.5 border-b border-[#262626] bg-[#0c0c0c] flex items-center justify-between gap-2 flex-shrink-0">
+            <div class="px-4 py-2.5 border-b border-[#D0D7DE] bg-[#F6F8FA] flex items-center justify-between gap-2 flex-shrink-0">
               <!-- Filter Tabs -->
-              <div class="flex items-center gap-1 bg-[#141414] p-0.5 rounded-lg border border-[#262626] text-xs">
+              <div class="flex items-center gap-1 bg-[#FFFFFF] p-0.5 rounded-lg border border-[#D0D7DE] text-xs">
                 <button
                   type="button"
                   @click="selectedFilter = 'all'"
                   class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors"
-                  :class="selectedFilter === 'all' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
+                  :class="selectedFilter === 'all' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:text-[#1F2328]'"
                 >
                   Semua
                 </button>
@@ -162,18 +162,18 @@ watch(() => isNotificationOpen.value, (newVal) => {
                   type="button"
                   @click="selectedFilter = 'chemical'"
                   class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors flex items-center gap-1"
-                  :class="selectedFilter === 'chemical' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
+                  :class="selectedFilter === 'chemical' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:text-[#1F2328]'"
                 >
-                  <FlaskConical class="w-3 h-3 text-[#E9543B]" />
+                  <FlaskConical class="w-3 h-3" :class="selectedFilter === 'chemical' ? 'text-white' : 'text-amber-600'" />
                   <span>Bahan</span>
                 </button>
                 <button
                   type="button"
                   @click="selectedFilter = 'line'"
                   class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors flex items-center gap-1"
-                  :class="selectedFilter === 'line' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
+                  :class="selectedFilter === 'line' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:text-[#1F2328]'"
                 >
-                  <Layers class="w-3 h-3 text-sky-400" />
+                  <Layers class="w-3 h-3" :class="selectedFilter === 'line' ? 'text-white' : 'text-sky-600'" />
                   <span>Bagian</span>
                 </button>
               </div>
@@ -183,19 +183,19 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 v-if="unreadCount > 0"
                 type="button"
                 @click="markAllAsRead"
-                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#161616] hover:bg-[#222222] border border-[#262626] text-[11px] text-[#E5E5E5] hover:text-white transition-colors flex-shrink-0"
+                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#FFFFFF] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-[11px] text-[#1F2328] transition-colors flex-shrink-0"
                 title="Tandai semua notifikasi sudah dibaca"
               >
-                <CheckCheck class="w-3.5 h-3.5 text-emerald-400" />
+                <CheckCheck class="w-3.5 h-3.5 text-emerald-600" />
                 <span>Baca Semua</span>
               </button>
             </div>
 
             <!-- List Notifikasi -->
-            <div class="flex-1 overflow-y-auto divide-y divide-[#1e1e1e] p-2 space-y-1.5">
+            <div class="flex-1 overflow-y-auto divide-y divide-[#D0D7DE] p-2 space-y-1.5">
               <!-- Loading State -->
-              <div v-if="isLoading && notifications.length === 0" class="py-12 text-center text-xs text-[#888888] space-y-2">
-                <RefreshCw class="w-5 h-5 mx-auto animate-spin text-[#E9543B]" />
+              <div v-if="isLoading && notifications.length === 0" class="py-12 text-center text-xs text-[#656D76] space-y-2">
+                <RefreshCw class="w-5 h-5 mx-auto animate-spin text-[#24338A]" />
                 <p>Memuat notifikasi terbaru...</p>
               </div>
 
@@ -204,12 +204,12 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 v-else-if="filteredNotifications.length === 0" 
                 class="py-16 px-4 text-center space-y-3"
               >
-                <div class="w-12 h-12 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center mx-auto text-[#666666]">
+                <div class="w-12 h-12 rounded-full bg-[#F6F8FA] border border-[#D0D7DE] flex items-center justify-center mx-auto text-[#656D76]">
                   <BellOff class="w-6 h-6" />
                 </div>
                 <div class="space-y-1">
-                  <h4 class="text-sm font-semibold text-white">Tidak ada notifikasi</h4>
-                  <p class="text-xs text-[#888888] max-w-xs mx-auto leading-relaxed">
+                  <h4 class="text-sm font-semibold text-[#1F2328]">Tidak ada notifikasi</h4>
+                  <p class="text-xs text-[#656D76] max-w-xs mx-auto leading-relaxed">
                     Pemberitahuan bahan kimia baru atau pembaruan bagian kerja pabrik akan otomatis muncul di sini.
                   </p>
                 </div>
@@ -223,8 +223,8 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 class="group relative p-3 rounded-lg border transition-all cursor-pointer select-none"
                 :class="[
                   !isNotificationRead(notif.id) 
-                    ? 'bg-[#151515] border-[#333333] hover:border-[#E9543B]/60 shadow-[0_2px_8px_rgba(0,0,0,0.4)]' 
-                    : 'bg-[#0f0f0f] border-[#202020] hover:border-[#2f2f2f] opacity-80 hover:opacity-100'
+                    ? 'bg-[#FFFFFF] border-[#D0D7DE] hover:border-[#24338A] shadow-xs' 
+                    : 'bg-[#F6F8FA] border-[#D0D7DE] hover:border-[#8C959F] opacity-80 hover:opacity-100'
                 ]"
               >
                 <div class="flex items-start gap-3">
@@ -233,8 +233,8 @@ watch(() => isNotificationOpen.value, (newVal) => {
                     class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border"
                     :class="[
                       notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                        ? 'bg-amber-950/20 text-[#E9543B] border-amber-900/40'
-                        : 'bg-sky-950/20 text-sky-400 border-sky-900/40'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-sky-50 text-[#24338A] border-sky-200'
                     ]"
                   >
                     <FlaskConical 
@@ -255,8 +255,8 @@ watch(() => isNotificationOpen.value, (newVal) => {
                           class="text-[10px] font-mono px-1.5 py-0.2 rounded border"
                           :class="[
                             notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                              ? 'bg-[#1e1310] text-[#E9543B] border-[#441a12]'
-                              : 'bg-[#101b2b] text-sky-400 border-[#1a2d47]'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-blue-50 text-[#24338A] border-blue-200'
                           ]"
                         >
                           {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian' }}
@@ -264,13 +264,13 @@ watch(() => isNotificationOpen.value, (newVal) => {
 
                         <span 
                           v-if="!isNotificationRead(notif.id)"
-                          class="w-1.5 h-1.5 rounded-full bg-[#E9543B] inline-block animate-pulse"
+                          class="w-1.5 h-1.5 rounded-full bg-red-600 inline-block animate-pulse"
                           title="Belum dibaca"
                         />
                       </div>
 
                       <!-- Waktu Relatif -->
-                      <span class="text-[10px] text-[#777777] font-mono flex items-center gap-1 flex-shrink-0">
+                      <span class="text-[10px] text-[#656D76] font-mono flex items-center gap-1 flex-shrink-0">
                         <Clock class="w-2.5 h-2.5" />
                         {{ formatRelativeTime(notif.created_at) }}
                       </span>
@@ -279,13 +279,13 @@ watch(() => isNotificationOpen.value, (newVal) => {
                     <!-- Judul Notifikasi -->
                     <h4 
                       class="text-xs font-semibold tracking-tight transition-colors line-clamp-1"
-                      :class="!isNotificationRead(notif.id) ? 'text-white group-hover:text-[#E9543B]' : 'text-neutral-300'"
+                      :class="!isNotificationRead(notif.id) ? 'text-[#1F2328] group-hover:text-[#24338A]' : 'text-[#656D76]'"
                     >
                       {{ notif.title }}
                     </h4>
 
                     <!-- Isi Pesan -->
-                    <p class="text-[11px] text-[#A0A0A0] leading-relaxed line-clamp-2">
+                    <p class="text-[11px] text-[#656D76] leading-relaxed line-clamp-2">
                       {{ notif.message }}
                     </p>
 
@@ -293,15 +293,15 @@ watch(() => isNotificationOpen.value, (newVal) => {
                     <div class="pt-1 flex items-center justify-between text-[11px]">
                       <span 
                         v-if="notif.metadata?.name || notif.metadata?.line_name"
-                        class="text-[10px] font-mono text-[#888888] truncate max-w-[200px]"
+                        class="text-[10px] font-mono text-[#656D76] truncate max-w-[200px]"
                       >
                         {{ notif.metadata?.name || notif.metadata?.line_name }}
                       </span>
                       <span v-else></span>
 
-                      <span class="text-[10px] font-medium text-[#E5E5E5] group-hover:text-white flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                      <span class="text-[10px] font-medium text-[#24338A] flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                         <span>Buka</span>
-                        <ChevronRight class="w-3 h-3 text-[#888888] group-hover:text-white" />
+                        <ChevronRight class="w-3 h-3 text-[#24338A]" />
                       </span>
                     </div>
                   </div>
@@ -310,14 +310,14 @@ watch(() => isNotificationOpen.value, (newVal) => {
             </div>
 
             <!-- Footer / Info Bawah -->
-            <div class="px-4 py-2.5 border-t border-[#262626] bg-[#0c0c0c] flex items-center justify-between text-[11px] text-[#777777] flex-shrink-0">
+            <div class="px-4 py-2.5 border-t border-[#D0D7DE] bg-[#F6F8FA] flex items-center justify-between text-[11px] text-[#656D76] flex-shrink-0">
               <span class="font-mono text-[10px]">
                 {{ notifications.length }} catatan sistem tersimpan
               </span>
               <router-link
                 to="/notifications"
                 @click="closePanel"
-                class="hover:text-white transition-colors flex items-center gap-1"
+                class="text-[#24338A] hover:underline transition-colors flex items-center gap-1"
               >
                 <span>Halaman Penuh</span>
                 <ExternalLink class="w-3 h-3" />

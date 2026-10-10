@@ -519,27 +519,27 @@ watch(resolvedPdfUrl, () => {
 <template>
   <div 
     v-if="isOpen" 
-    class="fixed inset-0 z-50 overflow-hidden bg-black/85 flex items-center justify-center p-2 sm:p-4 no-print"
+    class="fixed inset-0 z-50 overflow-hidden bg-black/40 flex items-center justify-center p-2 sm:p-4 no-print"
     @click.self="emit('close')"
   >
     <div 
-      class="bg-[#111111] border border-[#262626] rounded-md w-full flex flex-col overflow-hidden text-[#E5E5E5] shadow-2xl"
+      class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md w-full flex flex-col overflow-hidden text-[#1F2328] shadow-lg"
       :class="isFullscreen ? 'h-full max-h-screen rounded-none' : 'max-w-5xl h-[92vh]'"
     >
-      <!-- Viewer Header Toolbar (Flat GitHub Dark) -->
-      <div class="bg-[#111111] px-4 py-3 border-b border-[#262626] flex items-center justify-between flex-shrink-0">
+      <!-- Viewer Header Toolbar (Flat GitHub Light) -->
+      <div class="bg-[#FFFFFF] px-4 py-3 border-b border-[#D0D7DE] flex items-center justify-between flex-shrink-0">
         <div class="flex items-center gap-2.5 overflow-hidden">
-          <FileText class="w-4 h-4 text-[#888888] flex-shrink-0" />
+          <FileText class="w-4 h-4 text-[#656D76] flex-shrink-0" />
           <div class="truncate">
-            <h3 class="text-sm font-bold text-[#FFFFFF] truncate max-w-xs sm:max-w-md md:max-w-lg">
+            <h3 class="text-sm font-bold text-[#1F2328] truncate max-w-xs sm:max-w-md md:max-w-lg">
               {{ displayTitle }}
             </h3>
             <div class="flex items-center gap-2 text-[11px] font-mono mt-0.5">
-              <span v-if="isCachedLocally" class="inline-flex items-center gap-1 text-emerald-400">
-                <CheckCircle2 class="w-3 h-3" />
+              <span v-if="isCachedLocally" class="inline-flex items-center gap-1 text-emerald-700">
+                <CheckCircle2 class="w-3 h-3 text-emerald-600" />
                 <span>Tersimpan di HP (Akses Offline Aktif)</span>
               </span>
-              <span v-else class="text-[#888888]">
+              <span v-else class="text-[#656D76]">
                 Mode Penampil PDF Offline
               </span>
             </div>
@@ -553,17 +553,17 @@ watch(resolvedPdfUrl, () => {
             v-if="!isCachedLocally && !errorMessage"
             @click="saveToOfflineCache"
             :disabled="isSavingCache"
-            class="px-2.5 py-1 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-white border border-[#262626] text-xs font-medium transition-colors inline-flex items-center gap-1"
+            class="px-2.5 py-1 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border border-[#D0D7DE] text-xs font-medium transition-colors inline-flex items-center gap-1"
             title="Simpan dokumen ini ke memori ponsel untuk akses tanpa sinyal"
           >
-            <HardDriveDownload class="w-3.5 h-3.5 text-[#E9543B]" />
+            <HardDriveDownload class="w-3.5 h-3.5 text-[#24338A]" />
             <span class="hidden sm:inline">{{ isSavingCache ? 'Menyimpan...' : 'Simpan Offline' }}</span>
           </button>
 
           <!-- Toggle Fullscreen -->
           <button 
             @click="toggleFullscreen"
-            class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] border border-[#262626] transition-colors hidden sm:inline-flex"
+            class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors hidden sm:inline-flex"
             :title="isFullscreen ? 'Kecilkan Tampilan' : 'Layar Penuh'"
           >
             <Maximize2 class="w-3.5 h-3.5" />
@@ -572,16 +572,16 @@ watch(resolvedPdfUrl, () => {
           <!-- Download Asli / Buka di Aplikasi Luar -->
           <button 
             @click="downloadDocument"
-            class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] border border-[#262626] transition-colors inline-flex items-center gap-1"
+            class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors inline-flex items-center gap-1"
             title="Unduh Berkas PDF atau Buka di Aplikasi PDF HP"
           >
-            <Download class="w-3.5 h-3.5 text-[#E5E5E5]" />
+            <Download class="w-3.5 h-3.5" />
           </button>
 
           <!-- Close -->
           <button 
             @click="emit('close')"
-            class="p-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] border border-[#262626] transition-colors ml-1"
+            class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#656D76] hover:text-[#1F2328] border border-[#D0D7DE] transition-colors ml-1"
             title="Tutup"
           >
             <X class="w-3.5 h-3.5" />
@@ -592,15 +592,15 @@ watch(resolvedPdfUrl, () => {
       <!-- Navigation & Zoom Bar (Mode Scroll Bebas) -->
       <div 
         v-if="pdfDoc && !errorMessage" 
-        class="bg-[#000000] border-b border-[#262626] px-3 py-1.5 flex items-center justify-between text-xs flex-shrink-0"
+        class="bg-[#F6F8FA] border-b border-[#D0D7DE] px-3 py-1.5 flex items-center justify-between text-xs flex-shrink-0"
       >
         <!-- Info Halaman / Status Scroll -->
-        <div class="flex items-center gap-1.5 text-xs text-[#E5E5E5]">
-          <ScrollText class="w-3.5 h-3.5 text-[#E9543B]" />
-          <span class="font-mono text-xs text-[#E5E5E5]">
-            <strong class="text-white">{{ totalPages }}</strong> Lembar Halaman
+        <div class="flex items-center gap-1.5 text-xs text-[#1F2328]">
+          <ScrollText class="w-3.5 h-3.5 text-[#24338A]" />
+          <span class="font-mono text-xs text-[#1F2328]">
+            <strong class="text-[#1F2328]">{{ totalPages }}</strong> Lembar Halaman
           </span>
-          <span class="text-[#888888] text-[11px] hidden sm:inline ml-1 font-mono">
+          <span class="text-[#656D76] text-[11px] hidden sm:inline ml-1 font-mono">
             (Gulir bebas ke bawah)
           </span>
         </div>
@@ -609,7 +609,7 @@ watch(resolvedPdfUrl, () => {
         <div class="flex items-center gap-1.5">
           <button
             @click="zoomOut"
-            class="p-1 rounded bg-[#111111] hover:bg-[#222222] border border-[#262626] text-[#888888] hover:text-white transition-colors"
+            class="p-1 rounded bg-[#FFFFFF] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] transition-colors"
             title="Kecilkan (Zoom Out)"
           >
             <ZoomOut class="w-3.5 h-3.5" />
@@ -617,7 +617,7 @@ watch(resolvedPdfUrl, () => {
 
           <button
             @click="resetZoom"
-            class="px-2 py-0.5 rounded bg-[#111111] hover:bg-[#222222] border border-[#262626] text-[10px] font-mono text-[#888888] hover:text-white transition-colors"
+            class="px-2 py-0.5 rounded bg-[#FFFFFF] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-[10px] font-mono text-[#1F2328] hover:bg-[#EAEFF2] transition-colors"
             title="Reset Zoom Pas Layar"
           >
             {{ Math.round(userScale * 100) }}%
@@ -625,7 +625,7 @@ watch(resolvedPdfUrl, () => {
 
           <button
             @click="zoomIn"
-            class="p-1 rounded bg-[#111111] hover:bg-[#222222] border border-[#262626] text-[#888888] hover:text-white transition-colors"
+            class="p-1 rounded bg-[#FFFFFF] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] transition-colors"
             title="Perbesar (Zoom In)"
           >
             <ZoomIn class="w-3.5 h-3.5" />
@@ -636,7 +636,7 @@ watch(resolvedPdfUrl, () => {
       <!-- PDF Canvas Display Body (Vertical Continuous Scroll) -->
       <div 
         ref="containerRef"
-        class="flex-1 w-full bg-[#0a0a0a] relative overflow-y-auto overflow-x-auto p-3 sm:p-6 select-none"
+        class="flex-1 w-full bg-[#EAEFF2] relative overflow-y-auto overflow-x-auto p-3 sm:p-6 select-none"
         :class="isPanning ? 'cursor-grabbing' : (userScale > 1.05 ? 'cursor-grab' : '')"
         style="touch-action: pan-x pan-y;"
         @mousedown="onMouseDown"
@@ -644,30 +644,30 @@ watch(resolvedPdfUrl, () => {
       >
         <!-- Loading State -->
         <div v-if="isLoading" class="min-h-full flex flex-col items-center justify-center p-8 text-center">
-          <Loader2 class="w-8 h-8 text-[#E9543B] animate-spin mb-3" />
-          <p class="text-sm font-semibold text-white">Membuka Dokumen ADIS Q-SDS...</p>
-          <p class="text-xs text-[#888888] mt-1">Mengurai lembar keselamatan bahan</p>
+          <Loader2 class="w-8 h-8 text-[#24338A] animate-spin mb-3" />
+          <p class="text-sm font-semibold text-[#1F2328]">Membuka Dokumen ADIS Q-SDS...</p>
+          <p class="text-xs text-[#656D76] mt-1">Mengurai lembar keselamatan bahan</p>
         </div>
 
         <!-- Error State (Offline & Belum di-cache) -->
         <div v-else-if="errorMessage" class="min-h-full flex flex-col items-center justify-center p-6 text-center">
-          <div class="max-w-md p-6 bg-[#111111] border border-red-900/50 rounded-lg text-center">
-            <WifiOff class="w-10 h-10 text-[#E9543B] mx-auto mb-3" />
-            <h4 class="text-sm font-bold text-white mb-2">Dokumen Belum Tersedia Offline</h4>
-            <p class="text-xs text-[#AAAAAA] leading-relaxed mb-4">
+          <div class="max-w-md p-6 bg-[#FFFFFF] border border-red-200 rounded-lg text-center shadow-sm">
+            <WifiOff class="w-10 h-10 text-red-600 mx-auto mb-3" />
+            <h4 class="text-sm font-bold text-[#1F2328] mb-2">Dokumen Belum Tersedia Offline</h4>
+            <p class="text-xs text-[#656D76] leading-relaxed mb-4">
               {{ errorMessage }}
             </p>
             <div class="flex flex-col gap-2">
               <button
                 @click="loadDocument"
-                class="w-full py-2 bg-[#1A1A1A] hover:bg-[#222222] text-white border border-[#262626] rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                class="w-full py-2 bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border border-[#D0D7DE] rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <RotateCw class="w-3.5 h-3.5" />
                 <span>Coba Muat Ulang</span>
               </button>
               <button
                 @click="downloadDocument"
-                class="w-full py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                class="w-full py-2 bg-[#24338A] hover:bg-[#1B2773] text-white rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <ExternalLink class="w-3.5 h-3.5" />
                 <span>Unduh / Buka Langsung</span>
@@ -686,9 +686,9 @@ watch(resolvedPdfUrl, () => {
           <!-- Indikator Rendering Ringkas di Sudut -->
           <div 
             v-if="isRendering" 
-            class="fixed top-20 right-6 bg-[#111111] border border-[#262626] text-white text-xs px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 z-20"
+            class="fixed top-20 right-6 bg-[#FFFFFF] border border-[#D0D7DE] text-[#1F2328] text-xs px-3 py-1.5 rounded-full shadow-md flex items-center gap-2 z-20"
           >
-            <Loader2 class="w-3.5 h-3.5 text-[#E9543B] animate-spin" />
+            <Loader2 class="w-3.5 h-3.5 text-[#24338A] animate-spin" />
             <span class="text-[11px] font-mono">Memuat tampilan...</span>
           </div>
 
@@ -699,12 +699,12 @@ watch(resolvedPdfUrl, () => {
             class="flex flex-col items-center w-max min-w-full"
           >
             <!-- Badge Halaman di Atas Tiap Lembar -->
-            <div class="text-[10px] font-mono text-[#888888] mb-1.5 self-center bg-[#111111] px-2.5 py-0.5 rounded border border-[#262626]">
+            <div class="text-[10px] font-mono text-[#656D76] mb-1.5 self-center bg-[#FFFFFF] px-2.5 py-0.5 rounded border border-[#D0D7DE]">
               Halaman {{ pageNum }} dari {{ totalPages }}
             </div>
 
             <!-- Kanvas Lembar PDF -->
-            <div class="relative shadow-2xl rounded border border-[#333333] bg-white overflow-hidden flex items-center justify-center">
+            <div class="relative shadow-md rounded border border-[#D0D7DE] bg-white overflow-hidden flex items-center justify-center">
               <canvas 
                 :id="'msds-canvas-page-' + pageNum"
                 class="block"
@@ -715,9 +715,9 @@ watch(resolvedPdfUrl, () => {
       </div>
 
       <!-- Quick Hint Bar -->
-      <div class="bg-[#111111] px-4 py-2 border-t border-[#262626] text-[11px] text-[#888888] flex items-center justify-between flex-shrink-0">
+      <div class="bg-[#FFFFFF] px-4 py-2 border-t border-[#D0D7DE] text-[11px] text-[#656D76] flex items-center justify-between flex-shrink-0">
         <span class="truncate">Klik & seret mouse atau geser layar untuk navigasi. Cubit (pinch) layar untuk zoom in/out.</span>
-        <span class="font-mono text-[#E5E5E5] hidden sm:inline">PDF.js Engine</span>
+        <span class="font-mono text-[#656D76] hidden sm:inline">PDF.js Engine</span>
       </div>
     </div>
   </div>

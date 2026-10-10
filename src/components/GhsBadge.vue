@@ -30,7 +30,7 @@ const iconComponent = computed(() => iconMap[props.symbolKey] || AlertTriangle);
 
 <template>
   <div
-    class="inline-flex items-center rounded bg-[#1A1A1A] border border-[#262626] text-[#E5E5E5] select-none"
+    class="inline-flex items-center rounded bg-[#F6F8FA] border border-[#D0D7DE] text-[#1F2328] select-none"
     :class="[
       size === 'small' || size === 'compact' 
         ? 'gap-1 px-1.5 py-0.5 text-[10px]' 
@@ -43,13 +43,13 @@ const iconComponent = computed(() => iconMap[props.symbolKey] || AlertTriangle);
     <!-- Crisp hazard indicator icon without glow -->
     <component 
       :is="iconComponent" 
-      class="flex-shrink-0 text-[#E9543B]" 
+      class="flex-shrink-0 text-red-600" 
       :class="size === 'small' || size === 'compact' ? 'w-3 h-3' : 'w-3.5 h-3.5'"
     />
-    <span class="font-medium text-[#FFFFFF]">{{ info.name }}</span>
+    <span class="font-medium text-[#1F2328]">{{ info.name }}</span>
     <span 
       v-if="size !== 'compact'" 
-      class="text-[9px] text-[#888888] font-mono hidden sm:inline"
+      class="text-[9px] text-[#656D76] font-mono hidden sm:inline"
     >
       ({{ info.code }})
     </span>

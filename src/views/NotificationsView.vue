@@ -67,24 +67,24 @@ onMounted(() => {
 <template>
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <!-- Header Halaman Notifikasi -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#262626]">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#D0D7DE]">
       <div class="space-y-1">
         <div class="flex items-center gap-2">
           <router-link
             to="/dashboard"
-            class="p-1.5 rounded-md bg-[#111111] hover:bg-[#222222] border border-[#262626] text-[#888888] hover:text-white transition-colors inline-flex sm:hidden"
+            class="p-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-[#656D76] hover:text-[#1F2328] transition-colors inline-flex sm:hidden"
             title="Kembali ke Dashboard"
           >
             <ArrowLeft class="w-4 h-4" />
           </router-link>
-          <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-lg bg-[#111111] border border-[#262626] flex items-center justify-center text-[#E9543B]">
+          <h1 class="text-xl sm:text-2xl font-bold text-[#1F2328] tracking-tight flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-[#24338A]">
               <Bell class="w-4 h-4" />
             </span>
             <span>Menu Notifikasi</span>
           </h1>
         </div>
-        <p class="text-xs sm:text-sm text-[#888888]">
+        <p class="text-xs sm:text-sm text-[#656D76]">
           Informasi real-time bahan kimia baru yang ditambahkan dan pembaruan bagian kerja pabrik.
         </p>
       </div>
@@ -95,9 +95,9 @@ onMounted(() => {
           type="button"
           @click="loadNotifications"
           :disabled="isLoading"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#111111] hover:bg-[#222222] border border-[#262626] text-xs font-medium text-[#E5E5E5] hover:text-white transition-colors disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] hover:border-[#8C959F] text-xs font-medium text-[#1F2328] transition-colors disabled:opacity-50"
         >
-          <RefreshCw class="w-3.5 h-3.5 text-[#888888]" :class="{ 'animate-spin': isLoading }" />
+          <RefreshCw class="w-3.5 h-3.5 text-[#656D76]" :class="{ 'animate-spin': isLoading }" />
           <span>Segarkan</span>
         </button>
 
@@ -105,22 +105,22 @@ onMounted(() => {
           v-if="unreadCount > 0"
           type="button"
           @click="markAllAsRead"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#161616] hover:bg-[#222222] border border-[#262626] text-xs font-medium text-white transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] hover:border-[#8C959F] text-xs font-medium text-[#1F2328] transition-colors"
         >
-          <CheckCheck class="w-3.5 h-3.5 text-emerald-400" />
+          <CheckCheck class="w-3.5 h-3.5 text-emerald-600" />
           <span>Tandai Sudah Dibaca</span>
         </button>
       </div>
     </div>
 
     <!-- Filter Bar -->
-    <div class="flex items-center justify-between gap-3 flex-wrap bg-[#111111] border border-[#262626] p-2 rounded-lg">
+    <div class="flex items-center justify-between gap-3 flex-wrap bg-[#FFFFFF] border border-[#D0D7DE] p-2 rounded-lg shadow-sm">
       <div class="flex items-center gap-1.5">
         <button
           type="button"
           @click="selectedFilter = 'all'"
           class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-          :class="selectedFilter === 'all' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
+          :class="selectedFilter === 'all' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:bg-[#F6F8FA] hover:text-[#1F2328]'"
         >
           Semua ({{ notifications.length }})
         </button>
@@ -128,44 +128,44 @@ onMounted(() => {
           type="button"
           @click="selectedFilter = 'chemical'"
           class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5"
-          :class="selectedFilter === 'chemical' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
+          :class="selectedFilter === 'chemical' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:bg-[#F6F8FA] hover:text-[#1F2328]'"
         >
-          <FlaskConical class="w-3.5 h-3.5 text-[#E9543B]" />
+          <FlaskConical class="w-3.5 h-3.5" :class="selectedFilter === 'chemical' ? 'text-white' : 'text-amber-600'" />
           <span>Bahan Kimia Baru</span>
         </button>
         <button
           type="button"
           @click="selectedFilter = 'line'"
           class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5"
-          :class="selectedFilter === 'line' ? 'bg-[#262626] text-white font-semibold' : 'text-[#888888] hover:text-[#E5E5E5]'"
+          :class="selectedFilter === 'line' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:bg-[#F6F8FA] hover:text-[#1F2328]'"
         >
-          <Layers class="w-3.5 h-3.5 text-sky-400" />
+          <Layers class="w-3.5 h-3.5" :class="selectedFilter === 'line' ? 'text-white' : 'text-[#24338A]'" />
           <span>Perubahan Bagian</span>
         </button>
       </div>
 
-      <div v-if="unreadCount > 0" class="text-[11px] font-mono text-[#E9543B] px-2 py-0.5 rounded bg-[#E9543B]/10 border border-[#E9543B]/30">
+      <div v-if="unreadCount > 0" class="text-[11px] font-mono text-[#24338A] px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold">
         {{ unreadCount }} notifikasi belum dibaca
       </div>
     </div>
 
     <!-- Loading Skeleton -->
-    <div v-if="isLoading && notifications.length === 0" class="py-16 text-center text-xs text-[#888888] space-y-3">
-      <RefreshCw class="w-6 h-6 mx-auto animate-spin text-[#E9543B]" />
+    <div v-if="isLoading && notifications.length === 0" class="py-16 text-center text-xs text-[#656D76] space-y-3">
+      <RefreshCw class="w-6 h-6 mx-auto animate-spin text-[#24338A]" />
       <p>Memuat notifikasi keselamatan...</p>
     </div>
 
     <!-- Empty State -->
     <div 
       v-else-if="filteredNotifications.length === 0" 
-      class="bg-[#111111] border border-[#262626] rounded-lg p-12 text-center space-y-3"
+      class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-lg p-12 text-center space-y-3 shadow-sm"
     >
-      <div class="w-12 h-12 rounded-full bg-[#1A1A1A] border border-[#262626] flex items-center justify-center mx-auto text-[#666666]">
+      <div class="w-12 h-12 rounded-full bg-[#F6F8FA] border border-[#D0D7DE] flex items-center justify-center mx-auto text-[#656D76]">
         <BellOff class="w-6 h-6" />
       </div>
       <div class="space-y-1">
-        <h3 class="text-sm font-semibold text-white">Belum Ada Notifikasi</h3>
-        <p class="text-xs text-[#888888] max-w-sm mx-auto leading-relaxed">
+        <h3 class="text-sm font-semibold text-[#1F2328]">Belum Ada Notifikasi</h3>
+        <p class="text-xs text-[#656D76] max-w-sm mx-auto leading-relaxed">
           Semua catatan pembaruan bahan kimia dan alokasi bagian produksi pabrik akan secara instan tercatat di sini.
         </p>
       </div>
@@ -180,8 +180,8 @@ onMounted(() => {
         class="group relative p-4 rounded-lg border transition-all cursor-pointer select-none"
         :class="[
           !isNotificationRead(notif.id) 
-            ? 'bg-[#141414] border-[#333333] hover:border-[#E9543B]/60 shadow-[0_2px_8px_rgba(0,0,0,0.5)]' 
-            : 'bg-[#0f0f0f] border-[#222222] hover:border-[#303030] opacity-85 hover:opacity-100'
+            ? 'bg-[#FFFFFF] border-[#24338A]/50 shadow-sm' 
+            : 'bg-[#F6F8FA] border-[#D0D7DE] hover:border-[#8C959F]'
         ]"
       >
         <div class="flex items-start gap-3.5">
@@ -190,8 +190,8 @@ onMounted(() => {
             class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border"
             :class="[
               notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                ? 'bg-amber-950/20 text-[#E9543B] border-amber-900/40'
-                : 'bg-sky-950/20 text-sky-400 border-sky-900/40'
+                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                : 'bg-blue-50 text-[#24338A] border-blue-200'
             ]"
           >
             <FlaskConical 
@@ -209,11 +209,11 @@ onMounted(() => {
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <span 
-                  class="text-[10px] font-mono px-2 py-0.5 rounded border"
+                  class="text-[10px] font-mono px-2 py-0.5 rounded border font-medium"
                   :class="[
                     notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                      ? 'bg-[#1e1310] text-[#E9543B] border-[#441a12]'
-                      : 'bg-[#101b2b] text-sky-400 border-[#1a2d47]'
+                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                      : 'bg-blue-50 text-[#24338A] border-blue-200'
                   ]"
                 >
                   {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian' }}
@@ -221,13 +221,13 @@ onMounted(() => {
 
                 <span 
                   v-if="!isNotificationRead(notif.id)"
-                  class="w-2 h-2 rounded-full bg-[#E9543B] inline-block animate-pulse"
+                  class="w-2 h-2 rounded-full bg-[#24338A] inline-block animate-pulse"
                   title="Belum dibaca"
                 />
               </div>
 
               <!-- Timestamp -->
-              <span class="text-xs text-[#777777] font-mono flex items-center gap-1 flex-shrink-0">
+              <span class="text-xs text-[#656D76] font-mono flex items-center gap-1 flex-shrink-0">
                 <Clock class="w-3 h-3" />
                 {{ formatRelativeTime(notif.created_at) }}
               </span>
@@ -235,24 +235,24 @@ onMounted(() => {
 
             <!-- Judul -->
             <h3 
-              class="text-sm font-semibold tracking-tight transition-colors"
-              :class="!isNotificationRead(notif.id) ? 'text-white group-hover:text-[#E9543B]' : 'text-neutral-200'"
+              class="text-sm font-semibold tracking-tight transition-colors text-[#1F2328]"
+              :class="!isNotificationRead(notif.id) ? 'font-bold group-hover:text-[#24338A]' : 'text-[#1F2328]'"
             >
               {{ notif.title }}
             </h3>
 
             <!-- Pesan / Keterangan -->
-            <p class="text-xs text-[#A0A0A0] leading-relaxed">
+            <p class="text-xs text-[#656D76] leading-relaxed">
               {{ notif.message }}
             </p>
 
             <!-- Metadata info & Button Action -->
-            <div class="pt-2 flex items-center justify-between gap-2 border-t border-[#1e1e1e]">
-              <div class="flex items-center gap-2 text-xs text-[#888888] font-mono truncate">
-                <span v-if="notif.metadata?.category" class="px-1.5 py-0.5 rounded bg-[#181818] border border-[#262626]">
+            <div class="pt-2 flex items-center justify-between gap-2 border-t border-[#D0D7DE]">
+              <div class="flex items-center gap-2 text-xs text-[#656D76] font-mono truncate">
+                <span v-if="notif.metadata?.category" class="px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#D0D7DE]">
                   {{ notif.metadata.category }}
                 </span>
-                <span v-if="notif.metadata?.location" class="px-1.5 py-0.5 rounded bg-[#181818] border border-[#262626]">
+                <span v-if="notif.metadata?.location" class="px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#D0D7DE]">
                   {{ notif.metadata.location }}
                 </span>
               </div>
@@ -260,15 +260,15 @@ onMounted(() => {
               <div class="flex items-center gap-1.5">
                 <button
                   type="button"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#161616] group-hover:bg-[#222222] border border-[#262626] text-xs font-medium text-white transition-colors"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] group-hover:bg-[#EAEFF2] border border-[#D0D7DE] text-xs font-medium text-[#1F2328] transition-colors"
                 >
                   <FileText 
                     v-if="notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')" 
-                    class="w-3 h-3 text-[#E9543B]" 
+                    class="w-3 h-3 text-[#24338A]" 
                   />
-                  <Layers v-else class="w-3 h-3 text-sky-400" />
+                  <Layers v-else class="w-3 h-3 text-[#24338A]" />
                   <span>{{ notif.entity_type === 'chemical' ? 'Lihat ADIS Q-SDS' : 'Buka Bagian' }}</span>
-                  <ChevronRight class="w-3 h-3 text-[#888888] group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight class="w-3 h-3 text-[#656D76] group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
             </div>

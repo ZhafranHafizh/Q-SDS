@@ -140,7 +140,7 @@ onUnmounted(() => {
     <!-- Optional Label -->
     <label 
       v-if="label" 
-      class="block text-[11px] font-semibold text-[#FFFFFF] mb-1.5"
+      class="block text-[11px] font-semibold text-[#1F2328] mb-1.5"
     >
       {{ label }}
     </label>
@@ -150,11 +150,11 @@ onUnmounted(() => {
       type="button"
       @click="toggleOpen"
       :disabled="disabled"
-      class="w-full bg-[#000000] border rounded-md px-3 py-2 text-xs text-left text-white flex items-center justify-between gap-2 transition-all cursor-pointer focus:outline-none"
+      class="w-full bg-[#FFFFFF] border rounded-md px-3 py-2 text-xs text-left text-[#1F2328] flex items-center justify-between gap-2 transition-all cursor-pointer focus:outline-none"
       :class="[
         isOpen 
-          ? 'border-[#E9543B] ring-1 ring-[#E9543B]/30' 
-          : 'border-[#262626] hover:border-[#404040]',
+          ? 'border-[#24338A] ring-1 ring-[#24338A]/20' 
+          : 'border-[#D0D7DE] hover:border-[#8C959F]',
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       ]"
       :aria-expanded="isOpen"
@@ -162,7 +162,7 @@ onUnmounted(() => {
       <div class="flex items-center gap-2 min-w-0 overflow-hidden">
         <span 
           class="truncate font-medium text-xs"
-          :class="(!multiple && modelValue === 'default') || (multiple && selectedCount === 0) ? 'text-[#CCCCCC]' : 'text-white'"
+          :class="(!multiple && modelValue === 'default') || (multiple && selectedCount === 0) ? 'text-[#656D76]' : 'text-[#1F2328]'"
         >
           {{ displayText }}
         </span>
@@ -170,7 +170,7 @@ onUnmounted(() => {
         <!-- Badge for Multi-select count -->
         <span 
           v-if="multiple && selectedCount > 1" 
-          class="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#E9543B] text-white rounded-full leading-none"
+          class="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#24338A] text-white rounded-full leading-none"
         >
           {{ selectedCount }}
         </span>
@@ -178,7 +178,7 @@ onUnmounted(() => {
 
       <ChevronDown 
         class="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-200"
-        :class="isOpen ? 'rotate-180 text-[#E9543B]' : 'text-[#888888]'"
+        :class="isOpen ? 'rotate-180 text-[#24338A]' : 'text-[#656D76]'"
       />
     </button>
 
@@ -193,29 +193,29 @@ onUnmounted(() => {
     >
       <div
         v-if="isOpen"
-        class="absolute left-0 right-0 z-50 mt-1 bg-[#111111] border border-[#262626] rounded-md shadow-2xl overflow-hidden py-1"
+        class="absolute left-0 right-0 z-50 mt-1 bg-[#FFFFFF] border border-[#D0D7DE] rounded-md shadow-lg overflow-hidden py-1"
       >
         <!-- Header Controls for Multi-select -->
         <div 
           v-if="multiple" 
-          class="px-3 py-2 border-b border-[#262626] flex items-center justify-between bg-[#0E0E0E]"
+          class="px-3 py-2 border-b border-[#D0D7DE] flex items-center justify-between bg-[#F6F8FA]"
         >
-          <span class="text-[10px] font-mono text-[#888888]">
+          <span class="text-[10px] font-mono text-[#656D76]">
             {{ selectedCount }} dari {{ options.length }} dipilih
           </span>
           <div class="flex items-center gap-2">
             <button
               type="button"
               @click.stop="selectAll"
-              class="text-[10px] font-mono text-[#888888] hover:text-[#FFFFFF] transition-colors"
+              class="text-[10px] font-mono text-[#656D76] hover:text-[#1F2328] transition-colors"
             >
               Semua
             </button>
-            <span class="text-[#333333] text-[10px]">&bull;</span>
+            <span class="text-[#D0D7DE] text-[10px]">&bull;</span>
             <button
               type="button"
               @click.stop="clearAll"
-              class="text-[10px] font-mono text-[#888888] hover:text-[#E9543B] transition-colors"
+              class="text-[10px] font-mono text-[#656D76] hover:text-[#24338A] transition-colors"
             >
               Reset
             </button>
@@ -223,7 +223,7 @@ onUnmounted(() => {
         </div>
 
         <!-- Options List -->
-        <div class="max-h-60 overflow-y-auto divide-y divide-[#1A1A1A] custom-dropdown-scroll">
+        <div class="max-h-60 overflow-y-auto divide-y divide-[#F6F8FA] custom-dropdown-scroll">
           <div
             v-for="option in options"
             :key="option.value"
@@ -231,8 +231,8 @@ onUnmounted(() => {
             class="px-3 py-2 flex items-center justify-between gap-2.5 text-xs cursor-pointer transition-colors"
             :class="[
               isSelected(option.value)
-                ? 'bg-[#181818] text-white' 
-                : 'text-[#E5E5E5] hover:bg-[#1A1A1A]'
+                ? 'bg-[#EEF2FF] text-[#24338A] font-medium' 
+                : 'text-[#1F2328] hover:bg-[#F6F8FA]'
             ]"
             role="option"
             :aria-selected="isSelected(option.value)"
@@ -245,8 +245,8 @@ onUnmounted(() => {
                 class="w-4 h-4 rounded border flex items-center justify-center transition-all flex-shrink-0"
                 :class="[
                   isSelected(option.value)
-                    ? 'border-[#E9543B] bg-[#E9543B] text-white'
-                    : 'border-[#404040] bg-[#000000] text-transparent hover:border-[#666666]'
+                    ? 'border-[#24338A] bg-[#24338A] text-white'
+                    : 'border-[#D0D7DE] bg-[#FFFFFF] text-transparent hover:border-[#8C959F]'
                 ]"
               >
                 <Check class="w-3 h-3 stroke-[3]" />
@@ -260,7 +260,7 @@ onUnmounted(() => {
               <!-- Label -->
               <span 
                 class="truncate text-xs"
-                :class="isSelected(option.value) ? 'font-medium text-white' : 'text-[#E5E5E5]'"
+                :class="isSelected(option.value) ? 'font-medium text-[#24338A]' : 'text-[#1F2328]'"
               >
                 {{ option.label }}
               </span>
@@ -270,14 +270,14 @@ onUnmounted(() => {
             <div class="flex items-center gap-1.5 flex-shrink-0 ml-2">
               <span 
                 v-if="option.badge" 
-                class="text-[10px] font-mono text-[#888888] bg-[#000000] border border-[#262626] px-1.5 py-0.5 rounded"
+                class="text-[10px] font-mono text-[#656D76] bg-[#F6F8FA] border border-[#D0D7DE] px-1.5 py-0.5 rounded"
               >
                 {{ option.badge }}
               </span>
 
               <span 
                 v-else-if="option.count !== undefined" 
-                class="text-[10px] font-mono text-[#888888] bg-[#000000] border border-[#262626] px-1.5 py-0.5 rounded"
+                class="text-[10px] font-mono text-[#656D76] bg-[#F6F8FA] border border-[#D0D7DE] px-1.5 py-0.5 rounded"
               >
                 {{ option.count }} Bagian
               </span>
@@ -285,7 +285,7 @@ onUnmounted(() => {
               <!-- Single select checkmark -->
               <Check 
                 v-if="!multiple && isSelected(option.value)" 
-                class="w-3.5 h-3.5 text-[#E9543B]"
+                class="w-3.5 h-3.5 text-[#24338A]"
               />
             </div>
           </div>
@@ -293,7 +293,7 @@ onUnmounted(() => {
           <!-- Empty list state -->
           <div 
             v-if="options.length === 0" 
-            class="px-3 py-4 text-center text-xs text-[#888888]"
+            class="px-3 py-4 text-center text-xs text-[#656D76]"
           >
             Tidak ada opsi tersedia
           </div>
@@ -308,13 +308,13 @@ onUnmounted(() => {
   width: 4px;
 }
 .custom-dropdown-scroll::-webkit-scrollbar-track {
-  background: #0D0D0D;
+  background: #F6F8FA;
 }
 .custom-dropdown-scroll::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #D0D7DE;
   border-radius: 2px;
 }
 .custom-dropdown-scroll::-webkit-scrollbar-thumb:hover {
-  background: #404040;
+  background: #8C959F;
 }
 </style>

@@ -169,27 +169,27 @@ onUnmounted(() => {
 <template>
   <div class="max-w-2xl mx-auto px-4 py-6 space-y-6">
     <!-- Header Navigation -->
-    <div class="flex items-center justify-between pb-3 border-b border-[#262626]">
+    <div class="flex items-center justify-between pb-3 border-b border-[#D0D7DE]">
       <router-link 
         to="/dashboard" 
-        class="inline-flex items-center gap-1.5 text-xs font-medium text-[#E5E5E5] hover:text-[#FFFFFF] bg-[#111111] hover:bg-[#222222] px-3 py-1.5 rounded-md border border-[#262626] transition-colors"
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-[#1F2328] hover:text-[#24338A] bg-[#F6F8FA] hover:bg-[#EAEFF2] px-3 py-1.5 rounded-md border border-[#D0D7DE] hover:border-[#8C959F] transition-colors"
       >
         <ArrowLeft class="w-3.5 h-3.5" />
-        <span>Kembali ke Dashboard</span>
+        <span>Kembali ke Beranda</span>
       </router-link>
 
-      <span class="text-[11px] font-mono text-[#888888]">
+      <span class="text-[11px] font-mono text-[#656D76]">
         Kamera Pemindai
       </span>
     </div>
 
-    <!-- Scanner Box Card (GitHub Dark Style) -->
-    <div class="bg-[#111111] border border-[#262626] rounded-md overflow-hidden">
+    <!-- Scanner Box Card (GitHub Light Style) -->
+    <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md overflow-hidden shadow-sm">
       <!-- Card Title Bar -->
-      <div class="p-4 border-b border-[#262626] flex items-center justify-between">
+      <div class="p-4 border-b border-[#D0D7DE] flex items-center justify-between">
         <div>
-          <h1 class="text-sm font-bold text-[#FFFFFF]">Pemindai QR Code Bagian</h1>
-          <p class="text-xs text-[#E5E5E5] mt-0.5">Arahkan kamera ke lembar kode QR bagian kerja.</p>
+          <h1 class="text-sm font-bold text-[#1F2328]">Pemindai QR Code Bagian</h1>
+          <p class="text-xs text-[#656D76] mt-0.5">Arahkan kamera ke lembar kode QR bagian kerja.</p>
         </div>
 
         <!-- Torch Button -->
@@ -197,7 +197,7 @@ onUnmounted(() => {
           v-if="hasTorch && isScanning"
           @click="toggleTorch"
           class="p-1.5 rounded-md border transition-colors"
-          :class="torchActive ? 'bg-[#E9543B] text-white border-[#E9543B]' : 'bg-[#1A1A1A] text-[#E5E5E5] border-[#262626] hover:bg-[#222222]'"
+          :class="torchActive ? 'bg-[#24338A] text-white border-[#24338A]' : 'bg-[#F6F8FA] text-[#1F2328] border-[#D0D7DE] hover:bg-[#EAEFF2]'"
           title="Lampu Senter"
         >
           <component :is="torchActive ? ZapOff : Zap" class="w-3.5 h-3.5" />
@@ -206,40 +206,40 @@ onUnmounted(() => {
 
       <!-- Viewport / Scanner Target -->
       <div class="p-4 sm:p-6 bg-[#000000] flex flex-col items-center justify-center relative min-h-[300px]">
-        <div id="msds-qr-reader" class="w-full max-w-sm rounded border border-[#262626] overflow-hidden"></div>
+        <div id="msds-qr-reader" class="w-full max-w-sm rounded border border-[#30363D] overflow-hidden"></div>
 
         <!-- Frame Petunjuk (Flat Border Solid) -->
         <div v-if="isScanning" class="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div class="w-56 h-56 border border-[#E9543B] rounded"></div>
+          <div class="w-56 h-56 border-2 border-[#24338A] rounded"></div>
         </div>
 
         <!-- Feedback Success Alert -->
         <div 
           v-if="scanSuccessMsg" 
-          class="mt-4 w-full bg-[#111111] border border-emerald-600 text-emerald-400 text-xs p-3 rounded flex items-center gap-2"
+          class="mt-4 w-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-3 rounded flex items-center gap-2"
         >
-          <CheckCircle2 class="w-4 h-4 flex-shrink-0" />
+          <CheckCircle2 class="w-4 h-4 flex-shrink-0 text-emerald-600" />
           <span>{{ scanSuccessMsg }}</span>
         </div>
 
         <!-- Feedback Error Alert -->
         <div 
           v-if="scanError" 
-          class="mt-4 w-full bg-[#111111] border border-[#262626] text-[#E5E5E5] text-xs p-3.5 rounded flex items-start gap-2.5"
+          class="mt-4 w-full bg-rose-50 border border-rose-200 text-rose-800 text-xs p-3.5 rounded flex items-start gap-2.5"
         >
-          <AlertCircle class="w-4 h-4 flex-shrink-0 text-[#E9543B] mt-0.5" />
+          <AlertCircle class="w-4 h-4 flex-shrink-0 text-rose-600 mt-0.5" />
           <div class="flex-1">
-            <p class="font-medium text-[#FFFFFF]">Kamera Belum Aktif</p>
-            <p class="text-xs text-[#888888] mt-0.5">{{ scanError }}</p>
+            <p class="font-medium text-rose-900">Kamera Belum Aktif</p>
+            <p class="text-xs text-rose-700 mt-0.5">{{ scanError }}</p>
           </div>
         </div>
       </div>
 
       <!-- Fallback / Upload QR Section -->
-      <div class="p-4 bg-[#111111] border-t border-[#262626] space-y-4">
+      <div class="p-4 bg-[#FFFFFF] border-t border-[#D0D7DE] space-y-4">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-medium border border-[#262626] transition-colors">
-            <UploadCloud class="w-3.5 h-3.5 text-[#888888]" />
+          <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] hover:border-[#8C959F] transition-colors">
+            <UploadCloud class="w-3.5 h-3.5 text-[#656D76]" />
             <span>Unggah Foto Stiker QR</span>
             <input 
               type="file" 
@@ -252,22 +252,22 @@ onUnmounted(() => {
           <button 
             v-if="!isScanning" 
             @click="startScanner"
-            class="px-3.5 py-1.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-xs font-semibold transition-colors"
+            class="px-3.5 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold transition-colors shadow-sm"
           >
             Aktifkan Kamera
           </button>
           <button 
             v-else 
             @click="stopScanner"
-            class="px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] text-[#E5E5E5] text-xs font-medium border border-[#262626] transition-colors"
+            class="px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] hover:border-[#8C959F] transition-colors"
           >
             Hentikan Kamera
           </button>
         </div>
 
         <!-- Quick Demo Links -->
-        <div class="pt-3 border-t border-[#262626]">
-          <div class="text-[11px] font-mono text-[#888888] uppercase mb-2 flex items-center gap-1.5">
+        <div class="pt-3 border-t border-[#D0D7DE]">
+          <div class="text-[11px] font-mono text-[#656D76] uppercase mb-2 flex items-center gap-1.5 font-semibold">
             <Layers class="w-3.5 h-3.5" />
             <span>Pilihan Bagian Cepat (Pengujian Langsung):</span>
           </div>
@@ -276,10 +276,10 @@ onUnmounted(() => {
               v-for="line in availableLines"
               :key="line.slug"
               @click="router.push(`/line/${line.slug}`)"
-              class="px-2.5 py-1 rounded bg-[#000000] hover:bg-[#1A1A1A] text-[#E5E5E5] hover:text-[#FFFFFF] text-xs font-mono border border-[#262626] transition-colors flex items-center gap-1"
+              class="px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] hover:text-[#24338A] text-xs font-mono border border-[#D0D7DE] hover:border-[#8C959F] transition-colors flex items-center gap-1"
             >
               <span>{{ line.name }}</span>
-              <span class="text-[10px] text-[#888888]">({{ line.slug }})</span>
+              <span class="text-[10px] text-[#656D76]">({{ line.slug }})</span>
             </button>
           </div>
         </div>

@@ -32,42 +32,42 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#000000] text-[#E5E5E5] flex flex-col font-sans app-container selection:bg-[#E9543B] selection:text-white">
+  <div class="min-h-screen bg-[#F6F8FA] text-[#1F2328] flex flex-col font-sans app-container selection:bg-[#24338A] selection:text-white">
     <!-- Running Text Demo Notice di Bagian Paling Atas Halaman -->
-    <div class="bg-[#0e0e0e] border-b border-[#262626] text-[#E5E5E5] text-[11px] sm:text-xs py-1.5 overflow-hidden flex items-center select-none no-print relative z-40">
-      <div class="flex items-center gap-1.5 px-2.5 sm:px-3 bg-[#0e0e0e] z-10 flex-shrink-0 border-r border-[#262626] text-[#E9543B] font-mono font-bold tracking-wider uppercase text-[10px] shadow-[3px_0_8px_rgba(0,0,0,0.6)]">
-        <AlertTriangle class="w-3.5 h-3.5 flex-shrink-0 text-[#E9543B]" />
+    <div class="bg-[#FFF8C5] border-b border-[#D4A72C] text-[#594214] text-[11px] sm:text-xs py-1 overflow-hidden flex items-center select-none no-print relative z-40">
+      <div class="flex items-center gap-1.5 px-2.5 sm:px-3 bg-[#FFF8C5] z-10 flex-shrink-0 border-r border-[#D4A72C] text-[#9A6700] font-mono font-bold tracking-wider uppercase text-[10px]">
+        <AlertTriangle class="w-3.5 h-3.5 flex-shrink-0 text-[#9A6700]" />
         <span>DEMO</span>
       </div>
       <div class="overflow-hidden flex-1 relative whitespace-nowrap">
         <div class="animate-marquee-infinite">
-          <span class="mx-6 text-neutral-300 font-mono text-[11px] tracking-wide inline-flex items-center gap-2">
+          <span class="mx-6 text-[#594214] font-mono text-[11px] tracking-wide inline-flex items-center gap-2">
             <span>This is a demo version; please contact the developer to proceed with the development of the actual system. This version may be discontinued at any time; do not use it in a production environment.</span>
-            <span class="text-[#E9543B]">&bull;</span>
+            <span class="text-[#9A6700]">&bull;</span>
           </span>
-          <span class="mx-6 text-neutral-300 font-mono text-[11px] tracking-wide inline-flex items-center gap-2">
+          <span class="mx-6 text-[#594214] font-mono text-[11px] tracking-wide inline-flex items-center gap-2">
             <span>This is a demo version; please contact the developer to proceed with the development of the actual system. This version may be discontinued at any time; do not use it in a production environment.</span>
-            <span class="text-[#E9543B]">&bull;</span>
+            <span class="text-[#9A6700]">&bull;</span>
           </span>
         </div>
       </div>
     </div>
 
-    <!-- Header MSDSIS -->
+    <!-- Header Q-SDS -->
     <AppHeader />
 
     <!-- Notifikasi Pembaruan Flat -->
     <div 
       v-if="updateAvailable" 
-      class="bg-[#111111] border-b border-[#E9543B] text-white text-xs px-4 py-2 flex items-center justify-between no-print"
+      class="bg-[#FFFFFF] border-b border-[#D0D7DE] text-[#1F2328] text-xs px-4 py-2 flex items-center justify-between no-print"
     >
       <div class="flex items-center gap-2">
-        <RefreshCw class="w-3.5 h-3.5 text-[#E9543B] animate-spin" />
-        <span class="text-[#E5E5E5]">Pembaruan data keselamatan tersedia.</span>
+        <RefreshCw class="w-3.5 h-3.5 text-[#24338A] animate-spin" />
+        <span class="text-[#656D76]">Pembaruan data keselamatan tersedia.</span>
       </div>
       <button 
         @click="reloadApp" 
-        class="px-2.5 py-1 bg-[#E9543B] hover:bg-[#D8432A] text-white rounded text-xs font-semibold transition-colors"
+        class="px-2.5 py-1 bg-[#24338A] hover:bg-[#1B2773] text-white rounded text-xs font-semibold transition-colors"
       >
         Muat Ulang
       </button>
@@ -82,23 +82,23 @@ onMounted(() => {
       </router-view>
     </main>
 
-    <!-- Footer Fungsional & Flat Khas GitHub Dark (Diberi margin-bottom di mobile untuk ruang BottomNav, normal di desktop) -->
-    <footer class="bg-[#000000] border-t border-[#262626] py-5 px-4 mb-16 md:mb-0 text-[#888888] text-xs no-print">
+    <!-- Footer Fungsional & Flat Khas GitHub Light (Diberi margin-bottom di mobile untuk ruang BottomNav, normal di desktop) -->
+    <footer class="bg-[#FFFFFF] border-t border-[#D0D7DE] py-5 px-4 mb-16 md:mb-0 text-[#656D76] text-xs no-print">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <span class="font-bold text-white">MSDSIS</span>
+          <span class="font-bold text-[#1F2328]">Q-SDS</span>
           <span>&bull;</span>
-          <span class="text-[#E5E5E5]">ADIS Q-SDS Information System</span>
+          <span class="text-[#656D76]">Sistem Informasi Keselamatan Bahan Kimia</span>
         </div>
 
-        <div class="flex items-center gap-4 text-[11px] text-[#888888]">
-          <router-link to="/" class="hover:text-white transition-colors">Beranda</router-link>
+        <div class="flex items-center gap-4 text-[11px] text-[#656D76]">
+          <router-link to="/" class="hover:text-[#1F2328] transition-colors">Beranda</router-link>
           <span>&bull;</span>
-          <router-link to="/dashboard" class="hover:text-white transition-colors">Dashboard</router-link>
+          <router-link to="/dashboard" class="hover:text-[#1F2328] transition-colors">Dashboard</router-link>
           <span>&bull;</span>
-          <router-link to="/scanner" class="hover:text-white transition-colors">Scan QR</router-link>
+          <router-link to="/scanner" class="hover:text-[#1F2328] transition-colors">Scan QR</router-link>
           <span>&bull;</span>
-          <router-link to="/admin" class="hover:text-white transition-colors">Panel Admin</router-link>
+          <router-link to="/admin" class="hover:text-[#1F2328] transition-colors">Panel Admin</router-link>
         </div>
       </div>
     </footer>

@@ -8,30 +8,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Palet Warna Resmi (Nike Palette) - ui-ux-guidelines.md
-        'nike-black': '#000000',
-        'cod-gray': '#111111',
-        'cod-gray-hover': '#222222',
-        'neutral-border': '#262626',
-        'neutral-border-hover': '#404040',
-        'mercury': '#E5E5E5',
-        'nike-orange': '#E9543B',
-        'nike-orange-hover': '#D8432A',
+        // Palet Warna Resmi (GitHub Light + ADF Blue) - ui-ux-guidelines.md
+        'pure-white': '#FFFFFF',
+        'canvas-gray': '#F6F8FA',
+        'subtle-border': '#D0D7DE',
+        'border-hover': '#8C959F',
+        'text-primary': '#1F2328',
+        'text-secondary': '#656D76',
+        'adf-blue': '#24338A',
+        'adf-blue-hover': '#1B2773',
         // Alias token netral untuk kemudahan komponen
         surface: {
-          canvas: '#000000',
-          card: '#111111',
-          hover: '#222222',
-          active: '#1A1A1A',
-          border: '#262626',
-          'border-hover': '#404040'
+          canvas: '#F6F8FA',
+          card: '#FFFFFF',
+          hover: '#EAEFF2',
+          active: '#F3F4F6',
+          border: '#D0D7DE',
+          'border-hover': '#8C959F'
         },
         text: {
-          primary: '#FFFFFF',
-          secondary: '#E5E5E5',
-          muted: '#888888',
+          primary: '#1F2328',
+          secondary: '#656D76',
+          muted: '#8C959F',
         },
         accent: {
+          blue: '#24338A',
+          'blue-hover': '#1B2773',
           orange: '#E9543B',
           'orange-hover': '#D8432A',
         }

@@ -211,13 +211,13 @@ watch(() => route.query.q, (newQ) => {
 <template>
   <div class="min-h-[85vh] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
     <!-- Top Bar: Tombol Kembali & Search Input -->
-    <div class="sticky top-14 z-30 bg-[#000000]/95 backdrop-none py-2 -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-[#262626]">
+    <div class="sticky top-14 z-30 bg-[#FFFFFF]/95 py-2 -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-[#D0D7DE]">
       <div class="flex items-center gap-2.5 sm:gap-3">
         <!-- Tombol Kembali -->
         <button
           @click="goBack"
           type="button"
-          class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-[#111111] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-white transition-colors flex-shrink-0"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] hover:border-[#8C959F] text-[#1F2328] transition-colors flex-shrink-0"
           title="Kembali"
         >
           <ArrowLeft class="w-4 h-4" />
@@ -225,7 +225,7 @@ watch(() => route.query.q, (newQ) => {
 
         <!-- Search Bar Utama -->
         <div class="relative flex-1 flex items-center">
-          <div class="absolute left-3.5 pointer-events-none text-[#888888]">
+          <div class="absolute left-3.5 pointer-events-none text-[#656D76]">
             <Search class="w-4 h-4" />
           </div>
 
@@ -235,7 +235,7 @@ watch(() => route.query.q, (newQ) => {
             :value="rawQuery"
             @input="onSearchInput"
             placeholder="Cari bahan kimia (nama, kode, APD, kategori)..."
-            class="w-full bg-[#000000] border border-[#262626] focus:border-[#E9543B] focus:ring-1 focus:ring-[#E9543B]/30 rounded-md pl-10 pr-9 py-2.5 text-xs sm:text-sm text-white placeholder-[#777777] focus:outline-none transition-all shadow-inner"
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] focus:border-[#24338A] focus:ring-1 focus:ring-[#24338A]/20 rounded-md pl-10 pr-9 py-2.5 text-xs sm:text-sm text-[#1F2328] placeholder-[#656D76] focus:outline-none transition-all shadow-sm"
           />
 
           <!-- Tombol Hapus Query (X) -->
@@ -243,7 +243,7 @@ watch(() => route.query.q, (newQ) => {
             v-if="rawQuery"
             @click="clearSearch"
             type="button"
-            class="absolute right-2.5 p-1 text-[#888888] hover:text-white transition-colors"
+            class="absolute right-2.5 p-1 text-[#656D76] hover:text-[#1F2328] transition-colors"
             title="Bersihkan"
           >
             <X class="w-3.5 h-3.5" />
@@ -257,22 +257,22 @@ watch(() => route.query.q, (newQ) => {
       v-if="!searchQuery" 
       class="py-12 sm:py-20 flex flex-col items-center justify-center text-center px-4 space-y-6"
     >
-      <div class="w-14 h-14 rounded-full bg-[#111111] border border-[#262626] flex items-center justify-center text-[#888888]">
-        <Search class="w-6 h-6 text-[#E9543B]" />
+      <div class="w-14 h-14 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-[#24338A]">
+        <Search class="w-6 h-6" />
       </div>
 
       <div class="max-w-md space-y-1.5">
-        <h2 class="text-base sm:text-lg font-bold text-white tracking-tight">
+        <h2 class="text-base sm:text-lg font-bold text-[#1F2328] tracking-tight">
           Cari Lembar Keselamatan (ADIS Q-SDS)
         </h2>
-        <p class="text-xs sm:text-sm text-[#888888] leading-relaxed">
+        <p class="text-xs sm:text-sm text-[#656D76] leading-relaxed">
           Ketik nama bahan kimia dagang, kode produk, kategori, atau jenis APD untuk menampilkan ringkasan keselamatan dan dokumen ADIS Q-SDS.
         </p>
       </div>
 
       <!-- Quick Suggestion Tags -->
       <div class="pt-2 max-w-lg">
-        <div class="text-[11px] font-mono text-[#888888] mb-2.5 uppercase tracking-wider">
+        <div class="text-[11px] font-mono text-[#656D76] mb-2.5 uppercase tracking-wider font-semibold">
           Pencarian Cepat
         </div>
         <div class="flex flex-wrap items-center justify-center gap-1.5">
@@ -281,7 +281,7 @@ watch(() => route.query.q, (newQ) => {
             :key="kw"
             @click="applySuggestion(kw)"
             type="button"
-            class="px-2.5 py-1 rounded bg-[#111111] hover:bg-[#1A1A1A] border border-[#262626] hover:border-[#404040] text-[11px] text-[#E5E5E5] transition-colors"
+            class="px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] hover:border-[#8C959F] text-[11px] text-[#1F2328] transition-colors"
           >
             {{ kw }}
           </button>
@@ -292,14 +292,14 @@ watch(() => route.query.q, (newQ) => {
     <!-- STATE 2: HASIL PENCARIAN (Ketika ada keyword) -->
     <div v-else class="space-y-4">
       <!-- Hasil Ringkasan Header -->
-      <div class="flex items-center justify-between border-b border-[#262626] pb-3">
-        <div class="text-xs text-[#888888]">
-          Menampilkan <span class="text-white font-bold">{{ filteredChemicals.length }}</span> bahan kimia untuk kata kunci <span class="text-[#E9543B] font-mono font-medium">"{{ searchQuery }}"</span>
+      <div class="flex items-center justify-between border-b border-[#D0D7DE] pb-3">
+        <div class="text-xs text-[#656D76]">
+          Menampilkan <span class="text-[#1F2328] font-bold">{{ filteredChemicals.length }}</span> bahan kimia untuk kata kunci <span class="text-[#24338A] font-mono font-medium">"{{ searchQuery }}"</span>
         </div>
         <button
           @click="clearSearch"
           type="button"
-          class="text-xs text-[#888888] hover:text-[#E9543B] transition-colors font-mono"
+          class="text-xs text-[#656D76] hover:text-[#24338A] transition-colors font-mono font-medium"
         >
           Bersihkan
         </button>
@@ -308,19 +308,19 @@ watch(() => route.query.q, (newQ) => {
       <!-- STATE 2A: TIDAK DITEMUKAN HASIL -->
       <div 
         v-if="filteredChemicals.length === 0" 
-        class="bg-[#111111] border border-[#262626] rounded-md p-8 sm:p-12 text-center text-[#888888] space-y-3"
+        class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-8 sm:p-12 text-center text-[#656D76] space-y-3"
       >
-        <Info class="w-8 h-8 mx-auto text-[#888888]" />
+        <Info class="w-8 h-8 mx-auto text-[#656D76]" />
         <div class="space-y-1">
-          <p class="font-bold text-sm text-white">Tidak ada bahan kimia yang cocok</p>
-          <p class="text-xs text-[#888888] max-w-md mx-auto">
+          <p class="font-bold text-sm text-[#1F2328]">Tidak ada bahan kimia yang cocok</p>
+          <p class="text-xs text-[#656D76] max-w-md mx-auto">
             Tidak ditemukan bahan kimia dengan kata kunci "{{ searchQuery }}". Coba gunakan istilah umum, kode material, atau kategori bahan.
           </p>
         </div>
         <button
           @click="clearSearch"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-white text-xs font-medium transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] text-[#1F2328] text-xs font-medium transition-colors"
         >
           <X class="w-3.5 h-3.5" />
           <span>Hapus Kata Kunci</span>
@@ -333,35 +333,35 @@ watch(() => route.query.q, (newQ) => {
           v-for="chemical in filteredChemicals" 
           :key="chemical.id"
           @click="goToChemicalDetail(chemical.id)"
-          class="bg-[#111111] border border-[#262626] hover:border-[#404040] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-colors relative group cursor-pointer"
+          class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] rounded-md p-3 sm:p-4 flex flex-col justify-between transition-colors relative group cursor-pointer shadow-sm"
         >
           <!-- Info Bahan Utama -->
           <div class="space-y-2 sm:space-y-2.5">
             <!-- Badges & Title -->
             <div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[9px] sm:text-[10px] font-mono text-[#888888] bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded">
+                <span class="text-[9px] sm:text-[10px] font-mono text-[#24338A] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded font-bold">
                   {{ chemical.code }}
                 </span>
-                <span class="text-[10px] sm:text-[11px] text-[#888888] truncate">
+                <span class="text-[10px] sm:text-[11px] text-[#656D76] truncate">
                   {{ chemical.category || 'Material' }}
                 </span>
                 <span 
                   v-if="chemical.raw_sds"
-                  class="text-[9px] sm:text-[10px] font-mono text-[#E9543B] bg-[#E9543B]/10 border border-[#E9543B]/30 px-1.5 py-0.5 rounded"
+                  class="text-[9px] sm:text-[10px] font-mono text-[#24338A] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded"
                 >
                   Raw Vendor
                 </span>
               </div>
-              <h3 class="text-sm sm:text-base font-bold text-[#FFFFFF] group-hover:text-[#E9543B] transition-colors mt-1 leading-snug flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-[#1F2328] group-hover:text-[#24338A] transition-colors mt-1 leading-snug flex items-center justify-between">
                 <span>{{ chemical.name }}</span>
-                <ChevronRight class="w-3.5 h-3.5 text-[#666666] group-hover:text-[#E9543B] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                <ChevronRight class="w-3.5 h-3.5 text-[#656D76] group-hover:text-[#24338A] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
               </h3>
             </div>
 
             <!-- Simbol Bahaya GHS (Compact) -->
             <div>
-              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#888888] mb-1">
+              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#656D76] mb-1 font-semibold">
                 Piktogram Bahaya
               </div>
               <div class="flex flex-wrap gap-1">
@@ -373,13 +373,13 @@ watch(() => route.query.q, (newQ) => {
                     size="compact"
                   />
                 </template>
-                <span v-else class="text-[10px] text-[#888888] italic">Tidak ada catatan bahaya spesifik</span>
+                <span v-else class="text-[10px] text-[#656D76] italic">Tidak ada catatan bahaya spesifik</span>
               </div>
             </div>
 
             <!-- APD Wajib (Compact) -->
             <div>
-              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#888888] mb-1">
+              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#656D76] mb-1 font-semibold">
                 APD Wajib
               </div>
               <div class="flex flex-wrap gap-1">
@@ -391,14 +391,14 @@ watch(() => route.query.q, (newQ) => {
                     size="compact"
                   />
                 </template>
-                <span v-else class="text-[10px] text-[#888888] italic">Gunakan APD standar</span>
+                <span v-else class="text-[10px] text-[#656D76] italic">Gunakan APD standar</span>
               </div>
             </div>
 
             <!-- Bagian Produksi yang Menggunakan Bahan Ini (Inline Bar) -->
-            <div class="pt-2 border-t border-[#1C1C1C] flex items-center gap-1.5 flex-wrap">
-              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#888888] flex items-center gap-1 flex-shrink-0">
-                <Layers class="w-3 h-3 text-[#888888]" />
+            <div class="pt-2 border-t border-[#D0D7DE] flex items-center gap-1.5 flex-wrap">
+              <div class="text-[9px] sm:text-[10px] font-mono uppercase text-[#656D76] flex items-center gap-1 flex-shrink-0 font-semibold">
+                <Layers class="w-3 h-3 text-[#656D76]" />
                 <span>Bagian:</span>
               </div>
               <div class="flex flex-wrap gap-1 items-center">
@@ -408,13 +408,13 @@ watch(() => route.query.q, (newQ) => {
                     :key="line.id"
                     :to="`/line/${line.slug}`"
                     @click.stop
-                    class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-mono text-[#CCCCCC] hover:text-white bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-[#262626] px-1.5 py-0.5 rounded transition-colors"
+                    class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-mono text-[#1F2328] hover:text-[#24338A] bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] px-1.5 py-0.5 rounded transition-colors"
                   >
                     <span>{{ line.name }}</span>
-                    <ChevronRight class="w-2.5 h-2.5 text-[#888888]" />
+                    <ChevronRight class="w-2.5 h-2.5 text-[#656D76]" />
                   </router-link>
                 </template>
-                <span v-else class="text-[10px] text-[#777777] italic">
+                <span v-else class="text-[10px] text-[#656D76] italic">
                   Belum dipetakan ke bagian kerja
                 </span>
               </div>
@@ -422,22 +422,22 @@ watch(() => route.query.q, (newQ) => {
           </div>
 
           <!-- Aksi Cepat: P3K Darurat & Lihat Dokumen (Compact di Mobile) -->
-          <div class="pt-2.5 mt-2.5 border-t border-[#262626] flex items-center gap-2">
+          <div class="pt-2.5 mt-2.5 border-t border-[#D0D7DE] flex items-center gap-2">
             <button 
               @click.stop="openFirstAidModal(chemical)"
               type="button"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#E9543B] hover:bg-[#D8432A] text-white text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] hover:border-[#8C959F] text-[#1F2328] hover:text-rose-600 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer"
             >
-              <AlertOctagon class="w-3.5 h-3.5" />
+              <AlertOctagon class="w-3.5 h-3.5 text-rose-600" />
               <span>P3K Darurat</span>
             </button>
 
             <button 
               @click.stop="openPdfViewer(chemical)"
               type="button"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#1A1A1A] hover:bg-[#222222] border border-[#262626] text-[#E5E5E5] hover:text-[#FFFFFF] text-[11px] sm:text-xs font-medium transition-colors cursor-pointer"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer shadow-sm"
             >
-              <FileText class="w-3.5 h-3.5 text-[#888888]" />
+              <FileText class="w-3.5 h-3.5" />
               <span>Lihat Dokumen</span>
             </button>
           </div>
