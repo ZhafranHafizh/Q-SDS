@@ -264,19 +264,47 @@ const downloadDocument = async () => {
   }
 };
 
+const adjustScrollForScaleChange = async (oldScale, newScale) => {
+  const el = containerRef.value;
+  if (!el || oldScale === newScale) {
+    await renderAllPages();
+    return;
+  }
+  
+  // Ambil titik fokus tengah viewport saat ini
+  const ratio = newScale / oldScale;
+  const currentCenterX = el.scrollLeft + (el.clientWidth / 2);
+  const currentCenterY = el.scrollTop + (el.clientHeight / 2);
+
+  await renderAllPages();
+  await nextTick();
+
+  // Pertahankan fokus pandangan di posisi yang proporsional
+  const newCenterX = currentCenterX * ratio;
+  const newCenterY = currentCenterY * ratio;
+  el.scrollLeft = Math.max(0, newCenterX - (el.clientWidth / 2));
+  el.scrollTop = Math.max(0, newCenterY - (el.clientHeight / 2));
+};
+
 const zoomIn = () => {
+  const oldScale = userScale.value;
   userScale.value = Math.min(userScale.value + 0.25, 2.5);
-  renderAllPages();
+  adjustScrollForScaleChange(oldScale, userScale.value);
 };
 
 const zoomOut = () => {
+  const oldScale = userScale.value;
   userScale.value = Math.max(userScale.value - 0.25, 0.6);
-  renderAllPages();
+  adjustScrollForScaleChange(oldScale, userScale.value);
 };
 
 const resetZoom = () => {
   userScale.value = 1.0;
-  renderAllPages();
+  renderAllPages().then(() => {
+    if (containerRef.value) {
+      containerRef.value.scrollLeft = 0;
+    }
+  });
 };
 
 const toggleFullscreen = () => {
@@ -291,6 +319,53 @@ const openInNewTab = () => {
 };
 
 // -----------------------------------------------------------------------------
+// FITUR PANNING DENGAN MOUSE (DESKTOP CLICK & DRAG)
+// -----------------------------------------------------------------------------
+const isPanning = ref(false);
+let isMouseDown = false;
+let startX = 0;
+let startY = 0;
+let startScrollLeft = 0;
+let startScrollTop = 0;
+
+const onMouseDown = (e) => {
+  if (e.button !== 0) return; // Hanya klik kiri
+  if (e.target.closest('button, a, input, select')) return;
+  const el = containerRef.value;
+  if (!el) return;
+
+  isMouseDown = true;
+  startX = e.pageX;
+  startY = e.pageY;
+  startScrollLeft = el.scrollLeft;
+  startScrollTop = el.scrollTop;
+};
+
+const onMouseMove = (e) => {
+  if (!isMouseDown) return;
+  const el = containerRef.value;
+  if (!el) return;
+
+  const dx = e.pageX - startX;
+  const dy = e.pageY - startY;
+
+  // Aktifkan status panning jika sudah digeser minimal 3px
+  if (!isPanning.value && (Math.abs(dx) > 3 || Math.abs(dy) > 3)) {
+    isPanning.value = true;
+  }
+
+  if (isPanning.value) {
+    el.scrollLeft = startScrollLeft - dx;
+    el.scrollTop = startScrollTop - dy;
+  }
+};
+
+const onMouseUp = () => {
+  isMouseDown = false;
+  isPanning.value = false;
+};
+
+// -----------------------------------------------------------------------------
 // FITUR PINCH-TO-ZOOM & GESTUR SENTUH (MOBILE SMARTPHONE / TRACKPAD)
 // -----------------------------------------------------------------------------
 const pagesWrapperRef = ref(null);
@@ -301,10 +376,10 @@ let initialScaleOnPinch = 1.0;
 let lastTapTime = 0;
 let wheelDebounceTimer = null;
 
-const debounceRender = () => {
+const debounceRender = (oldScale) => {
   if (wheelDebounceTimer) clearTimeout(wheelDebounceTimer);
   wheelDebounceTimer = setTimeout(() => {
-    renderAllPages();
+    adjustScrollForScaleChange(oldScale, userScale.value);
   }, 150);
 };
 
@@ -323,12 +398,14 @@ const onTouchStart = (e) => {
     if (now - lastTapTime < 300) {
       // Double tap detected: Toggle antara pas layar (100%) dan zoom baca (175%)
       e.preventDefault();
+      const oldScale = userScale.value;
       if (userScale.value > 1.25) {
         userScale.value = 1.0;
+        adjustScrollForScaleChange(oldScale, 1.0);
       } else {
         userScale.value = 1.75;
+        adjustScrollForScaleChange(oldScale, 1.75);
       }
-      renderAllPages();
       lastTapTime = 0;
     } else {
       lastTapTime = now;
@@ -354,10 +431,11 @@ const onTouchEnd = (e) => {
   if (isPinching.value) {
     if (e.touches.length < 2) {
       isPinching.value = false;
+      const oldScale = userScale.value;
       const finalScale = Math.max(0.6, Math.min(initialScaleOnPinch * pinchFactor.value, 3.0));
       userScale.value = Math.round(finalScale * 20) / 20;
       pinchFactor.value = 1.0;
-      renderAllPages();
+      adjustScrollForScaleChange(oldScale, userScale.value);
     }
   }
 };
@@ -366,10 +444,11 @@ const onTouchEnd = (e) => {
 const onWheel = (e) => {
   if (e.ctrlKey) {
     e.preventDefault();
+    const oldScale = userScale.value;
     const zoomDelta = -e.deltaY * 0.005;
     const newScale = Math.max(0.6, Math.min(userScale.value + zoomDelta, 3.0));
     userScale.value = Math.round(newScale * 20) / 20;
-    debounceRender();
+    debounceRender(oldScale);
   }
 };
 
@@ -404,10 +483,12 @@ const handleResize = () => {
 
 onMounted(() => {
   window.addEventListener('resize', handleResize);
+  window.addEventListener('mouseup', onMouseUp);
 });
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
+  window.removeEventListener('mouseup', onMouseUp);
   clearTimeout(resizeTimer);
   clearTimeout(wheelDebounceTimer);
   removeTouchListeners();
@@ -555,38 +636,43 @@ watch(resolvedPdfUrl, () => {
       <!-- PDF Canvas Display Body (Vertical Continuous Scroll) -->
       <div 
         ref="containerRef"
-        class="flex-1 w-full bg-[#0a0a0a] relative overflow-y-auto overflow-x-auto p-3 sm:p-6 flex flex-col items-center select-none"
+        class="flex-1 w-full bg-[#0a0a0a] relative overflow-y-auto overflow-x-auto p-3 sm:p-6 select-none"
+        :class="isPanning ? 'cursor-grabbing' : (userScale > 1.05 ? 'cursor-grab' : '')"
         style="touch-action: pan-x pan-y;"
+        @mousedown="onMouseDown"
+        @mousemove="onMouseMove"
       >
         <!-- Loading State -->
-        <div v-if="isLoading" class="my-auto flex flex-col items-center justify-center p-8 text-center">
+        <div v-if="isLoading" class="min-h-full flex flex-col items-center justify-center p-8 text-center">
           <Loader2 class="w-8 h-8 text-[#E9543B] animate-spin mb-3" />
           <p class="text-sm font-semibold text-white">Membuka Dokumen ADIS Q-SDS...</p>
           <p class="text-xs text-[#888888] mt-1">Mengurai lembar keselamatan bahan</p>
         </div>
 
         <!-- Error State (Offline & Belum di-cache) -->
-        <div v-else-if="errorMessage" class="my-auto max-w-md p-6 bg-[#111111] border border-red-900/50 rounded-lg text-center">
-          <WifiOff class="w-10 h-10 text-[#E9543B] mx-auto mb-3" />
-          <h4 class="text-sm font-bold text-white mb-2">Dokumen Belum Tersedia Offline</h4>
-          <p class="text-xs text-[#AAAAAA] leading-relaxed mb-4">
-            {{ errorMessage }}
-          </p>
-          <div class="flex flex-col gap-2">
-            <button
-              @click="loadDocument"
-              class="w-full py-2 bg-[#1A1A1A] hover:bg-[#222222] text-white border border-[#262626] rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <RotateCw class="w-3.5 h-3.5" />
-              <span>Coba Muat Ulang</span>
-            </button>
-            <button
-              @click="downloadDocument"
-              class="w-full py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <ExternalLink class="w-3.5 h-3.5" />
-              <span>Unduh / Buka Langsung</span>
-            </button>
+        <div v-else-if="errorMessage" class="min-h-full flex flex-col items-center justify-center p-6 text-center">
+          <div class="max-w-md p-6 bg-[#111111] border border-red-900/50 rounded-lg text-center">
+            <WifiOff class="w-10 h-10 text-[#E9543B] mx-auto mb-3" />
+            <h4 class="text-sm font-bold text-white mb-2">Dokumen Belum Tersedia Offline</h4>
+            <p class="text-xs text-[#AAAAAA] leading-relaxed mb-4">
+              {{ errorMessage }}
+            </p>
+            <div class="flex flex-col gap-2">
+              <button
+                @click="loadDocument"
+                class="w-full py-2 bg-[#1A1A1A] hover:bg-[#222222] text-white border border-[#262626] rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <RotateCw class="w-3.5 h-3.5" />
+                <span>Coba Muat Ulang</span>
+              </button>
+              <button
+                @click="downloadDocument"
+                class="w-full py-2 bg-[#E9543B] hover:bg-[#D8432A] text-white rounded text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <ExternalLink class="w-3.5 h-3.5" />
+                <span>Unduh / Buka Langsung</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -594,7 +680,7 @@ watch(resolvedPdfUrl, () => {
         <div 
           v-show="!isLoading && !errorMessage" 
           ref="pagesWrapperRef"
-          class="w-full flex flex-col items-center gap-6 py-2 transition-transform duration-75 origin-top"
+          class="min-w-full w-max mx-auto flex flex-col items-center gap-6 py-2 transition-transform duration-75 origin-top"
           :style="isPinching ? { transform: `scale(${pinchFactor})`, transformOrigin: 'top center' } : {}"
         >
           <!-- Indikator Rendering Ringkas di Sudut -->
@@ -610,7 +696,7 @@ watch(resolvedPdfUrl, () => {
           <div 
             v-for="pageNum in totalPages" 
             :key="pageNum" 
-            class="flex flex-col items-center w-full"
+            class="flex flex-col items-center w-max min-w-full"
           >
             <!-- Badge Halaman di Atas Tiap Lembar -->
             <div class="text-[10px] font-mono text-[#888888] mb-1.5 self-center bg-[#111111] px-2.5 py-0.5 rounded border border-[#262626]">
@@ -630,7 +716,7 @@ watch(resolvedPdfUrl, () => {
 
       <!-- Quick Hint Bar -->
       <div class="bg-[#111111] px-4 py-2 border-t border-[#262626] text-[11px] text-[#888888] flex items-center justify-between flex-shrink-0">
-        <span class="truncate">Cubit (pinch) layar untuk zoom in/out, atau ketuk 2x. Gulir bebas untuk membaca dokumen.</span>
+        <span class="truncate">Klik & seret mouse atau geser layar untuk navigasi. Cubit (pinch) layar untuk zoom in/out.</span>
         <span class="font-mono text-[#E5E5E5] hidden sm:inline">PDF.js Engine</span>
       </div>
     </div>
