@@ -3,8 +3,8 @@ import { ref, reactive, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { msdsService } from '../lib/supabase';
 import { loadNotifications } from '../lib/notification-store';
-import { GHS_DATA, addCustomGhs, deleteCustomGhs, registerKnownGhsKeys } from '../lib/ghs-data';
-import { PPE_DATA, addCustomPpe, deleteCustomPpe, registerKnownPpeKeys } from '../lib/ppe-data';
+import { GHS_DATA, getGhsInfo, addCustomGhs, deleteCustomGhs, registerKnownGhsKeys } from '../lib/ghs-data';
+import { PPE_DATA, getPpeInfo, addCustomPpe, deleteCustomPpe, registerKnownPpeKeys } from '../lib/ppe-data';
 import GhsBadge from '../components/GhsBadge.vue';
 import PpeBadge from '../components/PpeBadge.vue';
 import QrLabelModal from '../components/QrLabelModal.vue';
@@ -120,6 +120,8 @@ const rawSdsForm = reactive({
   pdfFile: null
 });
 const rawSearchQuery = ref('');
+const chemicalSearchQuery = ref('');
+const lineSearchQuery = ref('');
 
 // State Modal PDF Preview Admin
 const previewPdfUrl = ref(null);
@@ -512,6 +514,38 @@ const filteredRawSdsList = computed(() => {
   );
 });
 
+const filteredChemicals = computed(() => {
+  if (!chemicalSearchQuery.value) return chemicals.value;
+  const q = chemicalSearchQuery.value.toLowerCase().trim();
+  return chemicals.value.filter(c => {
+    const matchName = c.name?.toLowerCase().includes(q);
+    const matchCode = c.code?.toLowerCase().includes(q);
+    const matchCategory = c.category?.toLowerCase().includes(q);
+    const matchGhs = Array.isArray(c.ghs_symbols) && c.ghs_symbols.some(s => {
+      const ghsInfo = getGhsInfo(s);
+      return s.toLowerCase().includes(q) || 
+        ghsInfo?.name?.toLowerCase().includes(q) || 
+        ghsInfo?.code?.toLowerCase().includes(q);
+    });
+    const matchPpe = Array.isArray(c.ppe_required) && c.ppe_required.some(p => {
+      const ppeInfo = getPpeInfo(p);
+      return p.toLowerCase().includes(q) || 
+        ppeInfo?.name?.toLowerCase().includes(q);
+    });
+    return matchName || matchCode || matchCategory || matchGhs || matchPpe;
+  });
+});
+
+const filteredProductionLines = computed(() => {
+  if (!lineSearchQuery.value) return productionLines.value;
+  const q = lineSearchQuery.value.toLowerCase().trim();
+  return productionLines.value.filter(l => 
+    l.name?.toLowerCase().includes(q) || 
+    l.slug?.toLowerCase().includes(q) || 
+    l.location?.toLowerCase().includes(q)
+  );
+});
+
 const getLinkedChemicalsCount = (rawId) => {
   return chemicals.value.filter(c => c.raw_sds_id === rawId).length;
 };
@@ -791,14 +825,19 @@ onMounted(() => {
       <!-- TAB 1: LINI PRODUKSI & CETAK LABEL -->
       <div v-if="activeTab === 'lines'" class="space-y-4">
         <!-- Header Daftar & Tombol Tambah -->
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-[#1F2328] flex items-center gap-1.5">
-            <Printer class="w-4 h-4 text-[#656D76]" />
-            <span>Daftar Bagian &amp; Cetak Lembar QR (Kertas A4)</span>
-          </h2>
-          <div class="flex items-center gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-[#1F2328] flex items-center gap-1.5">
+              <Printer class="w-4 h-4 text-[#656D76]" />
+              <span>Daftar Bagian &amp; Cetak Lembar QR (Kertas A4)</span>
+            </h2>
+            <p class="text-xs text-[#656D76] mt-0.5">
+              Pemetaan stasiun kerja produksi di lantai pabrik dan cetak stiker label QR fisik.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
             <span class="text-xs text-[#656D76] font-mono">
-              {{ productionLines.length }} Bagian
+              {{ lineSearchQuery ? `${filteredProductionLines.length} / ${productionLines.length}` : productionLines.length }} Bagian
             </span>
             <button 
               type="button"
@@ -811,10 +850,28 @@ onMounted(() => {
           </div>
         </div>
 
+        <!-- Bilah Pencarian Bagian Produksi -->
+        <div class="relative">
+          <Search class="w-3.5 h-3.5 text-[#656D76] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input 
+            v-model="lineSearchQuery"
+            type="text"
+            placeholder="Cari bagian produksi berdasarkan nama, slug URL, atau lokasi..."
+            class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md pl-9 pr-3 py-1.5 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
+          />
+          <button 
+            v-if="lineSearchQuery" 
+            @click="lineSearchQuery = ''"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#656D76] hover:text-[#1F2328] font-mono"
+          >
+            ✕
+          </button>
+        </div>
+
         <!-- Daftar Lini (Grid Responsif Ringkas) -->
-        <div v-if="productionLines.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+        <div v-if="filteredProductionLines.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
           <div 
-            v-for="line in productionLines" 
+            v-for="line in filteredProductionLines" 
             :key="line.id"
             class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3 shadow-xs"
           >
@@ -869,23 +926,43 @@ onMounted(() => {
           </div>
         </div>
 
+        <!-- Empty State Lini -->
         <div v-else class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-8 text-center space-y-2">
           <Layers class="w-8 h-8 mx-auto text-[#656D76]" />
-          <p class="text-xs font-semibold text-[#1F2328]">Belum ada bagian produksi yang terdaftar.</p>
-          <p class="text-[11px] text-[#656D76]">Klik tombol "Tambah Bagian" di atas untuk membuat bagian pertama.</p>
+          <p class="text-xs font-semibold text-[#1F2328]">
+            {{ lineSearchQuery ? 'Tidak ada bagian produksi yang cocok dengan kata kunci pencarian.' : 'Belum ada bagian produksi yang terdaftar.' }}
+          </p>
+          <p class="text-[11px] text-[#656D76]">
+            {{ lineSearchQuery ? 'Coba gunakan kata kunci lain seperti nama bagian atau gedung lokasi.' : 'Klik tombol "Tambah Bagian" di atas untuk membuat bagian pertama.' }}
+          </p>
+          <button 
+            v-if="lineSearchQuery"
+            type="button" 
+            @click="lineSearchQuery = ''"
+            class="inline-flex items-center gap-1 text-xs text-[#24338A] font-medium hover:underline pt-1"
+          >
+            Reset Pencarian
+          </button>
         </div>
       </div>
 
     <!-- TAB 2: MASTER BAHAN KIMIA -->
     <div v-if="activeTab === 'chemicals'" class="space-y-4">
       <!-- Header Daftar & Tombol Tambah -->
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-[#1F2328] flex items-center gap-1.5">
-          <Database class="w-4 h-4 text-[#656D76]" />
-          <span>Katalog Bahan Kimia Terdaftar</span>
-        </h2>
-        <div class="flex items-center gap-2">
-          <span class="text-xs text-[#656D76] font-mono">{{ chemicals.length }} Bahan</span>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-[#1F2328] flex items-center gap-1.5">
+            <Database class="w-4 h-4 text-[#656D76]" />
+            <span>Katalog Bahan Kimia Terdaftar</span>
+          </h2>
+          <p class="text-xs text-[#656D76] mt-0.5">
+            Kelola lembar keselamatan SDS Ready, piktogram bahaya GHS, APD, dan prosedur P3K darurat.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span class="text-xs text-[#656D76] font-mono">
+            {{ chemicalSearchQuery ? `${filteredChemicals.length} / ${chemicals.length}` : chemicals.length }} Bahan
+          </span>
           <button 
             type="button"
             @click="cancelEditChemical(); isChemFormModalOpen = true"
@@ -897,10 +974,28 @@ onMounted(() => {
         </div>
       </div>
 
+      <!-- Bilah Pencarian Bahan Kimia -->
+      <div class="relative">
+        <Search class="w-3.5 h-3.5 text-[#656D76] absolute left-3 top-1/2 -translate-y-1/2" />
+        <input 
+          v-model="chemicalSearchQuery"
+          type="text"
+          placeholder="Cari bahan berdasarkan nama, kode material, kategori, piktogram GHS, atau APD..."
+          class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md pl-9 pr-3 py-1.5 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
+        />
+        <button 
+          v-if="chemicalSearchQuery" 
+          @click="chemicalSearchQuery = ''"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#656D76] hover:text-[#1F2328] font-mono"
+        >
+          ✕
+        </button>
+      </div>
+
       <!-- Daftar Bahan Kimia (Grid Responsif Ringkas) -->
-      <div v-if="chemicals.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+      <div v-if="filteredChemicals.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
         <div 
-          v-for="chem in chemicals" 
+          v-for="chem in filteredChemicals" 
           :key="chem.id"
           class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3 shadow-xs"
         >
@@ -1000,10 +1095,23 @@ onMounted(() => {
         </div>
       </div>
 
+      <!-- Empty State Bahan Kimia -->
       <div v-else class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-8 text-center space-y-2">
         <Database class="w-8 h-8 mx-auto text-[#656D76]" />
-        <p class="text-xs font-semibold text-[#1F2328]">Belum ada bahan kimia yang terdaftar.</p>
-        <p class="text-[11px] text-[#656D76]">Klik tombol "Tambah Bahan" di atas untuk menambahkan bahan pertama.</p>
+        <p class="text-xs font-semibold text-[#1F2328]">
+          {{ chemicalSearchQuery ? 'Tidak ada bahan kimia yang cocok dengan kata kunci pencarian.' : 'Belum ada bahan kimia yang terdaftar.' }}
+        </p>
+        <p class="text-[11px] text-[#656D76]">
+          {{ chemicalSearchQuery ? 'Coba gunakan kata kunci lain seperti nama bahan, kode material, atau kategori.' : 'Klik tombol "Tambah Bahan" di atas untuk menambahkan bahan pertama.' }}
+        </p>
+        <button 
+          v-if="chemicalSearchQuery"
+          type="button" 
+          @click="chemicalSearchQuery = ''"
+          class="inline-flex items-center gap-1 text-xs text-[#24338A] font-medium hover:underline pt-1"
+        >
+          Reset Pencarian
+        </button>
       </div>
     </div>
 
