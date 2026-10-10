@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import { ref, shallowRef, markRaw, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import * as pdfjsLib from 'pdfjs-dist';
 import QrcodeVue from 'qrcode.vue';
 import { 
@@ -42,7 +42,10 @@ const currentFile = ref(null); // File object atau saved data
 const fileType = ref(null); // 'pdf' | 'image'
 const fileName = ref('');
 const imageElement = ref(null);
-const pdfDocument = ref(null);
+// PENTING: shallowRef + markRaw agar objek PDF.js tidak dibungkus Proxy reaktif Vue.
+// PDF.js memakai private class fields (#field) yang gagal diakses melalui Proxy,
+// sehingga getPage()/render() akan error dan kanvas tetap kosong.
+const pdfDocument = shallowRef(null);
 const currentPage = ref(1);
 const totalPages = ref(1);
 const isLoading = ref(false);
@@ -206,13 +209,15 @@ const loadPdfFile = async (fileOrBuffer) => {
       arrayBuffer = fileOrBuffer;
     }
 
+    // Salin byte (.slice()) karena PDF.js mentransfer buffer ke worker dan membuatnya
+    // "detached" — tanpa salinan, data template tersimpan tidak bisa dipakai ulang.
     const loadingTask = pdfjsLib.getDocument({
-      data: new Uint8Array(arrayBuffer),
+      data: new Uint8Array(arrayBuffer).slice(),
       cMapPacked: true
     });
 
     const doc = await loadingTask.promise;
-    pdfDocument.value = doc;
+    pdfDocument.value = markRaw(doc);
     imageElement.value = null;
     totalPages.value = doc.numPages;
     currentPage.value = 1;
@@ -248,6 +253,7 @@ const renderPdfPage = async (pageNumber) => {
     }).promise;
   } catch (err) {
     console.error('Gagal render halaman PDF:', err);
+    errorMessage.value = 'Gagal menampilkan halaman PDF. Coba unggah ulang berkas atau gunakan format gambar (PNG/JPG).';
   }
 };
 
@@ -341,6 +347,23 @@ const applyTemplate = async () => {
     stampPosition.value.x = tpl.stampConfig.xPercent;
     stampPosition.value.y = tpl.stampConfig.yPercent;
     stampPosition.value.size = tpl.stampConfig.sizePercent;
+  }
+
+  // Pulihkan objek berkas aktif agar area kanvas, tombol Cetak/Unduh,
+  // dan Simpan Template kembali aktif (sebelumnya currentFile tetap null).
+  try {
+    const fallbackName = tpl.fileName || `${tpl.name}.${tpl.fileType === 'pdf' ? 'pdf' : 'png'}`;
+    if (tpl.fileType === 'pdf') {
+      currentFile.value = new File([tpl.fileData], fallbackName, { type: 'application/pdf' });
+    } else {
+      const blob = await (await fetch(tpl.fileData)).blob();
+      currentFile.value = new File([blob], fallbackName, { type: blob.type || 'image/png' });
+    }
+  } catch (err) {
+    console.error('Gagal memulihkan berkas template:', err);
+    errorMessage.value = 'Data berkas template rusak atau tidak dapat dibaca. Silakan simpan ulang template.';
+    successMessage.value = null;
+    return;
   }
 
   // Muat berkas latar
@@ -494,6 +517,24 @@ const generateMergedCanvas = async () => {
     ctx.restore();
 
     ctx.drawImage(qrImageBlob, qrTopLeftX, qrTopLeftY, qrPixelWidth, qrPixelHeight);
+
+    // 4. Gambar logo ADF di tengah QR secara langsung ke kanvas.
+    // Catatan: SVG yang dirender lewat <img> (blob URL) diblokir browser untuk memuat
+    // resource eksternal, sehingga <image href="/ADFlogo.png"> di dalam SVG QR selalu hilang.
+    try {
+      const logoImg = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = qrImageSettings.value.src;
+      });
+      // Proporsi sama dengan preview: lebar 32% dari QR, rasio logo 1.718:1
+      const logoW = qrPixelWidth * 0.32;
+      const logoH = logoW / 1.718;
+      ctx.drawImage(logoImg, qrCenterX - logoW / 2, qrCenterY - logoH / 2, logoW, logoH);
+    } catch (logoErr) {
+      console.warn('Logo ADF gagal dimuat untuk stempel QR:', logoErr);
+    }
   }
 
   return outputCanvas;
