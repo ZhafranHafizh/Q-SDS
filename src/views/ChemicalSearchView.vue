@@ -234,7 +234,7 @@ watch(() => route.query.q, (newQ) => {
             type="text"
             :value="rawQuery"
             @input="onSearchInput"
-            placeholder="Cari bahan kimia (nama, kode, APD, kategori)..."
+            placeholder="Cari bahan kimia, area, jenis APD, atau kategori"
             class="w-full bg-[#FFFFFF] border border-[#D0D7DE] focus:border-[#24338A] focus:ring-1 focus:ring-[#24338A]/20 rounded-md pl-10 pr-9 py-2.5 text-xs sm:text-sm text-[#1F2328] placeholder-[#656D76] focus:outline-none transition-all shadow-sm"
           />
 
@@ -263,17 +263,17 @@ watch(() => route.query.q, (newQ) => {
 
       <div class="max-w-md space-y-1.5">
         <h2 class="text-base sm:text-lg font-bold text-[#1F2328] tracking-tight">
-          Cari Lembar Keselamatan (ADIS Q-SDS)
+          Cari Safety Data Sheet (SDS)
         </h2>
         <p class="text-xs sm:text-sm text-[#656D76] leading-relaxed">
-          Ketik nama bahan kimia dagang, kode produk, kategori, atau jenis APD untuk menampilkan ringkasan keselamatan dan dokumen ADIS Q-SDS.
+          Ketik nama bahan kimia, area, jenis APD, atau kategori untuk menampilkan ringkasan SDS.
         </p>
       </div>
 
       <!-- Quick Suggestion Tags -->
       <div class="pt-2 max-w-lg">
         <div class="text-[11px] font-mono text-[#656D76] mb-2.5 uppercase tracking-wider font-semibold">
-          Pencarian Cepat
+          Quick Search
         </div>
         <div class="flex flex-wrap items-center justify-center gap-1.5">
           <button

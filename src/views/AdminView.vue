@@ -71,21 +71,21 @@ watch(
 const adminModules = computed(() => [
   {
     id: 'lines',
-    title: 'Bagian Produksi & QR',
+    title: 'Katalog QR Code',
     description: 'Master bagian, area pabrik & cetak lembar QR (A4)',
     badge: `${productionLines.value.length} Bagian`,
     icon: Layers
   },
   {
     id: 'chemicals',
-    title: 'Katalog Bahan Kimia (SDS Ready)',
+    title: 'Katalog SDS Bahan Kimia (Publish)',
     description: 'Format perusahaan, piktogram GHS, P3K & tautan raw',
     badge: `${chemicals.value.length} Bahan`,
     icon: Database
   },
   {
     id: 'raw-sds',
-    title: 'Dokumen SDS Mentah (Raw)',
+    title: 'Arsip SDS dari Vendor (Raw)',
     description: 'Arsip berkas asli dari perusahaan penyedia/vendor',
     badge: `${rawSdsList.value.length} Dokumen`,
     icon: FileUp

@@ -359,7 +359,7 @@ onUnmounted(() => {
           class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] border border-[#D0D7DE] text-xs font-medium transition-colors flex-shrink-0"
         >
           <Printer class="w-3.5 h-3.5 text-[#24338A]" />
-          <span>Cetak Label</span>
+          <span>Print QR Code</span>
         </router-link>
       </div>
     </div>
@@ -472,7 +472,7 @@ onUnmounted(() => {
             <span>Statistik &amp; Klinik ADIS</span>
           </span>
           <span class="text-[11px] font-mono text-[#656D76] bg-[#F6F8FA] border border-[#D0D7DE] px-2 py-0.5 rounded">
-            {{ lines.length }} Line &bull; {{ chemicals.length }} Bahan &bull; 500 (Hotline)
+            {{ lines.length }} QR &bull; {{ chemicals.length }} Bahan Kimia
           </span>
         </div>
 
@@ -487,7 +487,7 @@ onUnmounted(() => {
       <div v-show="isStatsExpanded" class="p-3 border-t border-[#D0D7DE] bg-[#F6F8FA]">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md p-3.5">
-            <div class="text-[11px] font-mono text-[#656D76] uppercase tracking-wider">Bagian Produksi Aktif</div>
+            <div class="text-[11px] font-mono text-[#656D76] uppercase tracking-wider">QR Code Aktif</div>
             <div class="text-xl font-bold text-[#1F2328] mt-1">{{ lines.length }}</div>
           </div>
 
@@ -508,7 +508,7 @@ onUnmounted(() => {
     <div class="space-y-3">
       <div class="flex items-center justify-between">
         <h2 id="production-lines-list" class="text-sm font-semibold text-[#1F2328] tracking-tight">
-          Bagian Produksi
+          QR Code Aktif
         </h2>
         <span class="text-xs text-[#656D76] font-mono">
           <template v-if="filteredLines.length > ITEMS_PER_PAGE">

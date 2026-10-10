@@ -138,7 +138,7 @@ const handleInstallClick = async () => {
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-sm font-bold text-[#1F2328]">Status Offline Ready</h3>
+            <h3 class="text-sm font-bold text-[#1F2328]">Status Offline</h3>
             <!-- Jika sedang berlangsung -->
             <span v-if="isSyncing"
               class="text-[10px] font-mono text-[#24338A] bg-[#EEF2FF] px-2 py-0.5 rounded border border-[#24338A] flex items-center gap-1.5 animate-pulse">
@@ -166,7 +166,7 @@ const handleInstallClick = async () => {
               Terakhir diperbarui: {{ lastSyncTime.toLocaleDateString('id-ID', { hour: '2-digit', minute: '2-digit' }) }}
               <span v-if="syncStats" class="text-[#1F2328] font-mono">
                 &bull; ({{ syncStats.totalLines }} Bagian, {{ syncStats.totalChemicals }} Bahan, {{ syncStats.downloadedPdfs }} Berkas PDF)
-              </span>. Dokumen ADIS Q-SDS siap dibuka tanpa sinyal.
+              </span>. SDS dapat diakses secara offline.
             </template>
             <template v-else>
               Aplikasi secara otomatis menyinkronkan data di latar belakang saat online. Klik tombol untuk sinkronkan
@@ -225,7 +225,7 @@ const handleInstallClick = async () => {
         <div class="flex items-center gap-2">
           <Lock class="w-4 h-4 text-[#656D76]" />
           <h2 class="text-sm font-bold text-[#1F2328]">
-            Anda Admin/Officer? Login Kesini
+            Masuk sebagai Admin
           </h2>
         </div>
         <p class="text-xs text-[#656D76] max-w-xl">
@@ -241,7 +241,7 @@ const handleInstallClick = async () => {
         </router-link>
         <router-link v-else to="/admin"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold transition-colors shadow-sm">
-          <span>Buka Panel Admin</span>
+          <span>Buka halaman Admin</span>
           <ArrowRight class="w-3.5 h-3.5" />
         </router-link>
       </div>
