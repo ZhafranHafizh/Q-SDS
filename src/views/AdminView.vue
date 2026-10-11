@@ -3,8 +3,8 @@ import { ref, reactive, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { msdsService } from '../lib/supabase';
 import { loadNotifications } from '../lib/notification-store';
-import { GHS_DATA, getGhsInfo, addCustomGhs, deleteCustomGhs, registerKnownGhsKeys } from '../lib/ghs-data';
-import { PPE_DATA, getPpeInfo, addCustomPpe, deleteCustomPpe, registerKnownPpeKeys } from '../lib/ppe-data';
+import { GHS_DATA, GHS_LIST, getGhsInfo, registerKnownGhsKeys } from '../lib/ghs-data';
+import { PPE_DATA, PPE_LIST, getPpeInfo, registerKnownPpeKeys } from '../lib/ppe-data';
 import GhsBadge from '../components/GhsBadge.vue';
 import PpeBadge from '../components/PpeBadge.vue';
 import QrLabelModal from '../components/QrLabelModal.vue';
@@ -205,10 +205,6 @@ const loadData = async () => {
 
     if (chemRes.data) {
       chemicals.value = chemRes.data;
-      chemicals.value.forEach(c => {
-        if (c.ghs_symbols) registerKnownGhsKeys(c.ghs_symbols);
-        if (c.ppe_required) registerKnownPpeKeys(c.ppe_required);
-      });
     }
     if (lineRes.data) productionLines.value = lineRes.data;
     if (rawRes.data) rawSdsList.value = rawRes.data;
@@ -220,70 +216,11 @@ const loadData = async () => {
   }
 };
 
-// State Tambah Piktogram GHS Kustom
-const isAddingCustomGhs = ref(false);
-const newCustomGhs = reactive({
-  name: '',
-  code: 'GHS'
-});
 
-const handleAddCustomGhs = () => {
-  if (!newCustomGhs.name.trim()) return;
-  const created = addCustomGhs({
-    name: newCustomGhs.name,
-    code: newCustomGhs.code
-  });
-  if (created) {
-    if (!chemicalForm.ghs_symbols.includes(created.key)) {
-      chemicalForm.ghs_symbols.push(created.key);
-    }
-  }
-  newCustomGhs.name = '';
-  newCustomGhs.code = 'GHS';
-  isAddingCustomGhs.value = false;
-};
 
-const handleRemoveCustomGhs = (key) => {
-  if (confirm(`Hapus opsi piktogram kustom "${GHS_DATA[key]?.name || key}" dari daftar pilihan?`)) {
-    deleteCustomGhs(key);
-    chemicalForm.ghs_symbols = chemicalForm.ghs_symbols.filter(k => k !== key);
-  }
-};
 
-// State Tambah APD Kustom
-const isAddingCustomPpe = ref(false);
-const newCustomPpe = reactive({
-  name: '',
-  category: ''
-});
-
-const handleAddCustomPpe = () => {
-  if (!newCustomPpe.name.trim()) return;
-  const created = addCustomPpe({
-    name: newCustomPpe.name,
-    category: newCustomPpe.category
-  });
-  if (created) {
-    if (!chemicalForm.ppe_required.includes(created.key)) {
-      chemicalForm.ppe_required.push(created.key);
-    }
-  }
-  newCustomPpe.name = '';
-  newCustomPpe.category = '';
-  isAddingCustomPpe.value = false;
-};
-
-const handleRemoveCustomPpe = (key) => {
-  if (confirm(`Hapus opsi APD kustom "${PPE_DATA[key]?.name || key}" dari daftar pilihan?`)) {
-    deleteCustomPpe(key);
-    chemicalForm.ppe_required = chemicalForm.ppe_required.filter(k => k !== key);
-  }
-};
 
 const editChemical = (chem) => {
-  if (chem.ghs_symbols) registerKnownGhsKeys(chem.ghs_symbols);
-  if (chem.ppe_required) registerKnownPpeKeys(chem.ppe_required);
-
   editingChemicalId.value = chem.id;
   chemicalForm.name = chem.name;
   chemicalForm.code = chem.code;
@@ -298,8 +235,6 @@ const editChemical = (chem) => {
     ingestion: chem.first_aid?.ingestion || ''
   };
   chemicalForm.pdfFile = null;
-  isAddingCustomGhs.value = false;
-  isAddingCustomPpe.value = false;
   isChemFormModalOpen.value = true;
 };
 
@@ -318,8 +253,6 @@ const cancelEditChemical = () => {
     ingestion: 'Jangan memaksakan muntah. Segera bawa korban ke pos medis terdekat dengan membawa kemasan atau dokumen ini.'
   };
   chemicalForm.pdfFile = null;
-  isAddingCustomGhs.value = false;
-  isAddingCustomPpe.value = false;
   isChemFormModalOpen.value = false;
 };
 
@@ -550,6 +483,34 @@ const getLinkedChemicalsCount = (rawId) => {
   return chemicals.value.filter(c => c.raw_sds_id === rawId).length;
 };
 
+const getLinkedChemicals = (rawId) => {
+  if (!rawId) return [];
+  return chemicals.value.filter(c => c.raw_sds_id === rawId);
+};
+
+// State Modal Detail SDS Raw
+const isRawSdsDetailOpen = ref(false);
+const selectedRawSdsDetail = ref(null);
+
+const openRawSdsDetail = (raw) => {
+  selectedRawSdsDetail.value = raw;
+  isRawSdsDetailOpen.value = true;
+};
+
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-';
+  try {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  } catch {
+    return dateStr;
+  }
+};
+
 const getLinkedChemicalsNames = (rawId) => {
   return chemicals.value
     .filter(c => c.raw_sds_id === rawId)
@@ -568,12 +529,26 @@ const getRawSdsPdf = (chem) => {
   return found ? found.pdf_url : '/sample-msds.pdf';
 };
 
+const getLineChemicalCount = (line) => {
+  if (Array.isArray(line.chemicals) && line.chemicals.length > 0) return line.chemicals.length;
+  if (Array.isArray(line.chemical_ids) && line.chemical_ids.length > 0) return line.chemical_ids.length;
+  return 0;
+};
+
+const getLineChemicalIds = (line) => {
+  if (Array.isArray(line.chemicals) && line.chemicals.length > 0) {
+    return line.chemicals.map(c => typeof c === 'object' && c !== null ? c.id : c).filter(Boolean);
+  }
+  if (Array.isArray(line.chemical_ids)) return [...line.chemical_ids];
+  return [];
+};
+
 const editLine = (line) => {
   editingLineId.value = line.id;
   lineForm.name = line.name;
   lineForm.slug = line.slug;
   lineForm.location = line.location || '';
-  lineForm.selectedChemicalIds = [...(line.chemical_ids || [])];
+  lineForm.selectedChemicalIds = getLineChemicalIds(line);
   isLineFormModalOpen.value = true;
 };
 
@@ -881,7 +856,7 @@ onMounted(() => {
                   /line/{{ line.slug }}
                 </span>
                 <span class="text-[10px] font-mono text-[#1F2328] px-1.5 py-0.5 rounded bg-[#F6F8FA] border border-[#D0D7DE]">
-                  {{ (line.chemical_ids || []).length }} zat aktif
+                  {{ getLineChemicalCount(line) }} zat aktif
                 </span>
               </div>
               <h3 class="text-sm font-bold text-[#1F2328] leading-snug">{{ line.name }}</h3>
@@ -1125,7 +1100,7 @@ onMounted(() => {
               <span>Arsip Dokumen SDS Mentah (Vendor / Pemasok)</span>
             </h2>
             <p class="text-xs text-[#656D76] mt-0.5">
-              Dokumen asli dari supplier untuk referensi silang katalog SDS Ready perusahaan.
+              Dokumen SDS mentah dari supplier/vendor sebelum diterjemahkan ke format SDS internal PT Adis.
             </p>
           </div>
           <div class="flex items-center gap-2 self-start sm:self-auto">
@@ -1166,12 +1141,13 @@ onMounted(() => {
           <div 
             v-for="raw in filteredRawSdsList" 
             :key="raw.id"
-            class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] rounded-lg p-3.5 flex flex-col justify-between transition-colors space-y-3 shadow-xs"
+            @click="openRawSdsDetail(raw)"
+            class="bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#24338A] rounded-lg p-3.5 flex flex-col justify-between transition-all space-y-3 shadow-xs cursor-pointer group hover:shadow-sm"
           >
             <div class="space-y-2">
               <div class="flex items-center gap-2 flex-wrap justify-between">
                 <span class="text-[10px] font-mono text-[#24338A] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded font-medium">
-                  Raw Vendor
+                  SDS dari Vendor (Raw)
                 </span>
                 <span v-if="raw.pdf_url" class="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded inline-flex items-center gap-1 font-medium">
                   <CheckCircle2 class="w-2.5 h-2.5 text-emerald-600" />
@@ -1179,7 +1155,7 @@ onMounted(() => {
                 </span>
               </div>
 
-              <h3 class="text-sm font-bold text-[#1F2328] leading-snug line-clamp-2" :title="raw.title">
+              <h3 class="text-sm font-bold text-[#1F2328] group-hover:text-[#24338A] leading-snug line-clamp-2 transition-colors" :title="raw.title">
                 {{ raw.title }}
               </h3>
 
@@ -1205,7 +1181,7 @@ onMounted(() => {
               <button 
                 v-if="raw.pdf_url"
                 type="button"
-                @click="openPdfPreview(raw.pdf_url, raw.title)"
+                @click.stop="openPdfPreview(raw.pdf_url, raw.title)"
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-[#24338A] text-xs font-mono border border-blue-200 transition-colors font-medium"
                 title="Buka Dokumen PDF Raw"
               >
@@ -1217,7 +1193,7 @@ onMounted(() => {
               <div class="flex items-center gap-1">
                 <button 
                   type="button"
-                  @click="editRawSds(raw)"
+                  @click.stop="editRawSds(raw)"
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-mono border border-[#D0D7DE] transition-colors"
                   title="Ubah dokumen SDS mentah ini"
                 >
@@ -1227,7 +1203,7 @@ onMounted(() => {
 
                 <button 
                   type="button"
-                  @click="promptDeleteRawSds(raw)"
+                  @click.stop="promptDeleteRawSds(raw)"
                   class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] hover:bg-red-50 text-[#656D76] hover:text-red-600 text-xs font-mono border border-[#D0D7DE] hover:border-red-300 transition-colors"
                   title="Hapus dokumen SDS mentah ini"
                 >
@@ -1379,7 +1355,7 @@ onMounted(() => {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-medium text-[#1F2328] mb-1">
-              Kode Material <span class="text-[#24338A]">*</span>
+              Kode Produk Bahan Kimia <span class="text-[#24338A]">*</span>
             </label>
             <input 
               v-model="chemicalForm.code" 
@@ -1406,7 +1382,7 @@ onMounted(() => {
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="block font-medium text-[#1F2328]">
-              Tautan SDS Mentah (Raw Vendor)
+              Tautkan dengan SDS Vendor (Raw)
             </label>
             <button
               type="button"
@@ -1420,7 +1396,7 @@ onMounted(() => {
             v-model="chemicalForm.raw_sds_id"
             class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md px-3 py-2 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A] transition-colors"
           >
-            <option :value="null">-- Tidak Ada Tautan Dokumen Mentah --</option>
+            <option :value="null">-- Tidak ada tautan dokumen SDS Vendor (Raw) --</option>
             <option v-for="raw in rawSdsList" :key="raw.id" :value="raw.id">
               {{ raw.title }} {{ raw.pdf_url ? '(PDF Ada)' : '' }}
             </option>
@@ -1433,7 +1409,7 @@ onMounted(() => {
         <!-- Upload Dokumen PDF Ready -->
         <div>
           <label class="block font-medium text-[#1F2328] mb-1">
-            Berkas PDF Lembar Keselamatan Resmi (SDS Ready)
+            File PDF SDS Bahan Kimia (Publish)
           </label>
           <div class="border border-dashed border-[#D0D7DE] hover:border-[#8C959F] rounded-md p-3 text-center transition-colors bg-[#F6F8FA]">
             <input 
@@ -1455,185 +1431,73 @@ onMounted(() => {
           </span>
         </div>
 
-        <!-- GHS Hazards Selection -->
+        <!-- GHS Hazards Selection (9 Piktogram Regulasi Resmi) -->
         <div>
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center justify-between mb-1.5">
             <label class="block font-medium text-[#1F2328]">
-              Piktogram Bahaya GHS
+              Piktogram Bahaya GHS (Standar Regulasi)
             </label>
-            <button 
-              type="button" 
-              @click="isAddingCustomGhs = !isAddingCustomGhs"
-              class="text-[11px] text-[#24338A] hover:underline font-mono font-medium inline-flex items-center gap-1"
-            >
-              <Plus class="w-3 h-3" />
-              <span>{{ isAddingCustomGhs ? 'Tutup Input' : 'Tambah Piktogram' }}</span>
-            </button>
+            <span class="text-[11px] font-mono text-[#656D76]">
+              {{ chemicalForm.ghs_symbols.length }} dipilih
+            </span>
           </div>
 
-          <!-- Form Tambah Piktogram Kustom Baru (Inline Accordion) -->
-          <div v-if="isAddingCustomGhs" class="mb-2 p-2.5 bg-[#FFFFFF] border border-[#24338A] rounded-md space-y-2 text-xs shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-[#1F2328] text-[11px]">Tambah Piktogram Bahaya Baru</span>
-              <button type="button" @click="isAddingCustomGhs = false" class="text-[#656D76] hover:text-[#1F2328] text-xs font-mono">✕</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="text-[10px] text-[#656D76] block mb-0.5">Nama Piktogram *</label>
-                <input 
-                  v-model="newCustomGhs.name" 
-                  type="text" 
-                  placeholder="misal: Biohazard / Mudah Meledak"
-                  class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
-                  @keydown.enter.prevent="handleAddCustomGhs"
-                />
-              </div>
-              <div>
-                <label class="text-[10px] text-[#656D76] block mb-0.5">Kode GHS (Opsional)</label>
-                <input 
-                  v-model="newCustomGhs.code" 
-                  type="text" 
-                  placeholder="misal: GHS01 atau BIO"
-                  class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
-                  @keydown.enter.prevent="handleAddCustomGhs"
-                />
-              </div>
-            </div>
-            <div class="flex justify-end gap-1.5 pt-1">
-              <button 
-                type="button" 
-                @click="isAddingCustomGhs = false"
-                class="px-2 py-1 bg-[#F6F8FA] border border-[#D0D7DE] rounded text-[11px] text-[#656D76] hover:text-[#1F2328]"
-              >
-                Batal
-              </button>
-              <button 
-                type="button" 
-                @click="handleAddCustomGhs"
-                :disabled="!newCustomGhs.name.trim()"
-                class="px-2.5 py-1 bg-[#24338A] hover:bg-[#1B2773] text-white rounded text-[11px] font-semibold disabled:opacity-50"
-              >
-                Simpan & Pilih
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE] max-h-44 overflow-y-auto">
-            <div 
-              v-for="(val, key) in GHS_DATA" 
-              :key="key"
-              class="group flex items-center justify-between p-1 rounded hover:bg-[#FFFFFF] text-[11px] transition-colors"
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 bg-[#F6F8FA] rounded-md border border-[#D0D7DE]">
+            <label 
+              v-for="hazard in GHS_LIST" 
+              :key="hazard.key"
+              class="flex items-center gap-2 p-1.5 rounded bg-[#FFFFFF] border border-[#D0D7DE] hover:border-[#8C959F] text-xs cursor-pointer transition-colors shadow-xs"
+              :class="chemicalForm.ghs_symbols.includes(hazard.key) ? 'border-[#24338A] bg-[#EEF2FF]' : ''"
             >
-              <label class="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1">
-                <input 
-                  type="checkbox" 
-                  :value="key" 
-                  v-model="chemicalForm.ghs_symbols"
-                  class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF] flex-shrink-0"
-                />
-                <span class="text-[#1F2328] truncate" :title="val.name">{{ val.name }}</span>
-              </label>
-              <button 
-                v-if="val.isCustom" 
-                type="button" 
-                @click.stop="handleRemoveCustomGhs(key)"
-                class="opacity-0 group-hover:opacity-100 text-[#656D76] hover:text-red-600 p-0.5 rounded text-[10px] ml-1 transition-opacity"
-                title="Hapus opsi piktogram kustom ini"
-              >
-                ✕
-              </button>
-            </div>
+              <input 
+                type="checkbox" 
+                :value="hazard.key" 
+                v-model="chemicalForm.ghs_symbols"
+                class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF] flex-shrink-0"
+              />
+              <img 
+                :src="hazard.svg" 
+                :alt="hazard.name" 
+                class="w-4 h-4 object-contain flex-shrink-0" 
+              />
+              <div class="min-w-0 flex-1 truncate">
+                <span class="text-[#1F2328] font-medium block truncate" :title="hazard.name">
+                  {{ hazard.name }}
+                </span>
+                <span class="text-[10px] text-[#656D76] font-mono block">
+                  {{ hazard.code }}
+                </span>
+              </div>
+            </label>
           </div>
         </div>
 
-        <!-- APD Selection -->
+        <!-- APD Selection (9 APD Standar Regulasi) -->
         <div>
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center justify-between mb-1.5">
             <label class="block font-medium text-[#1F2328]">
               Alat Pelindung Diri (APD)
             </label>
-            <button 
-              type="button" 
-              @click="isAddingCustomPpe = !isAddingCustomPpe"
-              class="text-[11px] text-[#24338A] hover:underline font-mono font-medium inline-flex items-center gap-1"
-            >
-              <Plus class="w-3 h-3" />
-              <span>{{ isAddingCustomPpe ? 'Tutup Input' : 'Tambah APD' }}</span>
-            </button>
+            <span class="text-[11px] font-mono text-[#656D76]">
+              {{ chemicalForm.ppe_required.length }} dipilih
+            </span>
           </div>
 
-          <!-- Form Tambah APD Kustom Baru (Inline Accordion) -->
-          <div v-if="isAddingCustomPpe" class="mb-2 p-2.5 bg-[#FFFFFF] border border-[#24338A] rounded-md space-y-2 text-xs shadow-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-[#1F2328] text-[11px]">Tambah Alat Pelindung Diri (APD) Baru</span>
-              <button type="button" @click="isAddingCustomPpe = false" class="text-[#656D76] hover:text-[#1F2328] text-xs font-mono">✕</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="text-[10px] text-[#656D76] block mb-0.5">Nama APD *</label>
-                <input 
-                  v-model="newCustomPpe.name" 
-                  type="text" 
-                  placeholder="misal: Penutup Telinga (Ear Plug)"
-                  class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
-                  @keydown.enter.prevent="handleAddCustomPpe"
-                />
-              </div>
-              <div>
-                <label class="text-[10px] text-[#656D76] block mb-0.5">Kategori / Standar (Opsional)</label>
-                <input 
-                  v-model="newCustomPpe.category" 
-                  type="text" 
-                  placeholder="misal: Telinga / ANSI S3.19"
-                  class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded px-2 py-1 text-xs text-[#1F2328] focus:outline-none focus:border-[#24338A]"
-                  @keydown.enter.prevent="handleAddCustomPpe"
-                />
-              </div>
-            </div>
-            <div class="flex justify-end gap-1.5 pt-1">
-              <button 
-                type="button" 
-                @click="isAddingCustomPpe = false"
-                class="px-2 py-1 bg-[#F6F8FA] border border-[#D0D7DE] rounded text-[11px] text-[#656D76] hover:text-[#1F2328]"
-              >
-                Batal
-              </button>
-              <button 
-                type="button" 
-                @click="handleAddCustomPpe"
-                :disabled="!newCustomPpe.name.trim()"
-                class="px-2.5 py-1 bg-[#24338A] hover:bg-[#1B2773] text-white rounded text-[11px] font-semibold disabled:opacity-50"
-              >
-                Simpan & Pilih
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE] max-h-44 overflow-y-auto">
-            <div 
-              v-for="(val, key) in PPE_DATA" 
-              :key="key"
-              class="group flex items-center justify-between p-1 rounded hover:bg-[#FFFFFF] text-[11px] transition-colors"
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 bg-[#F6F8FA] rounded-md border border-[#D0D7DE]">
+            <label 
+              v-for="item in PPE_LIST" 
+              :key="item.key"
+              class="flex items-center gap-1.5 p-1.5 rounded hover:bg-[#FFFFFF] text-[11px] cursor-pointer transition-colors border border-transparent hover:border-[#D0D7DE]"
+              :class="chemicalForm.ppe_required.includes(item.key) ? 'bg-[#FFFFFF] border-[#24338A] shadow-xs' : ''"
             >
-              <label class="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1">
-                <input 
-                  type="checkbox" 
-                  :value="key" 
-                  v-model="chemicalForm.ppe_required"
-                  class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF] flex-shrink-0"
-                />
-                <span class="text-[#1F2328] truncate" :title="val.name">{{ val.name }}</span>
-              </label>
-              <button 
-                v-if="val.isCustom" 
-                type="button" 
-                @click.stop="handleRemoveCustomPpe(key)"
-                class="opacity-0 group-hover:opacity-100 text-[#656D76] hover:text-red-600 p-0.5 rounded text-[10px] ml-1 transition-opacity"
-                title="Hapus opsi APD kustom ini"
-              >
-                ✕
-              </button>
-            </div>
+              <input 
+                type="checkbox" 
+                :value="item.key" 
+                v-model="chemicalForm.ppe_required"
+                class="rounded border-[#D0D7DE] text-[#24338A] focus:ring-[#24338A] bg-[#FFFFFF] flex-shrink-0"
+              />
+              <span class="text-[#1F2328] font-medium truncate" :title="item.name">{{ item.name }}</span>
+            </label>
           </div>
         </div>
 
@@ -1778,6 +1642,145 @@ onMounted(() => {
           </button>
         </div>
       </form>
+    </FormModal>
+
+    <!-- MODAL DETAIL DOKUMEN SDS RAW / VENDOR -->
+    <FormModal 
+      :is-open="isRawSdsDetailOpen"
+      :title="selectedRawSdsDetail ? selectedRawSdsDetail.title : 'Detail Dokumen SDS Mentah'"
+      subtitle="Arsip berkas asli dari perusahaan penyedia / vendor"
+      :icon="FileText"
+      max-width="max-w-2xl"
+      @close="isRawSdsDetailOpen = false"
+    >
+      <div v-if="selectedRawSdsDetail" class="space-y-4 text-xs">
+        <!-- Status & Meta Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-[#F6F8FA] border border-[#D0D7DE] rounded-md">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-mono text-[#24338A] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded font-medium">
+              SDS dari Vendor (Raw)
+            </span>
+            <span v-if="selectedRawSdsDetail.pdf_url" class="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded inline-flex items-center gap-1 font-medium">
+              <CheckCircle2 class="w-3 h-3 text-emerald-600" />
+              <span>Berkas PDF Tersimpan</span>
+            </span>
+            <span v-else class="text-[11px] font-mono text-[#656D76] bg-gray-100 border border-[#D0D7DE] px-2 py-0.5 rounded font-medium">
+              Tanpa Berkas PDF
+            </span>
+          </div>
+
+          <div v-if="selectedRawSdsDetail.created_at" class="text-[11px] text-[#656D76] font-mono">
+            Ditambahkan: {{ formatDate(selectedRawSdsDetail.created_at) }}
+          </div>
+        </div>
+
+        <!-- Judul & Deskripsi Vendor -->
+        <div class="space-y-1.5">
+          <label class="block font-semibold text-[#1F2328] text-xs">
+            Deskripsi / Catatan Vendor
+          </label>
+          <div class="p-3 bg-[#FFFFFF] border border-[#D0D7DE] rounded-md text-[#1F2328] whitespace-pre-wrap leading-relaxed text-xs min-h-[60px]">
+            {{ selectedRawSdsDetail.description || 'Tidak ada catatan tambahan untuk dokumen ini.' }}
+          </div>
+        </div>
+
+        <!-- Berkas PDF Action -->
+        <div>
+          <label class="block font-semibold text-[#1F2328] text-xs mb-1.5">
+            Dokumen Berkas Asli
+          </label>
+          <div v-if="selectedRawSdsDetail.pdf_url" class="flex items-center justify-between p-3 bg-blue-50/50 border border-blue-200 rounded-md">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded bg-blue-100 flex items-center justify-center text-[#24338A] flex-shrink-0">
+                <FileText class="w-4 h-4" />
+              </div>
+              <div class="min-w-0">
+                <span class="font-medium text-[#1F2328] block truncate text-xs">{{ selectedRawSdsDetail.title }}</span>
+                <span class="text-[10px] text-[#656D76] block truncate">Klik untuk membuka pratinjau dokumen langsung</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              @click="openPdfPreview(selectedRawSdsDetail.pdf_url, selectedRawSdsDetail.title)"
+              class="px-3 py-1.5 rounded bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-medium inline-flex items-center gap-1.5 flex-shrink-0 transition-colors shadow-xs"
+            >
+              <FileUp class="w-3.5 h-3.5" />
+              <span>Buka Pratinjau PDF</span>
+            </button>
+          </div>
+          <div v-else class="p-3 bg-[#F6F8FA] border border-[#D0D7DE] rounded-md text-[#656D76] italic text-xs">
+            Belum ada berkas PDF yang diunggah untuk dokumen SDS mentah ini.
+          </div>
+        </div>
+
+        <!-- Bahan Kimia Terkait (Publish / SDS Ready) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block font-semibold text-[#1F2328] text-xs">
+              Bahan Kimia Terkait (SDS Publish)
+            </label>
+            <span class="text-[11px] font-mono text-[#656D76]">
+              {{ getLinkedChemicals(selectedRawSdsDetail.id).length }} bahan
+            </span>
+          </div>
+
+          <div v-if="getLinkedChemicals(selectedRawSdsDetail.id).length > 0" class="space-y-2 max-h-48 overflow-y-auto p-1">
+            <div 
+              v-for="chem in getLinkedChemicals(selectedRawSdsDetail.id)" 
+              :key="chem.id"
+              class="flex items-center justify-between p-2.5 bg-[#F6F8FA] border border-[#D0D7DE] rounded-md hover:border-[#8C959F] transition-colors"
+            >
+              <div class="space-y-1 min-w-0 flex-1 pr-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-xs text-[#1F2328]">{{ chem.name }}</span>
+                  <span class="text-[10px] font-mono text-[#656D76] bg-[#FFFFFF] border border-[#D0D7DE] px-1.5 py-0.5 rounded">{{ chem.code }}</span>
+                  <span v-if="chem.category" class="text-[10px] text-[#656D76] bg-[#FFFFFF] border border-[#D0D7DE] px-1.5 py-0.5 rounded">{{ chem.category }}</span>
+                </div>
+                <!-- Piktogram GHS mini -->
+                <div v-if="chem.ghs_symbols && chem.ghs_symbols.length > 0" class="flex flex-wrap gap-1 pt-0.5">
+                  <GhsBadge 
+                    v-for="sym in chem.ghs_symbols" 
+                    :key="sym" 
+                    :symbol-key="sym" 
+                    size="compact" 
+                  />
+                </div>
+              </div>
+
+              <router-link
+                :to="`/chemical/${chem.id}`"
+                class="px-2.5 py-1 bg-[#FFFFFF] hover:bg-[#EAEFF2] text-[#24338A] border border-[#D0D7DE] hover:border-[#24338A] rounded text-[11px] font-medium flex-shrink-0 transition-colors inline-flex items-center gap-1"
+                title="Buka Halaman Detail Bahan"
+              >
+                <span>Lihat Detail</span>
+                <ChevronRight class="w-3 h-3" />
+              </router-link>
+            </div>
+          </div>
+          <div v-else class="p-3 bg-[#F6F8FA] border border-[#D0D7DE] rounded-md text-[#656D76] italic text-xs text-center">
+            Belum ada bahan kimia katalog (SDS Publish) yang ditautkan ke dokumen mentah ini.
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Modal Footer -->
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#D0D7DE]">
+          <button
+            type="button"
+            @click="editRawSds(selectedRawSdsDetail); isRawSdsDetailOpen = false;"
+            class="px-3 py-1.5 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] text-[#1F2328] text-xs font-medium border border-[#D0D7DE] inline-flex items-center gap-1.5 transition-colors"
+          >
+            <Pencil class="w-3.5 h-3.5 text-[#656D76]" />
+            <span>Edit Dokumen</span>
+          </button>
+          <button
+            type="button"
+            @click="isRawSdsDetailOpen = false"
+            class="px-4 py-1.5 bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold rounded-md transition-colors shadow-xs"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
     </FormModal>
 
     <!-- Modal Cetak Dokumen QR Kertas A4 -->

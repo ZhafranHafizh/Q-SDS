@@ -65,6 +65,18 @@ const displayText = computed(() => {
   }
 });
 
+const singleSelectedOption = computed(() => {
+  if (props.multiple) {
+    const selectedArr = Array.isArray(props.modelValue) ? props.modelValue : [];
+    if (selectedArr.length === 1) {
+      return props.options.find(o => o.value === selectedArr[0]) || null;
+    }
+    return null;
+  } else {
+    return props.options.find(o => o.value === props.modelValue) || null;
+  }
+});
+
 const selectedCount = computed(() => {
   if (props.multiple && Array.isArray(props.modelValue)) {
     return props.modelValue.length;
@@ -160,6 +172,12 @@ onUnmounted(() => {
       :aria-expanded="isOpen"
     >
       <div class="flex items-center gap-2 min-w-0 overflow-hidden">
+        <img 
+          v-if="singleSelectedOption?.svg" 
+          :src="singleSelectedOption.svg" 
+          :alt="singleSelectedOption.label" 
+          class="w-3.5 h-3.5 object-contain flex-shrink-0" 
+        />
         <span 
           class="truncate font-medium text-xs"
           :class="(!multiple && modelValue === 'default') || (multiple && selectedCount === 0) ? 'text-[#656D76]' : 'text-[#1F2328]'"
@@ -252,8 +270,14 @@ onUnmounted(() => {
                 <Check class="w-3 h-3 stroke-[3]" />
               </div>
 
-              <!-- Option Symbol / Icon -->
-              <span v-if="option.symbol" class="text-sm flex-shrink-0">
+              <!-- Option SVG / Icon / Symbol -->
+              <img 
+                v-if="option.svg" 
+                :src="option.svg" 
+                :alt="option.label" 
+                class="w-4 h-4 object-contain flex-shrink-0" 
+              />
+              <span v-else-if="option.symbol" class="text-sm flex-shrink-0">
                 {{ option.symbol }}
               </span>
 

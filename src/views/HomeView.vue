@@ -21,7 +21,7 @@ import {
   Clock
 } from 'lucide-vue-next';
 import { isAdmin } from '../lib/auth';
-import { GHS_DATA, getGhsInfo } from '../lib/ghs-data';
+import { GHS_DATA, GHS_LIST, getGhsInfo } from '../lib/ghs-data';
 import CustomDropdown from '../components/CustomDropdown.vue';
 import {
   rawSearch,
@@ -70,7 +70,7 @@ const sortOptions = [
   { value: 'chems-desc', label: 'Bahan Terbanyak' }
 ];
 
-const availableHazards = Object.values(GHS_DATA);
+const availableHazards = GHS_LIST;
 
 const availableAreas = computed(() => {
   const areas = new Set();
@@ -94,10 +94,10 @@ const areaOptions = computed(() => {
 });
 
 const hazardOptions = computed(() => {
-  return availableHazards.map(h => ({
+  return GHS_LIST.map(h => ({
     value: h.key,
     label: h.name,
-    symbol: h.symbol,
+    svg: h.svg,
     badge: h.code
   }));
 });
@@ -130,7 +130,7 @@ const getSortLabel = (val) => {
 };
 
 const getHazardName = (key) => {
-  return GHS_DATA[key]?.name || key;
+  return getGhsInfo(key)?.name || key;
 };
 
 const lineHasHazard = (line, hazardKey) => {
@@ -141,12 +141,14 @@ const lineHasHazard = (line, hazardKey) => {
   } else if (Array.isArray(line.chemical_ids) && line.chemical_ids.length > 0) {
     lineChems = chemicals.value.filter(c => line.chemical_ids.includes(c.id));
   }
+  const targetInfo = getGhsInfo(hazardKey);
+  if (!targetInfo) return false;
+
   return lineChems.some(c => {
     if (!Array.isArray(c.ghs_symbols)) return false;
-    const lowerHazard = hazardKey.toLowerCase();
     return c.ghs_symbols.some(s => {
-      const sLower = String(s).toLowerCase();
-      return sLower === lowerHazard || sLower.includes(lowerHazard);
+      const sInfo = getGhsInfo(s);
+      return sInfo && sInfo.key === targetInfo.key;
     });
   });
 };
@@ -499,7 +501,8 @@ onUnmounted(() => {
         :key="hKey"
         class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F6F8FA] border border-[#D0D7DE] text-[11px] text-[#1F2328]"
       >
-        <span>{{ GHS_DATA[hKey]?.symbol }} {{ GHS_DATA[hKey]?.name || hKey }}</span>
+        <img v-if="getGhsInfo(hKey)?.svg" :src="getGhsInfo(hKey).svg" :alt="getGhsInfo(hKey).name" class="w-3.5 h-3.5 object-contain" />
+        <span>{{ getGhsInfo(hKey)?.name || hKey }}</span>
         <button @click="removeHazard(hKey)" class="text-[#656D76] hover:text-[#1F2328]" title="Hapus"><X class="w-3 h-3" /></button>
       </span>
 

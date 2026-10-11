@@ -1,193 +1,168 @@
-// GHS (Globally Harmonized System) Metadata - GitHub Light / ADF Blue Standard
-import { reactive } from 'vue';
+// GHS (Globally Harmonized System) Metadata - Regulasi Resmi 9 Piktogram Bahaya
+// Standar Industri & K3 Manufaktur Alas Kaki (PT ADIS)
 
-const DEFAULT_GHS_DATA = {
-  flammable: {
-    key: 'flammable',
-    name: 'Mudah Menyala',
-    code: 'GHS02',
-    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Cairan atau uap mudah menyala. Jauhkan dari sumber panas dan percikan api.',
-    symbol: '🔥'
-  },
-  toxic: {
-    key: 'toxic',
-    name: 'Toksisitas Akut',
-    code: 'GHS06',
-    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Berbahaya jika terhirup, tertelan, atau kontak langsung dengan kulit.',
-    symbol: '☠️'
-  },
-  health_hazard: {
-    key: 'health_hazard',
-    name: 'Bahaya Kesehatan',
-    code: 'GHS08',
-    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Dapat menyebabkan sensitisasi pernapasan atau kerusakan organ.',
-    symbol: '⚕️'
-  },
-  corrosive: {
-    key: 'corrosive',
-    name: 'Korosif',
-    code: 'GHS05',
-    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Menimbulkan luka bakar kimiawi pada kulit dan kerusakan kornea mata.',
-    symbol: '🧪'
-  },
-  irritant: {
-    key: 'irritant',
-    name: 'Iritasi',
-    code: 'GHS07',
-    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Menimbulkan iritasi kulit, mata berair, atau gangguan pernapasan ringan.',
-    symbol: '⚠️'
-  },
-  environmental: {
-    key: 'environmental',
-    name: 'Bahaya Lingkungan',
-    code: 'GHS09',
-    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#656D76',
-    description: 'Beracun bagi lingkungan perairan dengan dampak jangka panjang.',
-    symbol: '🐟'
-  },
+export const GHS_DATA = {
   explosive: {
     key: 'explosive',
-    name: 'Mudah Meledak (Eksplosif)',
     code: 'GHS01',
+    name: 'Eksplosif',
+    svg: '/Eksplosif.svg',
+    description: 'Bahan peledak, reaksi spontan, atau peroksida organik yang tidak stabil.',
     badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Bahan kimia atau campuran peledak yang tidak stabil.',
-    symbol: '💥'
+    accentColor: '#24338A'
+  },
+  flammable: {
+    key: 'flammable',
+    code: 'GHS02',
+    name: 'Mudah Terbakar',
+    svg: '/Mudah Terbakar.svg',
+    description: 'Cairan, gas, atau padatan mudah terbakar. Jauhkan dari sumber percikan api dan panas.',
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
+    accentColor: '#24338A'
   },
   oxidizing: {
     key: 'oxidizing',
-    name: 'Pengoksidasi (Oksidator)',
     code: 'GHS03',
+    name: 'Pengoksidasi',
+    svg: '/Pengoksidasi.svg',
+    description: 'Zat padat, cair, atau gas pengoksidasi yang dapat memicu atau memperhebat pembakaran.',
     badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Zat padat, cair, atau gas pengoksidasi pemicu pembakaran.',
-    symbol: '⭕'
+    accentColor: '#24338A'
   },
   compressed_gas: {
     key: 'compressed_gas',
-    name: 'Gas Bertekanan',
     code: 'GHS04',
+    name: 'Gas Terkompresi',
+    svg: '/Gas Terkompresi.svg',
+    description: 'Gas dalam tabung bertekanan tinggi (terkompresi, cair, atau terlarut).',
     badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#656D76',
-    description: 'Gas dalam tabung bertekanan tinggi.',
-    symbol: '🛢️'
+    accentColor: '#24338A'
+  },
+  corrosive: {
+    key: 'corrosive',
+    code: 'GHS05',
+    name: 'Korosif',
+    svg: '/Korosif.svg',
+    description: 'Menimbulkan luka bakar kimiawi pada kulit, kerusakan kornea mata, atau korosi logam.',
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
+    accentColor: '#24338A'
+  },
+  toxic: {
+    key: 'toxic',
+    code: 'GHS06',
+    name: 'Beracun',
+    svg: '/Beracun.svg',
+    description: 'Toksisitas akut parah atau fatal jika terhirup, tertelan, atau kontak langsung dengan kulit.',
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
+    accentColor: '#24338A'
+  },
+  harmful: {
+    key: 'harmful',
+    code: 'GHS07',
+    name: 'Berbahaya',
+    svg: '/Berbahaya.svg',
+    description: 'Menimbulkan iritasi kulit, mata berair, sensitisasi kulit, atau gangguan pernapasan ringan.',
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
+    accentColor: '#24338A'
+  },
+  health_hazard: {
+    key: 'health_hazard',
+    code: 'GHS08',
+    name: 'Bahaya Kesehatan',
+    svg: '/Bahaya Kesehatan.svg',
+    description: 'Dapat menyebabkan sensitisasi pernapasan, karsinogenisitas, atau kerusakan organ jangka panjang.',
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
+    accentColor: '#24338A'
+  },
+  environmental: {
+    key: 'environmental',
+    code: 'GHS09',
+    name: 'Bahaya Bagi Lingkungan',
+    svg: '/Bahaya Lingkungan.svg',
+    description: 'Beracun bagi lingkungan perairan dengan dampak jangka panjang.',
+    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
+    accentColor: '#24338A'
   }
 };
 
-const STORAGE_KEY_GHS = 'qsds_custom_ghs';
+// Alias untuk kompatibilitas data lama (misal: 'irritant' -> 'harmful')
+GHS_DATA.irritant = GHS_DATA.harmful;
 
-function loadSavedCustomGhs() {
-  if (typeof window === 'undefined' || typeof localStorage === 'undefined') return {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_GHS);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    console.error('Gagal membaca custom GHS dari penyimpanan lokal:', e);
-    return {};
-  }
-}
-
-// Reactive store untuk seluruh opsi GHS (bawaan + kustom)
-export const GHS_DATA = reactive({
-  ...DEFAULT_GHS_DATA,
-  ...loadSavedCustomGhs()
-});
+// Daftar 9 piktogram resmi berurutan sesuai regulasi
+export const GHS_LIST = [
+  GHS_DATA.explosive,
+  GHS_DATA.flammable,
+  GHS_DATA.oxidizing,
+  GHS_DATA.compressed_gas,
+  GHS_DATA.corrosive,
+  GHS_DATA.toxic,
+  GHS_DATA.harmful,
+  GHS_DATA.health_hazard,
+  GHS_DATA.environmental
+];
 
 /**
- * Tambah opsi piktogram bahaya GHS kustom baru
+ * Normalisasi dan dapatkan metadata resmi Piktogram GHS
+ * Mendukung pencarian via key ('flammable', 'irritant'), kode ('GHS02'), maupun nama Indonesia ('Mudah Terbakar')
  */
-export function addCustomGhs({ name, code, description, symbol }) {
-  if (!name || !name.trim()) return null;
-  const cleanName = name.trim();
-  
-  // Format key unik
-  const baseKey = cleanName.toLowerCase().replace(/[^a-z0-9]/g, '_').slice(0, 24);
-  const key = GHS_DATA[baseKey] && !GHS_DATA[baseKey].isCustom
-    ? `custom_${baseKey}_${Date.now().toString(36)}`
-    : (baseKey || `custom_ghs_${Date.now().toString(36)}`);
+export function getGhsInfo(rawKey) {
+  if (!rawKey) return null;
 
-  const newItem = {
-    key,
-    name: cleanName,
-    code: (code && code.trim()) ? code.trim().toUpperCase() : 'GHS',
-    description: (description && description.trim()) ? description.trim() : `Bahaya piktogram ${cleanName}`,
-    symbol: symbol || '⚠️',
-    badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    isCustom: true
-  };
+  const keyStr = String(rawKey).trim().toLowerCase();
 
-  GHS_DATA[key] = newItem;
+  // 1. Cek pencocokan langsung
+  if (GHS_DATA[keyStr]) return GHS_DATA[keyStr];
 
-  // Simpan ke localStorage
-  try {
-    const customList = loadSavedCustomGhs();
-    customList[key] = newItem;
-    localStorage.setItem(STORAGE_KEY_GHS, JSON.stringify(customList));
-  } catch (e) {
-    console.error('Gagal menyimpan custom GHS:', e);
+  // 2. Pemetaan Kode GHS & Kata Kunci Regulasi
+  if (keyStr === 'ghs01' || keyStr === 'ghs1' || keyStr.includes('eksplosif') || keyStr.includes('meledak')) {
+    return GHS_DATA.explosive;
+  }
+  if (keyStr === 'ghs02' || keyStr === 'ghs2' || keyStr.includes('flammable') || keyStr.includes('terbakar') || keyStr.includes('menyala')) {
+    return GHS_DATA.flammable;
+  }
+  if (keyStr === 'ghs03' || keyStr === 'ghs3' || keyStr.includes('oxidiz') || keyStr.includes('pengoksidasi') || keyStr.includes('oksidator')) {
+    return GHS_DATA.oxidizing;
+  }
+  if (keyStr === 'ghs04' || keyStr === 'ghs4' || keyStr.includes('compressed') || keyStr.includes('terkompresi') || keyStr.includes('bertekanan')) {
+    return GHS_DATA.compressed_gas;
+  }
+  if (keyStr === 'ghs05' || keyStr === 'ghs5' || keyStr.includes('corros') || keyStr.includes('korosif')) {
+    return GHS_DATA.corrosive;
+  }
+  if (keyStr === 'ghs06' || keyStr === 'ghs6' || keyStr.includes('toxic') || keyStr.includes('beracun') || keyStr.includes('akut')) {
+    return GHS_DATA.toxic;
+  }
+  if (keyStr === 'ghs07' || keyStr === 'ghs7' || keyStr.includes('harmful') || keyStr.includes('irritan') || keyStr.includes('berbahaya') || keyStr.includes('iritasi')) {
+    return GHS_DATA.harmful;
+  }
+  if (keyStr === 'ghs08' || keyStr === 'ghs8' || keyStr.includes('health') || keyStr.includes('kesehatan')) {
+    return GHS_DATA.health_hazard;
+  }
+  if (keyStr === 'ghs09' || keyStr === 'ghs9' || keyStr.includes('environ') || keyStr.includes('lingkungan')) {
+    return GHS_DATA.environmental;
   }
 
-  return newItem;
-}
-
-/**
- * Hapus opsi piktogram kustom
- */
-export function deleteCustomGhs(key) {
-  if (!GHS_DATA[key] || !GHS_DATA[key].isCustom) return false;
-  delete GHS_DATA[key];
-  try {
-    const customList = loadSavedCustomGhs();
-    delete customList[key];
-    localStorage.setItem(STORAGE_KEY_GHS, JSON.stringify(customList));
-  } catch (e) {
-    console.error('Gagal menghapus custom GHS:', e);
-  }
-  return true;
-}
-
-/**
- * Ambil metadata GHS berdasarkan key
- */
-export function getGhsInfo(key) {
-  if (!key) return null;
-  if (GHS_DATA[key]) return GHS_DATA[key];
-  
-  const readable = String(key).replace(/^custom_/, '').replace(/_/g, ' ');
+  // Fallback standar bila ada format tak dikenal
   return {
-    key,
-    name: readable.charAt(0).toUpperCase() + readable.slice(1),
+    key: keyStr,
     code: 'GHS',
+    name: keyStr.replace(/^custom_/, '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+    svg: '/Berbahaya.svg',
+    description: 'Piktogram bahaya keselamatan terdaftar.',
     badgeClass: 'bg-[#F6F8FA] text-[#1F2328] border border-[#D0D7DE]',
-    accentColor: '#24338A',
-    description: 'Bahaya keselamatan kimiawi terdaftar.',
-    symbol: '⚠️'
+    accentColor: '#24338A'
   };
 }
 
-/**
- * Sinkronisasi otomatis untuk mengenali key GHS yang tersimpan di data bahan
- */
-export function registerKnownGhsKeys(keys) {
-  if (!Array.isArray(keys)) return;
-  keys.forEach(k => {
-    if (k && !GHS_DATA[k]) {
-      addCustomGhs({
-        name: k.replace(/^custom_/, '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-        code: 'GHS'
-      });
-    }
-  });
+// Fungsi stub untuk mencegah error dependensi lama
+export function addCustomGhs() {
+  return null;
+}
+
+export function deleteCustomGhs() {
+  return false;
+}
+
+export function registerKnownGhsKeys() {
+  // Tidak lagi menggunakan custom keys dinamis sesuai regulasi resmi
 }

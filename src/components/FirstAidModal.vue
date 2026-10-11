@@ -132,12 +132,12 @@ const tabs = [
           <div class="flex items-center gap-2">
             <PhoneCall class="w-4 h-4 text-[#656D76]" />
             <div>
-              <div class="text-xs font-semibold text-[#1F2328]">Pos Medis &amp; Tanggap Darurat</div>
-              <div class="text-[11px] text-[#656D76]">Klinik: Ext. 119 &bull; Ambulans: Ext. 100</div>
+              <div class="text-xs font-semibold text-[#1F2328]">Hotline Klinik ADIS: 500</div>
+              <div class="text-[11px] text-[#656D76]">Pos Medis &amp; Tanggap Darurat</div>
             </div>
           </div>
           <a 
-            href="tel:119" 
+            href="tel:500" 
             class="px-3 py-1.5 rounded-md bg-[#CF222E] hover:bg-[#A40E26] text-white font-semibold text-xs transition-colors"
           >
             Hubungi Medis

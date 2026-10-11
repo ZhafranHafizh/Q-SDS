@@ -14,7 +14,7 @@ import {
   ChevronRight
 } from 'lucide-vue-next';
 import { msdsService, getLocalChemicals, getLocalProductionLines } from '../lib/supabase';
-import { GHS_DATA } from '../lib/ghs-data';
+import { GHS_DATA, getGhsInfo } from '../lib/ghs-data';
 import { PPE_DATA } from '../lib/ppe-data';
 import GhsBadge from '../components/GhsBadge.vue';
 import PpeBadge from '../components/PpeBadge.vue';
@@ -48,7 +48,7 @@ const quickSuggestions = [
   'Adhesive',
   'Cleaner',
   'Hardener',
-  'Mudah Menyala',
+  'Mudah Terbakar',
   'Korosif',
   'Sarung Tangan',
   'Respirator'
@@ -143,9 +143,8 @@ const filteredChemicals = computed(() => {
     // GHS names & codes
     const ghsTexts = Array.isArray(chem.ghs_symbols) 
       ? chem.ghs_symbols.map(s => {
-          const sLower = String(s).toLowerCase();
-          const info = GHS_DATA[sLower];
-          return `${sLower} ${info?.name || ''} ${info?.code || ''}`.toLowerCase();
+          const info = getGhsInfo(s);
+          return `${s} ${info.key} ${info.name} ${info.code}`.toLowerCase();
         }).join(' ')
       : '';
 

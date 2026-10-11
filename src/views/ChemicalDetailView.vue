@@ -86,23 +86,23 @@ watch(() => route.params.id, () => {
 <template>
   <div class="min-h-[85vh] max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
     <!-- Top Bar: Tombol Kembali & Breadcrumb Navigasi -->
-    <div class="flex items-center justify-between gap-3 border-b border-[#D0D7DE] pb-4">
-      <div class="flex items-center gap-3">
+    <div class="flex items-center justify-between gap-2.5 sm:gap-4 border-b border-[#D0D7DE] pb-3 sm:pb-4">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         <button
           @click="goBack"
           type="button"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] hover:border-[#8C959F] text-[#1F2328] transition-colors flex-shrink-0"
+          class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#F6F8FA] hover:bg-[#EAEFF2] border border-[#D0D7DE] hover:border-[#8C959F] text-[#1F2328] transition-colors flex-shrink-0"
           title="Kembali"
         >
           <ArrowLeft class="w-4 h-4" />
         </button>
 
-        <div class="flex items-center gap-2 text-xs text-[#656D76]">
-          <router-link to="/search" class="hover:text-[#1F2328] transition-colors">
-            Katalog Bahan
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs text-[#656D76] min-w-0 truncate">
+          <router-link to="/search" class="hover:text-[#1F2328] transition-colors flex-shrink-0">
+            Katalog
           </router-link>
-          <span class="text-[#D0D7DE]">/</span>
-          <span class="text-[#1F2328] font-semibold truncate max-w-[200px] sm:max-w-xs">
+          <span class="text-[#D0D7DE] flex-shrink-0">/</span>
+          <span class="text-[#1F2328] font-semibold truncate" :title="chemical?.name">
             {{ chemical?.name || 'Detail Bahan' }}
           </span>
         </div>
@@ -113,10 +113,11 @@ watch(() => route.params.id, () => {
         v-if="chemical"
         @click="isPdfViewerOpen = true"
         type="button"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold transition-colors shadow-sm"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#24338A] hover:bg-[#1B2773] text-white text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors shadow-sm"
       >
-        <FileText class="w-3.5 h-3.5" />
-        <span>Buka Dokumen ADIS Q-SDS</span>
+        <FileText class="w-3.5 h-3.5 flex-shrink-0" />
+        <span class="hidden sm:inline">Buka Dokumen ADIS Q-SDS</span>
+        <span class="sm:hidden">Lihat SDS</span>
       </button>
     </div>
 
@@ -178,7 +179,7 @@ watch(() => route.params.id, () => {
         </h1>
 
         <p class="text-xs text-[#656D76] leading-relaxed">
-          Dokumen lembar data keselamatan bahan resmi (ADIS Q-SDS) untuk standar keselamatan kerja operasional pabrik sepatu.
+          Dokumen SDS ADIS resmi untuk standar keselamatan kerja.
         </p>
       </div>
 

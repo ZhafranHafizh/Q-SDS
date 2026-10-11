@@ -170,6 +170,9 @@ export function getLocalProductionLines() {
 
 export function saveLocalProductionLine(line) {
   const list = getLocalProductionLines();
+  if (Array.isArray(line.chemicals) && (!line.chemical_ids || line.chemical_ids.length === 0)) {
+    line.chemical_ids = line.chemicals.map(c => typeof c === 'object' && c !== null ? c.id : c).filter(Boolean);
+  }
   const existingIdx = list.findIndex(l => l.id === line.id || l.slug === line.slug);
   if (existingIdx >= 0) {
     list[existingIdx] = { ...list[existingIdx], ...line };
@@ -207,11 +210,12 @@ export const msdsService = {
           .single();
 
         if (!error && data) {
-          // Sinkronkan ke cache lokal untuk akses offline di kemudian hari
-          saveLocalProductionLine(data);
           if (Array.isArray(data.chemicals)) {
+            data.chemical_ids = data.chemicals.map(c => typeof c === 'object' && c !== null ? c.id : c).filter(Boolean);
             data.chemicals.forEach(c => saveLocalChemical(c));
           }
+          // Sinkronkan ke cache lokal untuk akses offline di kemudian hari
+          saveLocalProductionLine(data);
           return { data, error: null, source: 'supabase' };
         }
         console.warn('Supabase getLineBySlug query returned error, falling back to cache:', error);
@@ -260,15 +264,17 @@ export const msdsService = {
           .order('name', { ascending: true });
 
         if (!error && data) {
-          // SANGAT KRUSIAL: Simpan seluruh lini beserta relasi bahan kimianya ke cache lokal!
-          localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(data));
-
-          // Simpan juga semua bahan kimia dari relasi lini ke cache bahan kimia lokal
           data.forEach(line => {
             if (Array.isArray(line.chemicals)) {
+              line.chemical_ids = line.chemicals.map(c => typeof c === 'object' && c !== null ? c.id : c).filter(Boolean);
               line.chemicals.forEach(c => saveLocalChemical(c));
+            } else {
+              line.chemical_ids = line.chemical_ids || [];
             }
           });
+
+          // SANGAT KRUSIAL: Simpan seluruh lini beserta relasi bahan kimianya ke cache lokal!
+          localStorage.setItem(STORAGE_KEYS.LINES, JSON.stringify(data));
 
           return { data, error: null, source: 'supabase' };
         }
@@ -280,12 +286,16 @@ export const msdsService = {
     const lines = getLocalProductionLines();
     const chemicals = getLocalChemicals();
     const mapped = lines.map(line => {
+      let chems = [];
       if (Array.isArray(line.chemicals) && line.chemicals.length > 0 && typeof line.chemicals[0] === 'object' && line.chemicals[0].id) {
-        return line;
+        chems = line.chemicals;
+      } else if (Array.isArray(line.chemical_ids)) {
+        chems = (line.chemical_ids || []).map(id => chemicals.find(c => c.id === id)).filter(Boolean);
       }
       return {
         ...line,
-        chemicals: (line.chemical_ids || []).map(id => chemicals.find(c => c.id === id)).filter(Boolean)
+        chemicals: chems,
+        chemical_ids: chems.map(c => c.id)
       };
     });
 
