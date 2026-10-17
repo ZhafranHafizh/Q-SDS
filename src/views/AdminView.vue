@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, onMounted, watch, computed } from 'vue';
+import { ref, reactive, onMounted, onUnmounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { msdsService } from '../lib/supabase';
 import { loadNotifications } from '../lib/notification-store';
@@ -543,7 +543,68 @@ const getLineChemicalIds = (line) => {
   return [];
 };
 
+// State Search & Debounce untuk Pemetaan Bahan Kimia pada Modal Bagian Produksi
+const lineChemSearchInput = ref('');
+const lineChemDebouncedQuery = ref('');
+const isSearchingLineChems = ref(false);
+let lineChemSearchDebounceTimer = null;
+
+const onLineChemSearchInput = (val) => {
+  lineChemSearchInput.value = val;
+  isSearchingLineChems.value = true;
+  if (lineChemSearchDebounceTimer) {
+    clearTimeout(lineChemSearchDebounceTimer);
+  }
+  lineChemSearchDebounceTimer = setTimeout(() => {
+    lineChemDebouncedQuery.value = (lineChemSearchInput.value || '').trim().toLowerCase();
+    isSearchingLineChems.value = false;
+  }, 300);
+};
+
+const applyLineChemSearchImmediately = () => {
+  if (lineChemSearchDebounceTimer) {
+    clearTimeout(lineChemSearchDebounceTimer);
+  }
+  lineChemDebouncedQuery.value = (lineChemSearchInput.value || '').trim().toLowerCase();
+  isSearchingLineChems.value = false;
+};
+
+const clearLineChemSearch = () => {
+  if (lineChemSearchDebounceTimer) {
+    clearTimeout(lineChemSearchDebounceTimer);
+  }
+  lineChemSearchInput.value = '';
+  lineChemDebouncedQuery.value = '';
+  isSearchingLineChems.value = false;
+};
+
+const displayedLineChemicals = computed(() => {
+  const query = lineChemDebouncedQuery.value;
+  const allChems = chemicals.value || [];
+  const selectedSet = new Set(lineForm.selectedChemicalIds || []);
+
+  if (!query) {
+    // Mode Default: Tampilkan maksimal 10 bahan
+    // Prioritaskan bahan yang sudah terpilih agar tetap terlihat dan status centang tidak hilang dari pandangan
+    const selectedList = allChems.filter(c => selectedSet.has(c.id));
+    const unselectedList = allChems.filter(c => !selectedSet.has(c.id));
+    
+    // Tampilkan semua yang terpilih + unselected hingga total 10 bahan
+    const needed = Math.max(0, 10 - selectedList.length);
+    return [...selectedList, ...unselectedList.slice(0, needed)];
+  }
+
+  // Mode Pencarian: cari berdasarkan nama dagang, kode material, atau kategori
+  return allChems.filter(c => {
+    const matchName = c.name?.toLowerCase().includes(query);
+    const matchCode = c.code?.toLowerCase().includes(query);
+    const matchCat = c.category?.toLowerCase().includes(query);
+    return matchName || matchCode || matchCat;
+  });
+});
+
 const editLine = (line) => {
+  clearLineChemSearch();
   editingLineId.value = line.id;
   lineForm.name = line.name;
   lineForm.slug = line.slug;
@@ -553,6 +614,7 @@ const editLine = (line) => {
 };
 
 const cancelEditLine = () => {
+  clearLineChemSearch();
   editingLineId.value = null;
   lineForm.name = '';
   lineForm.slug = '';
@@ -644,6 +706,12 @@ const openPrintModal = (line) => {
 
 onMounted(() => {
   loadData();
+});
+
+onUnmounted(() => {
+  if (lineChemSearchDebounceTimer) {
+    clearTimeout(lineChemSearchDebounceTimer);
+  }
 });
 </script>
 
@@ -1278,7 +1346,7 @@ onMounted(() => {
 
         <!-- Pemetaan Checklist Bahan Kimia -->
         <div>
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center justify-between mb-1.5">
             <label class="block font-medium text-[#1F2328]">
               Petakan Bahan Kimia Aktif
             </label>
@@ -1286,11 +1354,37 @@ onMounted(() => {
               {{ lineForm.selectedChemicalIds.length }} Terpilih
             </span>
           </div>
+
+          <!-- Bilah Pencarian Bahan Kimia dengan Debounce -->
+          <div class="relative mb-2">
+            <Search v-if="!isSearchingLineChems" class="w-3.5 h-3.5 text-[#656D76] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <RefreshCw v-else class="w-3.5 h-3.5 text-[#24338A] animate-spin absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input 
+              :value="lineChemSearchInput"
+              @input="onLineChemSearchInput($event.target.value)"
+              @keydown.enter.prevent="applyLineChemSearchImmediately"
+              type="text" 
+              placeholder="Cari nama dagang, kode, atau kategori bahan..."
+              class="w-full bg-[#FFFFFF] border border-[#D0D7DE] rounded-md pl-8 pr-7 py-1.5 text-xs text-[#1F2328] placeholder-[#656D76] focus:outline-none focus:border-[#24338A] transition-colors"
+            />
+            <button 
+              v-if="lineChemSearchInput" 
+              type="button"
+              @click="clearLineChemSearch"
+              class="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 flex items-center justify-center text-xs text-[#656D76] hover:text-[#1F2328] font-mono rounded"
+              title="Hapus pencarian"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- Daftar Bahan Kimia (Default 10 Bahan / Hasil Pencarian) -->
           <div class="max-h-48 overflow-y-auto space-y-1.5 p-2.5 bg-[#F6F8FA] rounded-md border border-[#D0D7DE]">
             <label 
-              v-for="chem in chemicals" 
+              v-for="chem in displayedLineChemicals" 
               :key="chem.id"
               class="flex items-center gap-2 p-1.5 rounded hover:bg-[#FFFFFF] cursor-pointer select-none text-xs transition-colors"
+              :class="{ 'bg-blue-50/70 border border-blue-200/60': lineForm.selectedChemicalIds.includes(chem.id) }"
             >
               <input 
                 type="checkbox" 
@@ -1301,11 +1395,39 @@ onMounted(() => {
               <div class="flex-1 truncate">
                 <span class="font-medium text-[#1F2328]">{{ chem.name }}</span>
                 <span class="text-[10px] text-[#656D76] font-mono ml-1.5">({{ chem.code }})</span>
+                <span v-if="chem.category" class="text-[10px] text-[#656D76] ml-2 px-1.5 py-0.5 bg-[#FFFFFF] border border-[#D0D7DE] rounded">
+                  {{ chem.category }}
+                </span>
               </div>
             </label>
+
+            <!-- State Belum Ada Master Bahan -->
             <div v-if="chemicals.length === 0" class="text-xs text-[#656D76] text-center py-2">
               Belum ada master bahan kimia.
             </div>
+
+            <!-- State Hasil Pencarian Tidak Ditemukan -->
+            <div v-else-if="displayedLineChemicals.length === 0" class="text-xs text-[#656D76] text-center py-3">
+              Tidak ada bahan kimia yang cocok dengan "{{ lineChemSearchInput }}".
+            </div>
+          </div>
+
+          <!-- Keterangan Status Tampilan (Default 10 vs Hasil Pencarian) -->
+          <div class="flex items-center justify-between mt-1.5 text-[11px] text-[#656D76]">
+            <span v-if="!lineChemDebouncedQuery">
+              Menampilkan {{ displayedLineChemicals.length }} dari total {{ chemicals.length }} bahan (default 10).
+            </span>
+            <span v-else>
+              Menampilkan {{ displayedLineChemicals.length }} bahan hasil pencarian.
+            </span>
+            <button 
+              v-if="lineChemDebouncedQuery" 
+              type="button" 
+              @click="clearLineChemSearch"
+              class="text-[#24338A] hover:underline font-medium text-[11px]"
+            >
+              Reset Pencarian
+            </button>
           </div>
         </div>
 

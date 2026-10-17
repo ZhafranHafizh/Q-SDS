@@ -58,6 +58,14 @@ const docContainerRef = ref(null);
 const canvasNaturalWidth = ref(800);
 const canvasNaturalHeight = ref(1130);
 
+// Menjaga aspek rasio dokumen latar belakang agar kanvas preview tidak terdistorsi (squashed / stretched)
+const documentAspectRatio = computed(() => {
+  if (canvasNaturalWidth.value && canvasNaturalHeight.value) {
+    return `${canvasNaturalWidth.value} / ${canvasNaturalHeight.value}`;
+  }
+  return 'auto';
+});
+
 // State Stempel QR (Persentase terhadap dimensi dokumen)
 // Default: kanan atas (X: 75%, Y: 18%, Size: 22%)
 const stampPosition = ref({
@@ -66,6 +74,7 @@ const stampPosition = ref({
   size: 22
 });
 const isDragging = ref(false);
+const dragOffset = ref({ x: 0, y: 0 });
 
 // State Template Preset
 const savedTemplates = ref([]);
@@ -278,28 +287,57 @@ const nextPage = async () => {
 const startDrag = (event) => {
   event.preventDefault();
   isDragging.value = true;
+  if (docContainerRef.value) {
+    const container = docContainerRef.value;
+    const rect = container.getBoundingClientRect();
+    const clientWidth = container.clientWidth || rect.width;
+    const clientHeight = container.clientHeight || rect.height;
+    const mouseXPercent = ((event.clientX - rect.left) / clientWidth) * 100;
+    const mouseYPercent = ((event.clientY - rect.top) / clientHeight) * 100;
+    dragOffset.value = {
+      x: mouseXPercent - stampPosition.value.x,
+      y: mouseYPercent - stampPosition.value.y
+    };
+  }
   window.addEventListener('mousemove', onDragMove);
   window.addEventListener('mouseup', stopDrag);
 };
 
 const startDragTouch = (event) => {
   isDragging.value = true;
+  if (docContainerRef.value && event.touches?.[0]) {
+    const container = docContainerRef.value;
+    const rect = container.getBoundingClientRect();
+    const clientWidth = container.clientWidth || rect.width;
+    const clientHeight = container.clientHeight || rect.height;
+    const touchXPercent = ((event.touches[0].clientX - rect.left) / clientWidth) * 100;
+    const touchYPercent = ((event.touches[0].clientY - rect.top) / clientHeight) * 100;
+    dragOffset.value = {
+      x: touchXPercent - stampPosition.value.x,
+      y: touchYPercent - stampPosition.value.y
+    };
+  }
   window.addEventListener('touchmove', onDragTouchMove, { passive: false });
   window.addEventListener('touchend', stopDragTouch);
 };
 
 const updateStampCoordinates = (clientX, clientY) => {
   if (!docContainerRef.value) return;
-  const rect = docContainerRef.value.getBoundingClientRect();
+  const container = docContainerRef.value;
+  const rect = container.getBoundingClientRect();
+  const clientWidth = container.clientWidth || rect.width;
+  const clientHeight = container.clientHeight || rect.height;
   
-  // Konversi posisi mouse ke persentase container (0 - 100%)
-  let x = ((clientX - rect.left) / rect.width) * 100;
-  let y = ((clientY - rect.top) / rect.height) * 100;
+  // Konversi posisi mouse ke persentase container (0 - 100%) dikurangi offset klik awal
+  let x = (((clientX - rect.left) / clientWidth) * 100) - dragOffset.value.x;
+  let y = (((clientY - rect.top) / clientHeight) * 100) - dragOffset.value.y;
 
   // Batasi agar stempel tidak keluar dari dokumen
-  const halfSize = stampPosition.value.size / 2;
-  x = Math.max(halfSize, Math.min(100 - halfSize, x));
-  y = Math.max(halfSize, Math.min(100 - halfSize, y));
+  const halfSizeX = stampPosition.value.size / 2;
+  const halfSizeY = (stampPosition.value.size * (clientWidth / clientHeight)) / 2;
+
+  x = Math.max(halfSizeX, Math.min(100 - halfSizeX, x));
+  y = Math.max(halfSizeY, Math.min(100 - halfSizeY, y));
 
   stampPosition.value.x = Math.round(x * 10) / 10;
   stampPosition.value.y = Math.round(y * 10) / 10;
@@ -466,14 +504,23 @@ const generateMergedCanvas = async () => {
   ctx.drawImage(sourceCanvas, 0, 0);
 
   // 2. Render QR Code ke Canvas Offscreen
-  const qrPixelWidth = Math.round((sourceCanvas.width * stampPosition.value.size) / 100);
-  const qrPixelHeight = qrPixelWidth; // QR code berbentuk persegi
+  // Ukuran stempel kotak putih luar proporsional terhadap lebar sourceCanvas
+  const stampBoxSize = Math.round((sourceCanvas.width * stampPosition.value.size) / 100);
+  // Padding stempel putih (4% seperti di preview)
+  const stampPadding = Math.max(2, Math.round(stampBoxSize * 0.04));
+  const qrInnerSize = Math.max(10, stampBoxSize - (stampPadding * 2));
 
-  // Hitung posisi titik kiri-atas stempel
+  // Titik tengah stempel persis sesuai persentase yang diatur pengguna
   const qrCenterX = (sourceCanvas.width * stampPosition.value.x) / 100;
   const qrCenterY = (sourceCanvas.height * stampPosition.value.y) / 100;
-  const qrTopLeftX = qrCenterX - qrPixelWidth / 2;
-  const qrTopLeftY = qrCenterY - qrPixelHeight / 2;
+
+  // Titik kiri-atas kotak stempel luar
+  const boxTopLeftX = qrCenterX - stampBoxSize / 2;
+  const boxTopLeftY = qrCenterY - stampBoxSize / 2;
+
+  // Titik kiri-atas QR code di dalam kotak
+  const qrTopLeftX = boxTopLeftX + stampPadding;
+  const qrTopLeftY = boxTopLeftY + stampPadding;
 
   // Render QR Code dengan Logo ADF
   const tempQrContainer = document.createElement('div');
@@ -508,15 +555,15 @@ const generateMergedCanvas = async () => {
 
   // 3. Tempelkan QR Code ke output canvas
   if (qrImageBlob) {
-    // Gambar sedikit drop shadow halus / border putih pelindung agar QR selalu terbaca
+    // Gambar kotak putih pelindung agar QR selalu kontras dan terbaca di latar dokumen apapun
     ctx.save();
     ctx.fillStyle = '#FFFFFF';
     ctx.shadowColor = 'rgba(0,0,0,0.2)';
-    ctx.shadowBlur = 8;
-    ctx.fillRect(qrTopLeftX - 4, qrTopLeftY - 4, qrPixelWidth + 8, qrPixelHeight + 8);
+    ctx.shadowBlur = Math.max(4, Math.round(sourceCanvas.width * 0.006));
+    ctx.fillRect(boxTopLeftX, boxTopLeftY, stampBoxSize, stampBoxSize);
     ctx.restore();
 
-    ctx.drawImage(qrImageBlob, qrTopLeftX, qrTopLeftY, qrPixelWidth, qrPixelHeight);
+    ctx.drawImage(qrImageBlob, qrTopLeftX, qrTopLeftY, qrInnerSize, qrInnerSize);
 
     // 4. Gambar logo ADF di tengah QR secara langsung ke kanvas.
     // Catatan: SVG yang dirender lewat <img> (blob URL) diblokir browser untuk memuat
@@ -529,7 +576,7 @@ const generateMergedCanvas = async () => {
         img.src = qrImageSettings.value.src;
       });
       // Proporsi sama dengan preview: lebar 32% dari QR, rasio logo 1.718:1
-      const logoW = qrPixelWidth * 0.32;
+      const logoW = qrInnerSize * 0.32;
       const logoH = logoW / 1.718;
       ctx.drawImage(logoImg, qrCenterX - logoW / 2, qrCenterY - logoH / 2, logoW, logoH);
     } catch (logoErr) {
@@ -564,24 +611,44 @@ const handlePrintCustom = async () => {
 
     styleEl.innerHTML = `
       @media print {
-        @page { size: auto; margin: 0 !important; }
+        @page { 
+          size: auto; 
+          margin: 0 !important; 
+        }
         :root, html, html.dark, body {
           background: #FFFFFF !important;
           color: #000000 !important;
           margin: 0 !important;
           padding: 0 !important;
+          height: 100% !important;
         }
         #app, .no-print {
           display: none !important;
           visibility: hidden !important;
         }
         #msds-custom-print-portal {
-          display: block !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
           visibility: visible !important;
-          width: 100% !important;
-          height: auto !important;
-          margin: 0 !important;
+          width: 100vw !important;
+          height: 100vh !important;
+          margin: 0 auto !important;
           padding: 0 !important;
+          page-break-after: avoid !important;
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+        }
+        #msds-custom-print-portal img {
+          max-width: 100vw !important;
+          max-height: 100vh !important;
+          width: auto !important;
+          height: auto !important;
+          display: block !important;
+          margin: auto !important;
+          object-fit: contain !important;
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
         }
       }
     `;
@@ -798,29 +865,41 @@ onUnmounted(() => {
       <div 
         v-show="currentFile && !isLoading"
         ref="docContainerRef"
-        class="relative inline-block border border-[#D0D7DE] shadow-sm bg-white max-w-full overflow-hidden"
-        style="touch-action: none;"
+        class="relative inline-block border border-[#D0D7DE] shadow-sm bg-white overflow-hidden"
+        :style="{
+          aspectRatio: documentAspectRatio,
+          maxHeight: '50vh',
+          maxWidth: '100%',
+          width: 'auto',
+          height: 'auto',
+          touchAction: 'none'
+        }"
       >
         <!-- Canvas Latar Belakang Dokumen Asli -->
-        <canvas ref="canvasRef" class="block max-w-full h-auto" style="max-height: 50vh; object-fit: contain;"></canvas>
+        <canvas 
+          ref="canvasRef" 
+          class="block w-full h-full"
+        ></canvas>
 
         <!-- Stempel QR Code Interaktif (Bisa Di-Drag ke Mana Saja) -->
         <div 
-          class="absolute cursor-move select-none p-1 rounded bg-white shadow-lg border-2 border-dashed border-[#24338A] transition-shadow hover:shadow-xl flex items-center justify-center group"
+          class="absolute cursor-move select-none rounded bg-white shadow-lg border-2 border-dashed border-[#24338A] transition-shadow hover:shadow-xl flex items-center justify-center group"
           :style="{
             left: `${stampPosition.x}%`,
             top: `${stampPosition.y}%`,
             width: `${stampPosition.size}%`,
-            paddingBottom: `${stampPosition.size}%`, // Menjaga aspek rasio persegi 1:1
+            aspectRatio: '1 / 1',
             transform: 'translate(-50%, -50%)',
-            zIndex: 30
+            zIndex: 30,
+            boxSizing: 'border-box',
+            padding: '4%'
           }"
           @mousedown="startDrag"
-          @touchstart.passive="startDragTouch"
+          @touchstart="startDragTouch"
           title="Klik & tahan untuk menggeser posisi stempel QR"
         >
-          <!-- QR Code Content (Absolute di dalam pembungkus aspek rasio) -->
-          <div class="absolute inset-1 flex items-center justify-center overflow-hidden">
+          <!-- QR Code Content (Mengisi 100% dari ruang di dalam padding 4%) -->
+          <div class="w-full h-full flex items-center justify-center overflow-hidden">
             <qrcode-vue 
               :value="targetUrl" 
               :size="pixelStampSize" 
