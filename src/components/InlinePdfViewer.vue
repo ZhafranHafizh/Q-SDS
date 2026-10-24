@@ -517,17 +517,18 @@ watch(resolvedPdfUrl, () => {
 </script>
 
 <template>
-  <div 
-    v-if="isOpen" 
-    class="fixed inset-0 z-50 overflow-hidden bg-black/40 flex items-center justify-center p-2 sm:p-4 no-print"
-    @click.self="emit('close')"
-  >
+  <Teleport to="body">
     <div 
-      class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md w-full flex flex-col overflow-hidden text-[#1F2328] shadow-lg"
-      :class="isFullscreen ? 'h-full max-h-screen rounded-none' : 'max-w-5xl h-[92vh]'"
+      v-if="isOpen" 
+      class="fixed inset-0 z-[70] overflow-hidden bg-black/60 flex items-center justify-center p-2 sm:p-4 no-print"
+      @click.self="emit('close')"
     >
-      <!-- Viewer Header Toolbar (Flat GitHub Light) -->
-      <div class="bg-[#FFFFFF] px-4 py-3 border-b border-[#D0D7DE] flex items-center justify-between flex-shrink-0">
+      <div 
+        class="bg-[#FFFFFF] border border-[#D0D7DE] rounded-md w-full flex flex-col overflow-hidden text-[#1F2328] shadow-lg"
+        :class="isFullscreen ? 'h-full max-h-screen rounded-none' : 'max-w-5xl h-[92vh]'"
+      >
+        <!-- Viewer Header Toolbar (Flat GitHub Light) -->
+        <div class="bg-[#FFFFFF] px-4 py-3 border-b border-[#D0D7DE] flex items-center justify-between flex-shrink-0">
         <div class="flex items-center gap-2.5 overflow-hidden">
           <FileText class="w-4 h-4 text-[#656D76] flex-shrink-0" />
           <div class="truncate">
@@ -721,4 +722,5 @@ watch(resolvedPdfUrl, () => {
       </div>
     </div>
   </div>
+</Teleport>
 </template>

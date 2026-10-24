@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import AppHeader from './components/AppHeader.vue';
 import BottomNav from './components/BottomNav.vue';
+import ToastNotification from './components/ToastNotification.vue';
 import { RefreshCw, AlertTriangle } from 'lucide-vue-next';
 
 import { triggerSeamlessSync } from './lib/background-sync';
@@ -105,5 +106,8 @@ onMounted(() => {
 
     <!-- NAVBAR DI BAWAH (BOTTOM NAVIGATION BAR DENGAN TOMBOL BULAT BESAR SCAN QR) -->
     <BottomNav />
+
+    <!-- FLOATING PUSH TOAST NOTIFICATIONS (POPUP INTERAKTIF EHS) -->
+    <ToastNotification />
   </div>
 </template>

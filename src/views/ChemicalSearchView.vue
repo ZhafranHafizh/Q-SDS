@@ -157,10 +157,16 @@ const filteredChemicals = computed(() => {
         }).join(' ')
       : '';
 
+    const cas = (chem.cas_number || '').toLowerCase();
+    const compositionTexts = Array.isArray(chem.composition)
+      ? chem.composition.map(c => `${c.component_name || ''} ${c.cas_number || ''} ${c.percentage || ''}`).join(' ').toLowerCase()
+      : '';
+    const supplier = (chem.supplier_name || '').toLowerCase();
+
     // Lines that use this chemical
     const lineTexts = getLinesForChemical(chem.id).map(l => `${l.name} ${l.location || ''}`).join(' ').toLowerCase();
 
-    const fullSearchableText = `${name} ${code} ${category} ${ghsTexts} ${ppeTexts} ${lineTexts}`;
+    const fullSearchableText = `${name} ${code} ${category} ${cas} ${compositionTexts} ${supplier} ${ghsTexts} ${ppeTexts} ${lineTexts}`;
 
     // Setiap kata dalam query harus cocok
     return terms.every(term => fullSearchableText.includes(term));
@@ -346,6 +352,25 @@ watch(() => route.query.q, (newQ) => {
                   {{ chemical.category || 'Material' }}
                 </span>
                 <span 
+                  v-if="chemical.composition && chemical.composition.length > 1"
+                  class="text-[9px] sm:text-[10px] font-mono text-[#24338A] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded font-medium"
+                  :title="chemical.composition.map(c => `${c.component_name || 'Senyawa'}: ${c.cas_number || '-'} (${c.percentage || '-'})`).join('\n')"
+                >
+                  {{ chemical.composition.length }} Komponen CAS
+                </span>
+                <span 
+                  v-else-if="chemical.cas_number"
+                  class="text-[9px] sm:text-[10px] font-mono text-[#656D76] bg-[#F6F8FA] border border-[#D0D7DE] px-1.5 py-0.5 rounded"
+                >
+                  CAS: {{ chemical.cas_number }}
+                </span>
+                <span 
+                  v-if="chemical.active_version"
+                  :class="['text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded border font-semibold', chemical.compliance?.badgeClass || 'bg-emerald-50 text-emerald-700 border-emerald-200']"
+                >
+                  v{{ chemical.active_version.version_number }}
+                </span>
+                <span 
                   v-if="chemical.raw_sds"
                   class="text-[9px] sm:text-[10px] font-mono text-[#24338A] bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded"
                 >
@@ -356,6 +381,9 @@ watch(() => route.query.q, (newQ) => {
                 <span>{{ chemical.name }}</span>
                 <ChevronRight class="w-3.5 h-3.5 text-[#656D76] group-hover:text-[#24338A] group-hover:translate-x-0.5 transition-all flex-shrink-0" />
               </h3>
+              <div v-if="chemical.supplier_name" class="text-[11px] text-[#656D76] truncate mt-0.5">
+                Pemasok: <span class="font-medium text-[#1F2328]">{{ chemical.supplier_name }}</span>
+              </div>
             </div>
 
             <!-- Simbol Bahaya GHS (Compact) -->
