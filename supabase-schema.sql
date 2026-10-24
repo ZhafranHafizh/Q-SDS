@@ -150,21 +150,21 @@ CREATE POLICY "Public Read Line Chemicals" ON line_chemicals
 CREATE POLICY "Authenticated Read Users" ON users
     FOR SELECT TO authenticated USING (true);
 
--- C. Kebijakan INSERT / UPDATE / DELETE untuk Demo Admin (Anon & Authenticated)
-CREATE POLICY "Demo Anon Full Access Suppliers" ON suppliers
-    FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+-- C. Kebijakan INSERT / UPDATE / DELETE untuk Administrator (Hanya Authenticated)
+CREATE POLICY "Authenticated Manage Suppliers" ON suppliers
+    FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
-CREATE POLICY "Demo Anon Full Access Chemicals" ON chemicals
-    FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Authenticated Manage Chemicals" ON chemicals
+    FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
-CREATE POLICY "Demo Anon Full Access SDS Versions" ON sds_versions
-    FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Authenticated Manage SDS Versions" ON sds_versions
+    FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
-CREATE POLICY "Demo Anon Full Access Production Lines" ON production_lines
-    FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Authenticated Manage Production Lines" ON production_lines
+    FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
-CREATE POLICY "Demo Anon Full Access Line Chemicals" ON line_chemicals
-    FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Authenticated Manage Line Chemicals" ON line_chemicals
+    FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- 14. RPC FUNCTIONS: Users Management & Authentication (Bcrypt Server-Side)
 
@@ -441,12 +441,36 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
+-- Helper untuk login via username (resolusi ke email)
+CREATE OR REPLACE FUNCTION public.get_login_email(p_identifier TEXT)
+RETURNS TEXT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_clean TEXT := LOWER(TRIM(p_identifier));
+    v_email TEXT;
+BEGIN
+    SELECT email INTO v_email
+    FROM public.users
+    WHERE (LOWER(username) = v_clean OR LOWER(email) = v_clean)
+      AND is_active = true
+      AND deleted_at IS NULL
+    LIMIT 1;
+    RETURN v_email;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_login_email(TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.login_user(TEXT, TEXT) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.get_all_users() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.create_admin_user(TEXT, TEXT, TEXT, TEXT, BOOLEAN) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.update_admin_user(UUID, TEXT, TEXT, BOOLEAN) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.reset_admin_password(UUID, TEXT) TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.delete_admin_user(UUID, UUID) TO anon, authenticated;
+
+-- Hak akses fungsi administrasi khusus role authenticated
+GRANT EXECUTE ON FUNCTION public.get_all_users() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.create_admin_user(TEXT, TEXT, TEXT, TEXT, BOOLEAN) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.update_admin_user(UUID, TEXT, TEXT, BOOLEAN) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.reset_admin_password(UUID, TEXT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.delete_admin_user(UUID, UUID) TO authenticated;
 
 -- 15. STORAGE BUCKET: msds-files
 INSERT INTO storage.buckets (id, name, public)

@@ -32,11 +32,11 @@ export function initAuth() {
     try {
       supabase.auth.getSession().then(({ data: { session } }) => {
         if (session?.user) {
-          // Asumsikan pengguna terautentikasi adalah admin di sistem internal pabrik
           const userObj = {
             id: session.user.id,
             email: session.user.email,
             role: 'admin',
+            username: session.user.user_metadata?.username,
             name: session.user.user_metadata?.full_name || 'Petugas K3 / Admin'
           };
           currentUser.value = userObj;
@@ -50,12 +50,12 @@ export function initAuth() {
             id: session.user.id,
             email: session.user.email,
             role: 'admin',
+            username: session.user.user_metadata?.username,
             name: session.user.user_metadata?.full_name || 'Petugas K3 / Admin'
           };
           currentUser.value = userObj;
           localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(userObj));
         } else {
-          // Hanya hapus jika sesi sebelumnya adalah sesi Supabase
           if (currentUser.value?.id) {
             currentUser.value = null;
             localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -70,7 +70,7 @@ export function initAuth() {
 
 /**
  * Layanan login administrator
- * Mendukung kredensial Supabase Auth dan kredensial offline default
+ * Menggunakan Supabase Auth murni untuk menghasilkan JWT Bearer token terotentikasi
  */
 export async function loginAdmin(identifier, password) {
   const cleanId = (identifier || '').trim().toLowerCase();
@@ -80,19 +80,52 @@ export async function loginAdmin(identifier, password) {
     return { success: false, error: 'Email / Username dan Password wajib diisi.' };
   }
 
-  // 1. Coba login melalui Supabase Auth terlebih dahulu jika online & configured
-  if (isSupabaseConfigured() && navigator.onLine && cleanId.includes('@')) {
+  // 1. Jalur Utama: Supabase Auth (Online)
+  if (isSupabaseConfigured() && navigator.onLine) {
+    let targetEmail = cleanId;
+
+    // Jika identifier berupa username (tanpa @), cari email terkait via RPC helper get_login_email
+    if (!cleanId.includes('@')) {
+      try {
+        const { data: emailData, error: emailErr } = await supabase.rpc('get_login_email', {
+          p_identifier: cleanId
+        });
+        if (emailErr || !emailData) {
+          return { 
+            success: false, 
+            error: 'Username tidak ditemukan atau akun sedang dinonaktifkan.' 
+          };
+        }
+        targetEmail = emailData;
+      } catch (err) {
+        console.warn('Gagal mencari email dari username:', err);
+        return { 
+          success: false, 
+          error: 'Gagal memverifikasi identitas pengguna ke database.' 
+        };
+      }
+    }
+
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: cleanId,
+        email: targetEmail,
         password: cleanPass
       });
 
-      if (!error && data?.user) {
+      if (error) {
+        console.warn('Supabase auth signInWithPassword error:', error.message);
+        return { 
+          success: false, 
+          error: 'Kredensial tidak valid. Silakan periksa kembali username/email dan kata sandi Anda.' 
+        };
+      }
+
+      if (data?.user) {
         const userObj = {
           id: data.user.id,
           email: data.user.email,
           role: 'admin',
+          username: data.user.user_metadata?.username || cleanId,
           name: data.user.user_metadata?.full_name || 'Petugas K3 / Admin'
         };
         currentUser.value = userObj;
@@ -100,35 +133,15 @@ export async function loginAdmin(identifier, password) {
         return { success: true, user: userObj };
       }
     } catch (err) {
-      console.warn('Supabase signInWithPassword gagal, mencoba fallback akun lokal:', err);
+      console.error('Error saat menghubungi Supabase Auth:', err);
+      return { 
+        success: false, 
+        error: 'Terjadi gangguan jaringan saat menghubungi server autentikasi.' 
+      };
     }
   }
 
-  // 2. Autentikasi via Database Supabase (Tabel users via RPC login_user aman dengan bcrypt)
-  if (isSupabaseConfigured() && navigator.onLine) {
-    try {
-      const { data, error } = await supabase.rpc('login_user', {
-        p_identifier: cleanId,
-        p_password: cleanPass
-      });
-
-      if (error) {
-        console.error('Error saat verifikasi login_user:', error);
-        return { success: false, error: 'Terjadi kesalahan sistem saat verifikasi akun.' };
-      }
-
-      if (data) {
-        currentUser.value = data;
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
-        return { success: true, user: data };
-      }
-    } catch (rpcErr) {
-      console.error('Gagal memanggil RPC login_user:', rpcErr);
-      return { success: false, error: 'Gagal terhubung ke basis data untuk autentikasi.' };
-    }
-  }
-
-  // 3. Fallback jika sedang offline dan pengguna sebelumnya sudah pernah login di perangkat ini
+  // 2. Jalur Cadangan Luring (Offline PWA)
   if (!navigator.onLine) {
     const cached = localStorage.getItem(AUTH_STORAGE_KEY);
     if (cached) {
