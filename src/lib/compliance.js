@@ -269,37 +269,24 @@ export const LIFECYCLE_STAGE_ORDER = {
 };
 
 /**
- * Urutkan riwayat versi dokumen khusus untuk Audit Trail Karyawan & EHS
- * - 'lifecycle': Menampilkan berurutan dari Draft -> Approved -> Dilarang -> Archived, lalu tanggal dibuat
- * - 'chronological': Menampilkan berurutan dari waktu paling awal ke paling baru (Awal -> Akhir)
- * - 'latest': Menampilkan dari waktu paling baru ke lama
+ * Urutkan riwayat versi dokumen khusus untuk Audit Trail Karyawan & EHS murni berdasarkan waktu:
+ * - 'chronological' (default): Terlama ke terbaru (Awal -> Akhir), sesuai kronologis alur peristiwa dokumen
+ * - 'latest': Terbaru ke terlama (Terbaru di atas)
  * @param {Array} versions 
- * @param {'lifecycle'|'chronological'|'latest'} [mode='lifecycle']
+ * @param {'chronological'|'latest'|'lifecycle'} [mode='chronological']
  * @returns {Array}
  */
-export function sortAuditTrailVersions(versions, mode = 'lifecycle') {
+export function sortAuditTrailVersions(versions, mode = 'chronological') {
   if (!Array.isArray(versions) || versions.length === 0) return [];
 
   return [...versions].sort((a, b) => {
-    if (mode === 'lifecycle') {
-      const weightA = LIFECYCLE_STAGE_ORDER[String(a.status).toLowerCase()] || 99;
-      const weightB = LIFECYCLE_STAGE_ORDER[String(b.status).toLowerCase()] || 99;
-      if (weightA !== weightB) return weightA - weightB;
-      const dateA = new Date(a.created_at || a.effective_date || 0).getTime();
-      const dateB = new Date(b.created_at || b.effective_date || 0).getTime();
-      return dateA - dateB;
-    }
-
-    if (mode === 'chronological') {
-      const dateA = new Date(a.created_at || a.effective_date || 0).getTime();
-      const dateB = new Date(b.created_at || b.effective_date || 0).getTime();
-      return dateA - dateB;
-    }
-
-    // Default 'latest'
     const dateA = new Date(a.created_at || a.effective_date || 0).getTime();
     const dateB = new Date(b.created_at || b.effective_date || 0).getTime();
-    return dateB - dateA;
+    if (mode === 'latest') {
+      return dateB - dateA;
+    }
+    // Default 'chronological' (waktu awal ke akhir)
+    return dateA - dateB;
   });
 }
 

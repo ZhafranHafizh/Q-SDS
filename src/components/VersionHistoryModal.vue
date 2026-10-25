@@ -60,8 +60,8 @@ const loading = ref(false);
 const errorMessage = ref(null);
 const successMessage = ref(null);
 
-// Mode urut audit trail: 'lifecycle' (Draft -> Approved -> Prohibited) | 'chronological' | 'latest'
-const sortMode = ref('lifecycle');
+// Mode urut audit trail: 'chronological' (Waktu: Awal -> Akhir) | 'latest' (Waktu: Terbaru di Atas)
+const sortMode = ref('chronological');
 
 const sortedDisplayVersions = computed(() => {
   return sortAuditTrailVersions(versions.value, sortMode.value);
@@ -725,29 +725,21 @@ const getStatusLabel = (status) => {
                 </p>
               </div>
 
-              <!-- Pilihan Urutan Tampilan Audit Trail -->
-              <div class="flex items-center gap-1 bg-[#F6F8FA] p-1 rounded-md border border-[#D0D7DE] self-start sm:self-auto flex-wrap">
-                <button 
-                  type="button"
-                  @click="sortMode = 'lifecycle'"
-                  :class="['px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer', sortMode === 'lifecycle' ? 'bg-[#24338A] text-white shadow-xs' : 'text-[#656D76] hover:text-[#1F2328] hover:bg-[#EAEFF2]']"
-                  title="Urutkan alur siklus dokumen: Mulai dari Draft, Approved, hingga Dilarang (Prohibited)"
-                >
-                  Siklus: Draft &rarr; Approved &rarr; Dilarang
-                </button>
+              <!-- Pilihan Urutan Tampilan Audit Trail Waktu Murni -->
+              <div class="flex items-center gap-1 bg-[#F6F8FA] p-0.5 rounded-md border border-[#D0D7DE] self-start sm:self-auto flex-wrap">
                 <button 
                   type="button"
                   @click="sortMode = 'chronological'"
                   :class="['px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer', sortMode === 'chronological' ? 'bg-[#24338A] text-white shadow-xs' : 'text-[#656D76] hover:text-[#1F2328] hover:bg-[#EAEFF2]']"
-                  title="Urutkan kronologis dari tanggal terlama ke terbaru"
+                  title="Urutkan kronologis: dari awal terbit hingga perubahan terkini"
                 >
-                  Waktu (Awal &rarr; Akhir)
+                  Awal &rarr; Akhir
                 </button>
                 <button 
                   type="button"
                   @click="sortMode = 'latest'"
                   :class="['px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer', sortMode === 'latest' ? 'bg-[#24338A] text-white shadow-xs' : 'text-[#656D76] hover:text-[#1F2328] hover:bg-[#EAEFF2]']"
-                  title="Urutkan dari versi terbaru di atas"
+                  title="Urutkan waktu: perubahan terbaru berada di paling atas"
                 >
                   Terbaru di Atas
                 </button>

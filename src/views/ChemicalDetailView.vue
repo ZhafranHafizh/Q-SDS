@@ -60,8 +60,8 @@ const activeViewerPdfUrl = ref(null);
 const activeViewerTitle = ref(null);
 
 // Pengurutan Audit Trail (View-Only Karyawan)
-// 'lifecycle' (Draft -> Approved -> Dilarang) | 'chronological' | 'latest'
-const auditSortMode = ref('lifecycle');
+// 'chronological' (Waktu: Awal -> Akhir) | 'latest' (Waktu: Terbaru di Atas)
+const auditSortMode = ref('chronological');
 
 const sortedAuditVersions = computed(() => {
   return sortAuditTrailVersions(chemical.value?.sds_versions || [], auditSortMode.value);
@@ -639,31 +639,23 @@ watch(() => route.params.id, () => {
           </div>
 
           <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-            <!-- Filter / Sorter Tabs -->
-            <div class="flex items-center gap-1 bg-[#F6F8FA] p-1 rounded-md border border-[#D0D7DE]">
-              <button 
-                type="button"
-                @click="auditSortMode = 'lifecycle'"
-                :class="['px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer', auditSortMode === 'lifecycle' ? 'bg-[#24338A] text-white shadow-xs' : 'text-[#656D76] hover:text-[#1F2328] hover:bg-[#EAEFF2]']"
-                title="Urutan alur siklus: Mulai dari Draft, Approved, hingga Dilarang"
-              >
-                Siklus: Draft &rarr; Approved &rarr; Dilarang
-              </button>
+            <!-- Filter Urutan Waktu Murni -->
+            <div class="flex items-center gap-1 bg-[#F6F8FA] p-0.5 rounded-md border border-[#D0D7DE]">
               <button 
                 type="button"
                 @click="auditSortMode = 'chronological'"
                 :class="['px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer', auditSortMode === 'chronological' ? 'bg-[#24338A] text-white shadow-xs' : 'text-[#656D76] hover:text-[#1F2328] hover:bg-[#EAEFF2]']"
-                title="Urutan kronologis waktu terlama ke terbaru"
+                title="Urutan kronologis waktu: dari awal terbit hingga perubahan terkini"
               >
-                Waktu (Awal &rarr; Akhir)
+                Awal &rarr; Akhir
               </button>
               <button 
                 type="button"
                 @click="auditSortMode = 'latest'"
                 :class="['px-2.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer', auditSortMode === 'latest' ? 'bg-[#24338A] text-white shadow-xs' : 'text-[#656D76] hover:text-[#1F2328] hover:bg-[#EAEFF2]']"
-                title="Urutan dari versi terbaru di atas"
+                title="Urutan waktu: perubahan terbaru berada di paling atas"
               >
-                Terbaru
+                Terbaru di Atas
               </button>
             </div>
 
