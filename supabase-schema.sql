@@ -249,7 +249,7 @@ BEGIN
 END;
 $$;
 
--- C. create_admin_user (Tambah akun admin baru dengan password bcrypt)
+-- C. create_admin_user (Tambah akun admin baru dengan password bcrypt dan sinkronisasi auth.users)
 CREATE OR REPLACE FUNCTION public.create_admin_user(
     p_username TEXT,
     p_name TEXT,
@@ -266,6 +266,7 @@ DECLARE
     v_clean_user TEXT;
     v_clean_name TEXT;
     v_clean_email TEXT;
+    v_auth_email TEXT;
     v_new_id UUID;
 BEGIN
     v_clean_user := LOWER(TRIM(p_username));
@@ -294,6 +295,10 @@ BEGIN
         RETURN jsonb_build_object('success', false, 'error', 'Email "' || v_clean_email || '" sudah terdaftar.');
     END IF;
 
+    -- Tentukan email untuk Supabase Auth (jika email tidak diisi, buat email internal)
+    v_auth_email := COALESCE(v_clean_email, v_clean_user || '@internal.q-sds.local');
+
+    -- 1. Insert ke public.users
     INSERT INTO public.users (
         username,
         name,
@@ -310,6 +315,74 @@ BEGIN
         COALESCE(p_is_active, true)
     )
     RETURNING id INTO v_new_id;
+
+    -- 2. Sinkronisasi otomatis ke auth.users
+    -- Catatan: confirmed_at bertipe GENERATED ALWAYS AS (LEAST(email_confirmed_at, phone_confirmed_at))
+    -- sehingga tidak boleh di-insert langsung dengan nilai eksplisit.
+    INSERT INTO auth.users (
+        instance_id,
+        id,
+        aud,
+        role,
+        email,
+        encrypted_password,
+        email_confirmed_at,
+        confirmation_token,
+        recovery_token,
+        email_change_token_new,
+        email_change,
+        raw_app_meta_data,
+        raw_user_meta_data,
+        is_super_admin,
+        created_at,
+        updated_at
+    ) VALUES (
+        '00000000-0000-0000-0000-000000000000',
+        v_new_id,
+        'authenticated',
+        'authenticated',
+        v_auth_email,
+        extensions.crypt(p_password, extensions.gen_salt('bf', 10)),
+        timezone('utc'::text, now()),
+        '',
+        '',
+        '',
+        '',
+        '{"provider":"email","providers":["email"]}'::jsonb,
+        jsonb_build_object('role', 'admin', 'username', v_clean_user, 'full_name', v_clean_name),
+        false,
+        timezone('utc'::text, now()),
+        timezone('utc'::text, now())
+    )
+    ON CONFLICT (id) DO UPDATE SET
+        email = EXCLUDED.email,
+        encrypted_password = EXCLUDED.encrypted_password,
+        raw_user_meta_data = EXCLUDED.raw_user_meta_data,
+        updated_at = EXCLUDED.updated_at;
+
+    -- 3. Sinkronisasi ke auth.identities
+    INSERT INTO auth.identities (
+        id,
+        provider_id,
+        user_id,
+        identity_data,
+        provider,
+        last_sign_in_at,
+        created_at,
+        updated_at
+    ) VALUES (
+        v_new_id,
+        v_new_id::text,
+        v_new_id,
+        jsonb_build_object('sub', v_new_id::text, 'email', v_auth_email, 'email_verified', true),
+        'email',
+        timezone('utc'::text, now()),
+        timezone('utc'::text, now()),
+        timezone('utc'::text, now())
+    )
+    ON CONFLICT (provider_id, provider) DO UPDATE SET
+        identity_data = EXCLUDED.identity_data,
+        updated_at = EXCLUDED.updated_at;
 
     RETURN jsonb_build_object(
         'success', true,
@@ -372,7 +445,7 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
--- E. reset_admin_password (Reset kata sandi pengguna)
+-- E. reset_admin_password (Reset kata sandi pengguna dengan sinkronisasi ke auth.users)
 CREATE OR REPLACE FUNCTION public.reset_admin_password(
     p_user_id UUID,
     p_new_password TEXT
@@ -396,6 +469,13 @@ BEGIN
     IF NOT FOUND THEN
         RETURN jsonb_build_object('success', false, 'error', 'Akun pengguna tidak ditemukan.');
     END IF;
+
+    -- Sinkronkan juga password baru ke auth.users jika akun ada di auth.users
+    UPDATE auth.users
+    SET 
+        encrypted_password = extensions.crypt(p_new_password, extensions.gen_salt('bf', 10)),
+        updated_at = timezone('utc'::text, now())
+    WHERE id = p_user_id;
 
     RETURN jsonb_build_object('success', true);
 EXCEPTION WHEN OTHERS THEN
@@ -452,7 +532,7 @@ DECLARE
     v_clean TEXT := LOWER(TRIM(p_identifier));
     v_email TEXT;
 BEGIN
-    SELECT email INTO v_email
+    SELECT COALESCE(email, username || '@internal.q-sds.local') INTO v_email
     FROM public.users
     WHERE (LOWER(username) = v_clean OR LOWER(email) = v_clean)
       AND is_active = true
