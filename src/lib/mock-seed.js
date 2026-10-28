@@ -284,6 +284,21 @@ export const INITIAL_PRODUCTION_LINES = [
 
 export const INITIAL_NOTIFICATIONS = [
   {
+    id: 'notif-raw-1',
+    type: 'raw_sds_added',
+    title: 'Dokumen SDS Raw Baru',
+    message: 'Dokumen SDS raw "SDS Asli Vendor - Dow Chemical PU Primer 800" dari vendor Dow Chemical telah ditambahkan ke sistem.',
+    entity_type: 'raw_sds',
+    entity_id: 'a1111111-1111-4111-8111-111111111111',
+    metadata: {
+      id: 'a1111111-1111-4111-8111-111111111111',
+      title: 'SDS Asli Vendor - Dow Chemical PU Primer 800',
+      supplier_name: 'Dow Chemical',
+      pdf_url: '/sample-msds.pdf'
+    },
+    created_at: '2026-01-10T09:30:00Z'
+  },
+  {
     id: 'notif-chem-3',
     type: 'chemical_added',
     title: 'Bahan Kimia Baru Ditambahkan',

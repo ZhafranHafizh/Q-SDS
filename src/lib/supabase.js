@@ -1368,6 +1368,27 @@ export const msdsService = {
     if (normalizedLocal.pdf_url) {
       import('./pdf-cache').then(m => m.cachePdf(normalizedLocal.pdf_url)).catch(console.warn);
     }
+
+    // Jika sedang offline atau Supabase tidak aktif, buat notifikasi lokal
+    if (!isSupabaseConfigured() || !navigator.onLine) {
+      saveLocalNotification({
+        id: `notif-${Date.now()}`,
+        type: 'raw_sds_added',
+        title: 'Dokumen SDS Raw Baru',
+        message: `Dokumen SDS raw "${normalizedLocal.title}"${normalizedLocal.supplier?.name ? ' dari vendor ' + normalizedLocal.supplier.name : ''} telah ditambahkan ke sistem.`,
+        entity_type: 'raw_sds',
+        entity_id: normalizedLocal.id,
+        metadata: {
+          id: normalizedLocal.id,
+          title: normalizedLocal.title,
+          supplier_id: normalizedLocal.supplier_id,
+          supplier_name: normalizedLocal.supplier?.name || null,
+          pdf_url: normalizedLocal.pdf_url
+        },
+        created_at: new Date().toISOString()
+      });
+    }
+
     return { data: normalizedLocal, error: null };
   },
 
@@ -1429,10 +1450,34 @@ export const msdsService = {
     };
     updated.supplier = updated.supplier_id ? (suppliers.find(s => s.id === updated.supplier_id) || null) : null;
     saveLocalRawSds(updated);
+
+    // Jika sedang offline atau Supabase tidak aktif, buat notifikasi lokal
+    if (!isSupabaseConfigured() || !navigator.onLine) {
+      saveLocalNotification({
+        id: `notif-${Date.now()}`,
+        type: 'raw_sds_updated',
+        title: 'Pembaruan SDS Raw Vendor',
+        message: `Dokumen SDS raw "${updated.title}"${updated.supplier?.name ? ' dari vendor ' + updated.supplier.name : ''} telah diperbarui.`,
+        entity_type: 'raw_sds',
+        entity_id: updated.id,
+        metadata: {
+          id: updated.id,
+          title: updated.title,
+          supplier_id: updated.supplier_id,
+          supplier_name: updated.supplier?.name || null,
+          pdf_url: updated.pdf_url
+        },
+        created_at: new Date().toISOString()
+      });
+    }
+
     return { data: updated, error: null };
   },
 
   async deleteRawSds(id) {
+    const list = getLocalRawSds();
+    const existing = list.find(r => r.id === id);
+
     if (isSupabaseConfigured() && navigator.onLine) {
       try {
         const { error } = await supabase
@@ -1447,6 +1492,24 @@ export const msdsService = {
     }
 
     deleteLocalRawSds(id);
+
+    // Jika sedang offline atau Supabase tidak aktif, buat notifikasi lokal
+    if (!isSupabaseConfigured() || !navigator.onLine) {
+      saveLocalNotification({
+        id: `notif-${Date.now()}`,
+        type: 'raw_sds_deleted',
+        title: 'Dokumen SDS Raw Dihapus',
+        message: `Dokumen SDS raw "${existing?.title || 'Vendor'}" telah dihapus dari sistem.`,
+        entity_type: 'raw_sds',
+        entity_id: id,
+        metadata: {
+          id,
+          title: existing?.title || ''
+        },
+        created_at: new Date().toISOString()
+      });
+    }
+
     return { success: true, error: null };
   },
 

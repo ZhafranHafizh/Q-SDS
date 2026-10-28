@@ -174,9 +174,18 @@ const rawSdsForm = reactive({
   supplier_id: null,
   pdfFile: null
 });
-const rawSearchQuery = ref('');
+const rawSearchQuery = ref(route.query.tab === 'raw-sds' && route.query.q ? String(route.query.q) : '');
 const chemicalSearchQuery = ref('');
 const lineSearchQuery = ref('');
+
+watch(
+  () => route.query.q,
+  (newQ) => {
+    if (route.query.tab === 'raw-sds' && newQ) {
+      rawSearchQuery.value = String(newQ);
+    }
+  }
+);
 
 // State Modal PDF Preview Admin
 const previewPdfUrl = ref(null);

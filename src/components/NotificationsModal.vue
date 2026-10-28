@@ -12,7 +12,8 @@ import {
   ExternalLink,
   ChevronRight,
   Clock,
-  Sparkles
+  Sparkles,
+  FileUp
 } from 'lucide-vue-next';
 import { 
   notifications, 
@@ -27,6 +28,7 @@ import {
   loadNotifications,
   formatRelativeTime 
 } from '../lib/notification-store';
+import { isAdmin } from '../lib/auth';
 
 const router = useRouter();
 
@@ -44,8 +46,37 @@ const closePanel = () => {
   emit('close');
 };
 
+const isRawSdsNotif = (notif) => {
+  return notif.entity_type === 'raw_sds' || notif.type?.startsWith('raw_sds');
+};
+
+const canOpenNotif = (notif) => {
+  if (isRawSdsNotif(notif)) {
+    return isAdmin.value;
+  }
+  return true;
+};
+
 const handleItemClick = (notif) => {
   markAsRead(notif.id);
+
+  // Jika SDS Raw dari vendor
+  if (isRawSdsNotif(notif)) {
+    // Jika bukan admin, hanya bisa melihat notifikasi, tidak ada akses untuk "buka"
+    if (!isAdmin.value) {
+      return;
+    }
+    closePanel();
+    router.push({
+      path: '/admin',
+      query: {
+        tab: 'raw-sds',
+        q: notif.metadata?.title || ''
+      }
+    });
+    return;
+  }
+
   closePanel();
 
   // 1. Notifikasi Bahan Kimia -> Redirect langsung ke Halaman Detail Bahan Kimia
@@ -153,7 +184,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 <button
                   type="button"
                   @click="selectedFilter = 'all'"
-                  class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors"
+                  class="px-2 py-1 rounded text-[11px] font-medium transition-colors"
                   :class="selectedFilter === 'all' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:text-[#1F2328]'"
                 >
                   Semua
@@ -161,7 +192,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 <button
                   type="button"
                   @click="selectedFilter = 'chemical'"
-                  class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors flex items-center gap-1"
+                  class="px-2 py-1 rounded text-[11px] font-medium transition-colors flex items-center gap-1"
                   :class="selectedFilter === 'chemical' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:text-[#1F2328]'"
                 >
                   <FlaskConical class="w-3 h-3" :class="selectedFilter === 'chemical' ? 'text-white' : 'text-amber-600'" />
@@ -170,11 +201,20 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 <button
                   type="button"
                   @click="selectedFilter = 'line'"
-                  class="px-2.5 py-1 rounded text-[11px] font-medium transition-colors flex items-center gap-1"
+                  class="px-2 py-1 rounded text-[11px] font-medium transition-colors flex items-center gap-1"
                   :class="selectedFilter === 'line' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:text-[#1F2328]'"
                 >
                   <Layers class="w-3 h-3" :class="selectedFilter === 'line' ? 'text-white' : 'text-sky-600'" />
                   <span>Bagian</span>
+                </button>
+                <button
+                  type="button"
+                  @click="selectedFilter = 'raw_sds'"
+                  class="px-2 py-1 rounded text-[11px] font-medium transition-colors flex items-center gap-1"
+                  :class="selectedFilter === 'raw_sds' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:text-[#1F2328]'"
+                >
+                  <FileUp class="w-3 h-3" :class="selectedFilter === 'raw_sds' ? 'text-white' : 'text-purple-600'" />
+                  <span>SDS Raw</span>
                 </button>
               </div>
 
@@ -220,11 +260,12 @@ watch(() => isNotificationOpen.value, (newVal) => {
                 v-for="notif in filteredNotifications"
                 :key="notif.id"
                 @click="handleItemClick(notif)"
-                class="group relative p-3 rounded-lg border transition-all cursor-pointer select-none"
+                class="group relative p-3 rounded-lg border transition-all select-none"
                 :class="[
+                  canOpenNotif(notif) ? 'cursor-pointer' : 'cursor-default',
                   !isNotificationRead(notif.id) 
-                    ? 'bg-[#FFFFFF] border-[#D0D7DE] hover:border-[#24338A] shadow-xs' 
-                    : 'bg-[#F6F8FA] border-[#D0D7DE] hover:border-[#8C959F] opacity-80 hover:opacity-100'
+                    ? (canOpenNotif(notif) ? 'bg-[#FFFFFF] border-[#D0D7DE] hover:border-[#24338A] shadow-xs' : 'bg-[#FFFFFF] border-[#D0D7DE] shadow-xs')
+                    : (canOpenNotif(notif) ? 'bg-[#F6F8FA] border-[#D0D7DE] hover:border-[#8C959F] opacity-80 hover:opacity-100' : 'bg-[#F6F8FA] border-[#D0D7DE] opacity-80')
                 ]"
               >
                 <div class="flex items-start gap-3">
@@ -232,13 +273,19 @@ watch(() => isNotificationOpen.value, (newVal) => {
                   <div 
                     class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border"
                     :class="[
-                      notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                        ? 'bg-amber-50 text-amber-700 border-amber-200'
-                        : 'bg-sky-50 text-[#24338A] border-sky-200'
+                      isRawSdsNotif(notif)
+                        ? 'bg-purple-50 text-purple-700 border-purple-200'
+                        : (notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-sky-50 text-[#24338A] border-sky-200')
                     ]"
                   >
+                    <FileUp 
+                      v-if="isRawSdsNotif(notif)" 
+                      class="w-4 h-4" 
+                    />
                     <FlaskConical 
-                      v-if="notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')" 
+                      v-else-if="notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')" 
                       class="w-4 h-4" 
                     />
                     <Layers 
@@ -254,12 +301,18 @@ watch(() => isNotificationOpen.value, (newVal) => {
                         <span 
                           class="text-[10px] font-mono px-1.5 py-0.2 rounded border"
                           :class="[
-                            notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                              ? 'bg-amber-50 text-amber-800 border-amber-200'
-                              : 'bg-blue-50 text-[#24338A] border-blue-200'
+                            isRawSdsNotif(notif)
+                              ? 'bg-purple-50 text-purple-800 border-purple-200'
+                              : (notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-blue-50 text-[#24338A] border-blue-200')
                           ]"
                         >
-                          {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian' }}
+                          {{ 
+                            isRawSdsNotif(notif) 
+                              ? (notif.type === 'raw_sds_deleted' ? 'SDS Raw Dihapus' : (notif.type === 'raw_sds_updated' ? 'Pembaruan SDS Raw' : 'SDS Raw Baru'))
+                              : (notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian') 
+                          }}
                         </span>
 
                         <span 
@@ -279,7 +332,7 @@ watch(() => isNotificationOpen.value, (newVal) => {
                     <!-- Judul Notifikasi -->
                     <h4 
                       class="text-xs font-semibold tracking-tight transition-colors line-clamp-1"
-                      :class="!isNotificationRead(notif.id) ? 'text-[#1F2328] group-hover:text-[#24338A]' : 'text-[#656D76]'"
+                      :class="!isNotificationRead(notif.id) ? (canOpenNotif(notif) ? 'text-[#1F2328] group-hover:text-[#24338A]' : 'text-[#1F2328]') : 'text-[#656D76]'"
                     >
                       {{ notif.title }}
                     </h4>
@@ -292,14 +345,17 @@ watch(() => isNotificationOpen.value, (newVal) => {
                     <!-- Baris Aksi Pintas Bawah -->
                     <div class="pt-1 flex items-center justify-between text-[11px]">
                       <span 
-                        v-if="notif.metadata?.name || notif.metadata?.line_name"
+                        v-if="notif.metadata?.supplier_name || notif.metadata?.name || notif.metadata?.line_name"
                         class="text-[10px] font-mono text-[#656D76] truncate max-w-[200px]"
                       >
-                        {{ notif.metadata?.name || notif.metadata?.line_name }}
+                        {{ notif.metadata?.supplier_name ? `Vendor: ${notif.metadata.supplier_name}` : (notif.metadata?.name || notif.metadata?.line_name) }}
                       </span>
                       <span v-else></span>
 
-                      <span class="text-[10px] font-medium text-[#24338A] flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                      <span 
+                        v-if="canOpenNotif(notif)"
+                        class="text-[10px] font-medium text-[#24338A] flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform"
+                      >
                         <span>Buka</span>
                         <ChevronRight class="w-3 h-3 text-[#24338A]" />
                       </span>

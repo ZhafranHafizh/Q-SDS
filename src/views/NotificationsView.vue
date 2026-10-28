@@ -12,7 +12,8 @@ import {
   Clock, 
   ChevronRight,
   ExternalLink,
-  FileText
+  FileText,
+  FileUp
 } from 'lucide-vue-next';
 import { 
   notifications, 
@@ -26,6 +27,7 @@ import {
   loadNotifications,
   formatRelativeTime 
 } from '../lib/notification-store';
+import { isAdmin } from '../lib/auth';
 import InlinePdfViewer from '../components/InlinePdfViewer.vue';
 
 const router = useRouter();
@@ -39,8 +41,32 @@ const openMsdsModal = (chemInfo) => {
   isPdfOpen.value = true;
 };
 
+const isRawSdsNotif = (notif) => {
+  return notif.entity_type === 'raw_sds' || notif.type?.startsWith('raw_sds');
+};
+
+const canOpenNotif = (notif) => {
+  if (isRawSdsNotif(notif)) {
+    return isAdmin.value;
+  }
+  return true;
+};
+
 const handleNotifClick = (notif) => {
   markAsRead(notif.id);
+
+  if (isRawSdsNotif(notif)) {
+    // Non-admin hanya bisa membaca notifikasi, tidak bisa membuka
+    if (!isAdmin.value) return;
+    router.push({
+      path: '/admin',
+      query: {
+        tab: 'raw-sds',
+        q: notif.metadata?.title || ''
+      }
+    });
+    return;
+  }
 
   if (notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')) {
     const chemId = notif.entity_id || notif.metadata?.id || notif.metadata?.code || notif.metadata?.name;
@@ -142,6 +168,15 @@ onMounted(() => {
           <Layers class="w-3.5 h-3.5" :class="selectedFilter === 'line' ? 'text-white' : 'text-[#24338A]'" />
           <span>Perubahan Bagian</span>
         </button>
+        <button
+          type="button"
+          @click="selectedFilter = 'raw_sds'"
+          class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5"
+          :class="selectedFilter === 'raw_sds' ? 'bg-[#24338A] text-white font-semibold' : 'text-[#656D76] hover:bg-[#F6F8FA] hover:text-[#1F2328]'"
+        >
+          <FileUp class="w-3.5 h-3.5" :class="selectedFilter === 'raw_sds' ? 'text-white' : 'text-purple-600'" />
+          <span>SDS Raw Vendor</span>
+        </button>
       </div>
 
       <div v-if="unreadCount > 0" class="text-[11px] font-mono text-[#24338A] px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold">
@@ -177,8 +212,9 @@ onMounted(() => {
         v-for="notif in filteredNotifications"
         :key="notif.id"
         @click="handleNotifClick(notif)"
-        class="group relative p-4 rounded-lg border transition-all cursor-pointer select-none"
+        class="group relative p-4 rounded-lg border transition-all select-none"
         :class="[
+          canOpenNotif(notif) ? 'cursor-pointer' : 'cursor-default',
           !isNotificationRead(notif.id) 
             ? 'bg-[#FFFFFF] border-[#24338A]/50 shadow-sm' 
             : 'bg-[#F6F8FA] border-[#D0D7DE] hover:border-[#8C959F]'
@@ -189,13 +225,19 @@ onMounted(() => {
           <div 
             class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 border"
             :class="[
-              notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                ? 'bg-amber-50 text-amber-700 border-amber-200'
-                : 'bg-blue-50 text-[#24338A] border-blue-200'
+              isRawSdsNotif(notif)
+                ? 'bg-purple-50 text-purple-700 border-purple-200'
+                : (notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
+                  ? 'bg-amber-50 text-amber-700 border-amber-200'
+                  : 'bg-blue-50 text-[#24338A] border-blue-200')
             ]"
           >
+            <FileUp 
+              v-if="isRawSdsNotif(notif)" 
+              class="w-5 h-5" 
+            />
             <FlaskConical 
-              v-if="notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')" 
+              v-else-if="notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')" 
               class="w-5 h-5" 
             />
             <Layers 
@@ -211,12 +253,18 @@ onMounted(() => {
                 <span 
                   class="text-[10px] font-mono px-2 py-0.5 rounded border font-medium"
                   :class="[
-                    notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
-                      ? 'bg-amber-50 text-amber-700 border-amber-200'
-                      : 'bg-blue-50 text-[#24338A] border-blue-200'
+                    isRawSdsNotif(notif)
+                      ? 'bg-purple-50 text-purple-700 border-purple-200'
+                      : (notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-blue-50 text-[#24338A] border-blue-200')
                   ]"
                 >
-                  {{ notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian' }}
+                  {{ 
+                    isRawSdsNotif(notif)
+                      ? (notif.type === 'raw_sds_deleted' ? 'SDS Raw Dihapus' : (notif.type === 'raw_sds_updated' ? 'Pembaruan SDS Raw' : 'SDS Raw Baru'))
+                      : (notif.entity_type === 'chemical' ? 'Bahan Kimia Baru' : 'Pembaruan Bagian') 
+                  }}
                 </span>
 
                 <span 
@@ -236,7 +284,7 @@ onMounted(() => {
             <!-- Judul -->
             <h3 
               class="text-sm font-semibold tracking-tight transition-colors text-[#1F2328]"
-              :class="!isNotificationRead(notif.id) ? 'font-bold group-hover:text-[#24338A]' : 'text-[#1F2328]'"
+              :class="!isNotificationRead(notif.id) ? (canOpenNotif(notif) ? 'font-bold group-hover:text-[#24338A]' : 'font-bold') : 'text-[#1F2328]'"
             >
               {{ notif.title }}
             </h3>
@@ -249,6 +297,9 @@ onMounted(() => {
             <!-- Metadata info & Button Action -->
             <div class="pt-2 flex items-center justify-between gap-2 border-t border-[#D0D7DE]">
               <div class="flex items-center gap-2 text-xs text-[#656D76] font-mono truncate">
+                <span v-if="notif.metadata?.supplier_name" class="px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#D0D7DE]">
+                  Vendor: {{ notif.metadata.supplier_name }}
+                </span>
                 <span v-if="notif.metadata?.category" class="px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#D0D7DE]">
                   {{ notif.metadata.category }}
                 </span>
@@ -258,18 +309,34 @@ onMounted(() => {
               </div>
 
               <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] group-hover:bg-[#EAEFF2] border border-[#D0D7DE] text-xs font-medium text-[#1F2328] transition-colors"
-                >
-                  <FileText 
-                    v-if="notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')" 
-                    class="w-3 h-3 text-[#24338A]" 
-                  />
-                  <Layers v-else class="w-3 h-3 text-[#24338A]" />
-                  <span>{{ notif.entity_type === 'chemical' ? 'Lihat ADIS Q-SDS' : 'Buka Bagian' }}</span>
-                  <ChevronRight class="w-3 h-3 text-[#656D76] group-hover:translate-x-0.5 transition-transform" />
-                </button>
+                <!-- Jika SDS Raw -->
+                <template v-if="isRawSdsNotif(notif)">
+                  <button
+                    v-if="canOpenNotif(notif)"
+                    type="button"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F6F8FA] group-hover:bg-[#EAEFF2] border border-[#D0D7DE] text-xs font-medium text-[#1F2328] transition-colors"
+                  >
+                    <FileUp class="w-3.5 h-3.5 text-[#24338A]" />
+                    <span>Buka Panel SDS Raw</span>
+                    <ChevronRight class="w-3 h-3 text-[#656D76] group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                </template>
+
+                <!-- Jika Bahan atau Bagian Produksi -->
+                <template v-else>
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#F6F8FA] group-hover:bg-[#EAEFF2] border border-[#D0D7DE] text-xs font-medium text-[#1F2328] transition-colors"
+                  >
+                    <FileText 
+                      v-if="notif.entity_type === 'chemical' || notif.type?.startsWith('chemical_')" 
+                      class="w-3 h-3 text-[#24338A]" 
+                    />
+                    <Layers v-else class="w-3 h-3 text-[#24338A]" />
+                    <span>{{ notif.entity_type === 'chemical' ? 'Lihat ADIS Q-SDS' : 'Buka Bagian' }}</span>
+                    <ChevronRight class="w-3 h-3 text-[#656D76] group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                </template>
               </div>
             </div>
           </div>

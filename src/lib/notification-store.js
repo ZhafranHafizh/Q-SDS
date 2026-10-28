@@ -75,6 +75,12 @@ export const filteredNotifications = computed(() => {
       n.type?.startsWith('line_')
     );
   }
+  if (selectedFilter.value === 'raw_sds') {
+    return notifications.value.filter(n => 
+      n.entity_type === 'raw_sds' || 
+      n.type?.startsWith('raw_sds')
+    );
+  }
   return notifications.value;
 });
 
